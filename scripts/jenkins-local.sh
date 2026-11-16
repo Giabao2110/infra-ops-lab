@@ -17,8 +17,9 @@ URL=http://127.0.0.1:8080
 SRC=$(pwd -W 2>/dev/null || pwd)          # Git Bash needs a Windows path for -v
 PASS=$(openssl rand -hex 16)
 JAR=$(mktemp)
-# Git Bash ships a native Windows curl.exe, which cannot open /tmp/... paths
-command -v cygpath >/dev/null 2>&1 && JAR=$(cygpath -m "$JAR")
+# Git Bash ships a native Windows curl.exe: it cannot open /tmp/... or /dev/null
+NULL=/dev/null
+if command -v cygpath >/dev/null 2>&1; then JAR=$(cygpath -m "$JAR"); NULL=NUL; fi
 
 cleanup() {
     rm -f "$JAR"
@@ -35,7 +36,7 @@ docker run -d --name "$NAME" -p 127.0.0.1:8080:8080 \
 
 echo "waiting for Jenkins..."
 for _ in $(seq 1 90); do
-    code=$(curl -s -o /dev/null -w '%{http_code}' -u "admin:$PASS" "$URL/job/infra-ops-lab/api/json" || true)
+    code=$(curl -s -o "$NULL" -w '%{http_code}' -u "admin:$PASS" "$URL/job/infra-ops-lab/api/json" || true)
     [ "$code" = "200" ] && break
     sleep 2
 done
@@ -43,6 +44,7 @@ done
 curl -s -u "admin:$PASS" "$URL/api/json?tree=mode,nodeDescription" ; echo
 docker exec "$NAME" sh -c 'cat /var/jenkins_home/jenkins.install.InstallUtil.lastExecVersion 2>/dev/null' \
     | sed 's/^/Jenkins version: /'
+echo
 
 # A password login needs a CSRF crumb tied to the web session; an API token
 # does not. Use the session once to create a token, then use the token.
@@ -51,7 +53,7 @@ TOKEN=$(curl -s -b "$JAR" -u "admin:$PASS" -H "Jenkins-Crumb: $crumb" \
     --data 'newTokenName=lab-script' \
     "$URL/me/descriptorByName/jenkins.security.ApiTokenProperty/generateNewToken" \
     | sed -E 's/.*"tokenValue":"([^"]+)".*/\1/')
-code=$(curl -s -o /dev/null -w '%{http_code}' -u "admin:$TOKEN" -X POST "$URL/job/infra-ops-lab/build")
+code=$(curl -s -o "$NULL" -w '%{http_code}' -u "admin:$TOKEN" -X POST "$URL/job/infra-ops-lab/build")
 [ "$code" = "201" ] || { echo "could not queue the build (HTTP $code)" >&2; exit 1; }
 echo "build queued (HTTP $code)"
 
