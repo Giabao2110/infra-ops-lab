@@ -103,6 +103,14 @@ services:
     environment:
       LAB_GATEWAY: 10.88.20.254
       LAB_DNS: 10.88.20.254
+    depends_on:
+      # NFS clients must stop before the NFS server: with a 'hard' mount a client
+      # whose server is gone hangs in the kernel and cannot be stopped
+      # (docs/evidence/raw-00d-dev-nfs-hard-mount-blocks-shutdown.log)
+      control:
+        condition: service_healthy
+      debian01:
+        condition: service_started
     networks:
       app: {ipv4_address: 10.88.20.11}
 
@@ -116,6 +124,14 @@ services:
     environment:
       LAB_GATEWAY: 10.88.20.254
       LAB_DNS: 10.88.20.254
+    depends_on:
+      # NFS clients must stop before the NFS server: with a 'hard' mount a client
+      # whose server is gone hangs in the kernel and cannot be stopped
+      # (docs/evidence/raw-00d-dev-nfs-hard-mount-blocks-shutdown.log)
+      control:
+        condition: service_healthy
+      debian01:
+        condition: service_started
     networks:
       app: {ipv4_address: 10.88.20.12}
 

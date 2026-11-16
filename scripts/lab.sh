@@ -83,7 +83,13 @@ logs() {
     dc exec -T ubuntu01 cat /var/log/nginx/access.log | ctl python3 /lab/tools/log_analyzer.py -
 }
 
-down() { dc down -v --rmi local --remove-orphans; }
+down() {
+    # unmount NFS on the clients first; a hard mount whose server is gone hangs
+    for h in rocky01 ubuntu01; do
+        dc exec -T "$h" umount /mnt/shared 2>/dev/null || true
+    done
+    dc down -v --rmi local --remove-orphans
+}
 
 case "${1:-}" in
     up) up ;;

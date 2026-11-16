@@ -1,0 +1,24 @@
+# Found while tearing the lab down (2026-11-17 02:40 +0700): rocky01 could not be stopped
+
+$ docker compose down -v
+Container infra-ops-lab-rocky01-1 Error while Stopping
+Error response from daemon: cannot stop container: 3eee3d20a824...: tried to kill container, but did not receive an exit event
+
+# processes in uninterruptible sleep (D) on the Docker host, read from a privileged helper with --pid=host:
+pid 64879 state D comm httpd cgroup 0::/../3eee3d20a824bc47dc6f7c0700d83feef67e15e207b1ac5d6bd85a014d9b2e2e/system.slice/httpd
+
+# kernel stack of that process:
+[<0>] __probestub_svc_tls_unavailable+0x705/0x760 [sunrpc]
+[<0>] rpc_signal_task+0x1d9/0x5a0 [sunrpc]
+[<0>] rpc_execute+0xf3/0x160 [sunrpc]
+[<0>] rpc_run_task+0x113/0x2b0 [sunrpc]
+[<0>] rpc_call_sync+0x56/0xb0 [sunrpc]
+[<0>] nfs4_proc_destroy_session+0x87/0x110 [nfsv4]
+[<0>] nfs4_destroy_session+0x2d/0xc0 [nfsv4]
+[<0>] nfs41_shutdown_client+0x109/0x130 [nfsv4]
+
+# Cause: compose stopped debian01 (the NFS server) before rocky01. rocky01 has a 'hard' NFSv4 mount, so the kernel
+# keeps retrying its RPCs (here destroying the NFSv4 session) for ever, and the last process of the container sits
+# in D state, which no signal can interrupt. 'hard' is the right default for data safety; the bug is the ordering.
+# Fix: rocky01/ubuntu01 now depend_on debian01 in compose.yaml (compose stops dependents first), and
+# scripts/lab.sh down unmounts /mnt/shared on the clients first. Recovery here: restart the Docker VM.
