@@ -42,10 +42,16 @@ curl -s -u "admin:$PASS" "$URL/api/json?tree=mode,nodeDescription" ; echo
 docker exec "$NAME" sh -c 'cat /var/jenkins_home/jenkins.install.InstallUtil.lastExecVersion 2>/dev/null' \
     | sed 's/^/Jenkins version: /'
 
-crumb=$(curl -s -c "$JAR" -u "admin:$PASS" "$URL/crumbIssuer/api/json" \
-    | sed -E 's/.*"crumbRequestField":"([^"]+)","crumb":"([^"]+)".*/\1:\2/;s/.*"crumb":"([^"]+)".*"crumbRequestField":"([^"]+)".*/\2:\1/')
-curl -s -f -b "$JAR" -u "admin:$PASS" -H "$crumb" -X POST "$URL/job/infra-ops-lab/build" -o /dev/null
-echo "build queued"
+# A password login needs a CSRF crumb tied to the web session; an API token
+# does not. Use the session once to create a token, then use the token.
+crumb=$(curl -s -c "$JAR" -u "admin:$PASS" "$URL/crumbIssuer/api/json" | sed -E 's/.*"crumb":"([^"]+)".*/\1/')
+TOKEN=$(curl -s -b "$JAR" -u "admin:$PASS" -H "Jenkins-Crumb: $crumb" \
+    --data 'newTokenName=lab-script' \
+    "$URL/me/descriptorByName/jenkins.security.ApiTokenProperty/generateNewToken" \
+    | sed -E 's/.*"tokenValue":"([^"]+)".*/\1/')
+code=$(curl -s -o /dev/null -w '%{http_code}' -u "admin:$TOKEN" -X POST "$URL/job/infra-ops-lab/build")
+[ "$code" = "201" ] || { echo "could not queue the build (HTTP $code)" >&2; exit 1; }
+echo "build queued (HTTP $code)"
 
 for _ in $(seq 1 150); do
     res=$(curl -s -u "admin:$PASS" "$URL/job/infra-ops-lab/lastBuild/api/json?tree=result,building,number,duration" || true)
