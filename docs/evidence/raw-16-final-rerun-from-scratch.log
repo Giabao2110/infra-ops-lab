@@ -1,0 +1,2850 @@
+# raw-16: final confirmation run from scratch (2026-11-17 02:47:40 +0700)
+# commit under test: 5f4249b jenkins-local.sh: use NUL instead of /dev/null for curl.exe under Git Bash
+$ docker compose down -v; scripts/lab.sh all
+ Image infra-ops-lab/rocky9:local Building 
+ Image infra-ops-lab/ubuntu2404:local Building 
+ Image infra-ops-lab/client:local Building 
+ Image infra-ops-lab/control:local Building 
+ Image infra-ops-lab/debian12:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 3.10kB done
+#1 DONE 0.0s
+
+#2 [rocky01 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.90kB 0.0s done
+#2 DONE 0.1s
+
+#3 [control internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.07kB 0.0s done
+#3 DONE 0.1s
+
+#4 [client internal] load build definition from Dockerfile
+#4 transferring dockerfile: 343B done
+#4 DONE 0.1s
+
+#5 [ubuntu01 internal] load build definition from Dockerfile
+#5 transferring dockerfile: 1.50kB done
+#5 DONE 0.1s
+
+#6 [router01 internal] load build definition from Dockerfile
+#6 transferring dockerfile: 1.44kB done
+#6 DONE 0.1s
+
+#7 [client internal] load metadata for docker.io/library/alpine:3.20
+#7 DONE 0.1s
+
+#8 [router01 internal] load metadata for docker.io/library/debian:12
+#8 DONE 0.1s
+
+#9 [client internal] load .dockerignore
+#9 transferring context: 156B done
+#9 DONE 0.0s
+
+#10 [router01 internal] load build context
+#10 DONE 0.0s
+
+#11 [client 1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#11 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.1s done
+#11 DONE 0.1s
+
+#12 [router01 1/4] FROM docker.io/library/debian:12@sha256:268fb24c39bca92d326dd83ea3abebe4a3f7751c804ffef23bb6d857dd343ff8
+#12 resolve docker.io/library/debian:12@sha256:268fb24c39bca92d326dd83ea3abebe4a3f7751c804ffef23bb6d857dd343ff8 0.0s done
+#12 DONE 0.1s
+
+#13 [client 2/2] RUN apk add --no-cache python3 curl openssh-client bind-tools iproute2 iputils tini
+#13 CACHED
+
+#10 [router01 internal] load build context
+#10 transferring context: 1.12kB done
+#10 DONE 0.0s
+
+#14 [router01 3/4] COPY images/common/lab-init.sh /usr/local/sbin/lab-init.sh
+#14 CACHED
+
+#15 [router01 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends systemd systemd-sysv dbus         openssh-server sudo python3 python3-apt iproute2 iputils-ping procps ca-certificates     && apt-get clean && rm -rf /var/lib/apt/lists/*     && rm -f /lib/systemd/system/multi-user.target.wants/*              /etc/systemd/system/*.wants/*              /lib/systemd/system/local-fs.target.wants/*              /lib/systemd/system/sockets.target.wants/*udev*              /lib/systemd/system/sockets.target.wants/*initctl*              /lib/systemd/system/sysinit.target.wants/systemd-tmpfiles-setup*     && systemctl enable ssh.service     && rm -f /etc/ssh/ssh_host_*     && useradd -m -s /bin/bash ansible && usermod -p '*' ansible     && echo 'ansible ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ansible     && chmod 0440 /etc/sudoers.d/ansible     && useradd -m -s /bin/bash labtest && echo 'labtest:labtest' | chpasswd
+#15 CACHED
+
+#16 [router01 4/4] RUN chmod 0755 /usr/local/sbin/lab-init.sh
+#16 CACHED
+
+#17 [router01] exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:da4ba67b77195c1df184c4e49b5940764751975bcb7cab659144e65c628ecbff done
+#17 exporting config sha256:65aab107ebef03edb4137ef092f95aaaacd48dfd75dc842eec56bef454843e89 0.0s done
+#17 exporting attestation manifest sha256:7967113684491e1d82b44554ae3fda06159edc8eba03d9c893723d9161eb7b5c
+#17 exporting attestation manifest sha256:7967113684491e1d82b44554ae3fda06159edc8eba03d9c893723d9161eb7b5c 0.1s done
+#17 exporting manifest list sha256:e99ad605cd407203db7e2c1d082ed829e677203eca656976604c88b201e7b067
+#17 exporting manifest list sha256:e99ad605cd407203db7e2c1d082ed829e677203eca656976604c88b201e7b067 0.0s done
+#17 naming to docker.io/infra-ops-lab/debian12:local done
+#17 unpacking to docker.io/infra-ops-lab/debian12:local 0.0s done
+#17 DONE 0.3s
+
+#18 [client] exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:89832f3cafd11d6fd6956eb61d7f6375850823a7ba75e1acf3562f0512127def done
+#18 exporting config sha256:9667b4e59910a498e33efa7cea22ff7e1b6269742bba0c923a69d8164bed8ea1 done
+#18 exporting attestation manifest sha256:11ebc27a61b06a1c3790f9db3d027ad818dae5cd3130bd91af47e951692ecfda 0.1s done
+#18 exporting manifest list sha256:2cf0c076f903f84e60ed933532f3cabc5baaefc5ab5cfaa9889a6d3a8222102f 0.0s done
+#18 naming to docker.io/infra-ops-lab/client:local 0.0s done
+#18 unpacking to docker.io/infra-ops-lab/client:local 0.0s done
+#18 DONE 0.3s
+
+#19 [ubuntu01 internal] load metadata for docker.io/library/ubuntu:24.04
+#19 ...
+
+#20 [client] resolving provenance for metadata file
+#20 DONE 0.0s
+
+#21 [router01] resolving provenance for metadata file
+#21 DONE 0.0s
+
+#22 [rocky01 internal] load metadata for docker.io/rockylinux/rockylinux:9
+#22 DONE 1.7s
+
+#19 [control internal] load metadata for docker.io/library/ubuntu:24.04
+#19 DONE 1.6s
+
+#9 [rocky01 internal] load .dockerignore
+#9 CACHED
+
+#10 [rocky01 internal] load build context
+#10 DONE 0.0s
+
+#23 [ubuntu01 2/5] RUN apt-get update     && apt-get install -y --no-install-recommends systemd systemd-sysv dbus         openssh-server sudo python3 python3-apt iproute2 iputils-ping procps ca-certificates     && apt-get clean && rm -rf /var/lib/apt/lists/*     && rm -f /lib/systemd/system/multi-user.target.wants/*              /etc/systemd/system/*.wants/*              /lib/systemd/system/local-fs.target.wants/*              /lib/systemd/system/sockets.target.wants/*udev*              /lib/systemd/system/sockets.target.wants/*initctl*              /lib/systemd/system/sysinit.target.wants/systemd-tmpfiles-setup*     && (systemctl disable ssh.socket 2>/dev/null || true)
+#23 CACHED
+
+#24 [ubuntu01 3/5] RUN systemctl enable ssh.service     && rm -f /etc/ssh/ssh_host_*     && useradd -m -s /bin/bash ansible && usermod -p '*' ansible     && echo 'ansible ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ansible     && chmod 0440 /etc/sudoers.d/ansible     && useradd -m -s /bin/bash labtest && echo 'labtest:labtest' | chpasswd
+#24 CACHED
+
+#25 [ubuntu01 4/5] COPY images/common/lab-init.sh /usr/local/sbin/lab-init.sh
+#25 CACHED
+
+#26 [ubuntu01 5/5] RUN chmod 0755 /usr/local/sbin/lab-init.sh
+#26 CACHED
+
+#27 [ubuntu01 1/9] FROM docker.io/library/ubuntu:24.04@sha256:73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8
+#27 resolve docker.io/library/ubuntu:24.04@sha256:73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8 0.1s done
+#27 CACHED
+
+#28 [control internal] load build context
+#28 transferring context: 1.47kB 0.0s done
+#28 DONE 0.0s
+
+#29 [ubuntu01] exporting to image
+#29 exporting layers done
+#29 exporting manifest sha256:638138c5d0cc7917c61d3141969201e4c45c64b01d121998ee434227011df758 0.0s done
+#29 exporting config sha256:63d23989fd0106d88c026db386e61a36133797a61d3fed0b2dfaf0b7cf0c649b 0.0s done
+#29 ...
+
+#30 [rocky01 1/4] FROM docker.io/rockylinux/rockylinux:9@sha256:bb5755f96bec05ff26165e779ec843d7167544be9e50770508f307019a6d05c4
+#30 resolve docker.io/rockylinux/rockylinux:9@sha256:bb5755f96bec05ff26165e779ec843d7167544be9e50770508f307019a6d05c4 0.1s done
+#30 DONE 0.1s
+
+#31 [rocky01 2/4] RUN dnf -y install systemd dbus-broker openssh-server openssh-clients sudo python3         iproute iputils procps-ng hostname passwd     && dnf clean all     && rm -rf /var/cache/dnf     && find /usr/lib/systemd/system/sysinit.target.wants/ -mindepth 1         ! -name systemd-tmpfiles-setup.service -delete     && rm -f /usr/lib/systemd/system/multi-user.target.wants/*              /etc/systemd/system/*.wants/*              /usr/lib/systemd/system/local-fs.target.wants/*              /usr/lib/systemd/system/sockets.target.wants/*udev*              /usr/lib/systemd/system/sockets.target.wants/*initctl*              /usr/lib/systemd/system/basic.target.wants/*     && rm -f /usr/lib/tmpfiles.d/systemd-nologin.conf     && systemctl enable sshd.service     && rm -f /etc/ssh/ssh_host_*     && useradd -m -s /bin/bash ansible && usermod -p '*' ansible     && echo 'ansible ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ansible     && chmod 0440 /etc/sudoers.d/ansible     && useradd -m -s /bin/bash labtest && echo 'labtest:labtest' | chpasswd
+#31 CACHED
+
+#32 [rocky01 3/4] COPY images/common/lab-init.sh /usr/local/sbin/lab-init.sh
+#32 CACHED
+
+#33 [rocky01 4/4] RUN chmod 0755 /usr/local/sbin/lab-init.sh
+#33 CACHED
+
+#29 [ubuntu01] exporting to image
+#29 exporting attestation manifest sha256:b736bc8696eb2e27a636834495d67c11d6970aa70f9c281a9d0d0443cb58a1c0
+#29 exporting attestation manifest sha256:b736bc8696eb2e27a636834495d67c11d6970aa70f9c281a9d0d0443cb58a1c0 0.1s done
+#29 exporting manifest list sha256:77d4927d6ac9f2045237e28f3e20f57094f80ae3140b266c5b9397778b19bb33 0.1s done
+#29 naming to docker.io/infra-ops-lab/ubuntu2404:local 0.0s done
+#29 unpacking to docker.io/infra-ops-lab/ubuntu2404:local 0.0s done
+#29 DONE 0.3s
+
+#34 [rocky01] exporting to image
+#34 exporting layers done
+#34 exporting manifest sha256:d2e919d79182d009eb37538c5c59ffa64337dfed70ebfa5aae06bf15c554081a 0.0s done
+#34 exporting config sha256:99558c13ce4647da06567b6780eeb12be1de0e39bbcc9e6e23ef7769d77f8a6a 0.0s done
+#34 exporting attestation manifest sha256:5b59c700cf7b977abc76318d2af158f9d8b1ed67d1c1691d256e6bae1b5eb725 0.1s done
+#34 exporting manifest list sha256:9fccc6da5a3c64cfd16c0200185e626834673e98e7ff3f5aa6d34f87da3a9467 0.1s done
+#34 naming to docker.io/infra-ops-lab/rocky9:local 0.0s done
+#34 unpacking to docker.io/infra-ops-lab/rocky9:local
+#34 unpacking to docker.io/infra-ops-lab/rocky9:local 0.1s done
+#34 DONE 0.4s
+
+#35 [control 2/9] RUN apt-get update     && apt-get install -y --no-install-recommends python3 python3-venv openssh-client         sshpass iproute2 iputils-ping traceroute tcpdump dnsutils curl ca-certificates git     && apt-get clean && rm -rf /var/lib/apt/lists/*
+#35 ...
+
+#36 [ubuntu01] resolving provenance for metadata file
+#36 DONE 0.1s
+
+#37 [rocky01] resolving provenance for metadata file
+#37 DONE 0.0s
+
+#35 [control 2/9] RUN apt-get update     && apt-get install -y --no-install-recommends python3 python3-venv openssh-client         sshpass iproute2 iputils-ping traceroute tcpdump dnsutils curl ca-certificates git     && apt-get clean && rm -rf /var/lib/apt/lists/*
+#35 0.998 Get:1 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+#35 1.013 Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+#35 2.218 Get:3 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1559 kB]
+#35 2.347 Get:4 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+#35 2.674 Get:5 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+#35 3.002 Get:6 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+#35 3.103 Get:7 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+#35 3.374 Get:8 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+#35 3.471 Get:9 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [55.6 kB]
+#35 3.478 Get:10 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2211 kB]
+#35 3.787 Get:11 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1471 kB]
+#35 3.880 Get:12 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+#35 4.888 Get:13 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2179 kB]
+#35 4.959 Get:14 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [61.7 kB]
+#35 4.961 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1792 kB]
+#35 5.036 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2324 kB]
+#35 5.136 Get:17 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [49.0 kB]
+#35 5.137 Get:18 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [36.0 kB]
+#35 5.139 Get:19 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [669 B]
+#35 5.787 Fetched 33.9 MB in 5s (6446 kB/s)
+#35 5.787 Reading package lists...
+#35 6.819 Reading package lists...
+#35 7.834 Building dependency tree...
+#35 8.076 Reading state information...
+#35 8.454 The following additional packages will be installed:
+#35 8.454   adduser bind9-dnsutils bind9-host bind9-libs git-man libbpf1 libbrotli1
+#35 8.454   libbsd0 libcap2-bin libcbor0.10 libcurl3t64-gnutls libcurl4t64 libdbus-1-3
+#35 8.454   libedit2 libelf1t64 liberror-perl libexpat1 libfido2-1 libgdbm-compat4t64
+#35 8.454   libgdbm6t64 libgssapi-krb5-2 libibverbs1 libicu74 libjson-c5 libk5crypto3
+#35 8.454   libkeyutils1 libkrb5-3 libkrb5support0 libldap2 liblmdb0 libmaxminddb0
+#35 8.454   libmnl0 libnghttp2-14 libnl-3-200 libnl-route-3-200 libpcap0.8t64
+#35 8.454   libperl5.38t64 libpsl5t64 libpython3-stdlib libpython3.12-minimal
+#35 8.455   libpython3.12-stdlib libreadline8t64 librtmp1 libsasl2-2 libsasl2-modules-db
+#35 8.455   libsqlite3-0 libssh-4 libuv1t64 libxml2 libxtables12 media-types netbase
+#35 8.457   openssl perl perl-base perl-modules-5.38 python3-minimal python3-pip-whl
+#35 8.457   python3-setuptools-whl python3.12 python3.12-minimal python3.12-venv
+#35 8.457   readline-common tzdata
+#35 8.460 Suggested packages:
+#35 8.460   liblocale-gettext-perl cron quota ecryptfs-utils gettext-base git-daemon-run
+#35 8.460   | git-daemon-sysvinit git-doc git-email git-gui gitk gitweb git-cvs
+#35 8.460   git-mediawiki git-svn iproute2-doc gdbm-l10n krb5-doc krb5-user mmdb-bin
+#35 8.460   keychain libpam-ssh monkeysphere ssh-askpass perl-doc
+#35 8.460   libterm-readline-gnu-perl | libterm-readline-perl-perl make
+#35 8.460   libtap-harness-archive-perl python3-doc python3-tk python3.12-doc binutils
+#35 8.460   binfmt-support readline-doc apparmor
+#35 8.460 Recommended packages:
+#35 8.460   patch less libatm1t64 libpam-cap dbus ibverbs-providers krb5-locales
+#35 8.460   libldap-common publicsuffix libsasl2-modules xauth
+#35 8.657 The following NEW packages will be installed:
+#35 8.657   adduser bind9-dnsutils bind9-host bind9-libs ca-certificates curl dnsutils
+#35 8.657   git git-man iproute2 iputils-ping libbpf1 libbrotli1 libbsd0 libcap2-bin
+#35 8.657   libcbor0.10 libcurl3t64-gnutls libcurl4t64 libdbus-1-3 libedit2 libelf1t64
+#35 8.658   liberror-perl libexpat1 libfido2-1 libgdbm-compat4t64 libgdbm6t64
+#35 8.658   libgssapi-krb5-2 libibverbs1 libicu74 libjson-c5 libk5crypto3 libkeyutils1
+#35 8.658   libkrb5-3 libkrb5support0 libldap2 liblmdb0 libmaxminddb0 libmnl0
+#35 8.659   libnghttp2-14 libnl-3-200 libnl-route-3-200 libpcap0.8t64 libperl5.38t64
+#35 8.659   libpsl5t64 libpython3-stdlib libpython3.12-minimal libpython3.12-stdlib
+#35 8.661   libreadline8t64 librtmp1 libsasl2-2 libsasl2-modules-db libsqlite3-0
+#35 8.661   libssh-4 libuv1t64 libxml2 libxtables12 media-types netbase openssh-client
+#35 8.662   openssl perl perl-modules-5.38 python3 python3-minimal python3-pip-whl
+#35 8.662   python3-setuptools-whl python3-venv python3.12 python3.12-minimal
+#35 8.664   python3.12-venv readline-common sshpass tcpdump traceroute tzdata
+#35 8.667 The following packages will be upgraded:
+#35 8.667   perl-base
+#35 9.201 1 upgraded, 75 newly installed, 0 to remove and 2 not upgraded.
+#35 9.201 Need to get 45.5 MB of archives.
+#35 9.201 After this operation, 171 MB of additional disk space will be used.
+#35 9.201 Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 perl-base amd64 5.38.2-3.2ubuntu0.7 [1828 kB]
+#35 11.35 Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3.12-minimal amd64 3.12.3-1ubuntu0.17 [839 kB]
+#35 11.43 Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libexpat1 amd64 2.6.1-2ubuntu0.6 [98.9 kB]
+#35 11.44 Get:4 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3.12-minimal amd64 3.12.3-1ubuntu0.17 [2335 kB]
+#35 11.71 Get:5 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-minimal amd64 3.12.3-0ubuntu2.1 [27.4 kB]
+#35 11.72 Get:6 http://archive.ubuntu.com/ubuntu noble/main amd64 media-types all 10.1.0 [27.5 kB]
+#35 11.73 Get:7 http://archive.ubuntu.com/ubuntu noble/main amd64 netbase all 6.4 [13.1 kB]
+#35 11.73 Get:8 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 tzdata all 2026e-0ubuntu0.24.04.1 [282 kB]
+#35 11.75 Get:9 http://archive.ubuntu.com/ubuntu noble/main amd64 readline-common all 8.2-4build1 [56.5 kB]
+#35 11.75 Get:10 http://archive.ubuntu.com/ubuntu noble/main amd64 libreadline8t64 amd64 8.2-4build1 [153 kB]
+#35 11.76 Get:11 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libsqlite3-0 amd64 3.45.1-1ubuntu2.9 [702 kB]
+#35 11.85 Get:12 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3.12-stdlib amd64 3.12.3-1ubuntu0.17 [2071 kB]
+#35 11.95 Get:13 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3.12 amd64 3.12.3-1ubuntu0.17 [651 kB]
+#35 11.97 Get:14 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3-stdlib amd64 3.12.3-0ubuntu2.1 [10.1 kB]
+#35 11.97 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3 amd64 3.12.3-0ubuntu2.1 [23.0 kB]
+#35 11.98 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 perl-modules-5.38 all 5.38.2-3.2ubuntu0.7 [3110 kB]
+#35 12.18 Get:17 http://archive.ubuntu.com/ubuntu noble/main amd64 libgdbm6t64 amd64 1.23-5.1build1 [34.4 kB]
+#35 12.18 Get:18 http://archive.ubuntu.com/ubuntu noble/main amd64 libgdbm-compat4t64 amd64 1.23-5.1build1 [6710 B]
+#35 12.18 Get:19 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libperl5.38t64 amd64 5.38.2-3.2ubuntu0.7 [4864 kB]
+#35 12.43 Get:20 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 perl amd64 5.38.2-3.2ubuntu0.7 [231 kB]
+#35 12.44 Get:21 http://archive.ubuntu.com/ubuntu noble/main amd64 adduser all 3.137ubuntu1 [101 kB]
+#35 12.44 Get:22 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 openssl amd64 3.0.13-0ubuntu3.16 [1004 kB]
+#35 12.48 Get:23 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 ca-certificates all 20260816ubuntu0.24.04.2 [140 kB]
+#35 12.48 Get:24 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libelf1t64 amd64 0.190-1.1ubuntu0.1 [57.8 kB]
+#35 12.48 Get:25 http://archive.ubuntu.com/ubuntu noble/main amd64 libbpf1 amd64 1:1.3.0-2build2 [166 kB]
+#35 12.49 Get:26 http://archive.ubuntu.com/ubuntu noble/main amd64 libmnl0 amd64 1.0.5-2build1 [12.3 kB]
+#35 12.49 Get:27 http://archive.ubuntu.com/ubuntu noble/main amd64 libxtables12 amd64 1.8.10-3ubuntu2 [35.7 kB]
+#35 12.49 Get:28 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libcap2-bin amd64 1:2.66-5ubuntu2.4 [34.1 kB]
+#35 12.69 Get:29 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 iproute2 amd64 6.1.0-1ubuntu6.4 [1120 kB]
+#35 12.74 Get:30 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 iputils-ping amd64 3:20240117-1ubuntu0.1 [44.6 kB]
+#35 12.74 Get:31 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libbsd0 amd64 0.12.1-1build1.1 [41.2 kB]
+#35 12.74 Get:32 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libdbus-1-3 amd64 1.14.10-4ubuntu4.1 [210 kB]
+#35 12.76 Get:33 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libkrb5support0 amd64 1.20.1-6ubuntu2.10 [34.9 kB]
+#35 12.76 Get:34 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libk5crypto3 amd64 1.20.1-6ubuntu2.10 [81.9 kB]
+#35 12.76 Get:35 http://archive.ubuntu.com/ubuntu noble/main amd64 libkeyutils1 amd64 1.6.3-3build1 [9490 B]
+#35 12.77 Get:36 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libkrb5-3 amd64 1.20.1-6ubuntu2.10 [348 kB]
+#35 12.78 Get:37 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libgssapi-krb5-2 amd64 1.20.1-6ubuntu2.10 [143 kB]
+#35 12.79 Get:38 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libicu74 amd64 74.2-1ubuntu3.1 [10.9 MB]
+#35 13.17 Get:39 http://archive.ubuntu.com/ubuntu noble/main amd64 libjson-c5 amd64 0.17-1build1 [35.3 kB]
+#35 13.17 Get:40 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libxml2 amd64 2.9.14+dfsg-1.3ubuntu3.10 [764 kB]
+#35 13.20 Get:41 http://archive.ubuntu.com/ubuntu noble/main amd64 libuv1t64 amd64 1.48.0-1.1build1 [97.3 kB]
+#35 13.20 Get:42 http://archive.ubuntu.com/ubuntu noble/main amd64 libedit2 amd64 3.1-20230828-1build1 [97.6 kB]
+#35 13.21 Get:43 http://archive.ubuntu.com/ubuntu noble/main amd64 liblmdb0 amd64 0.9.31-1build1 [48.1 kB]
+#35 13.21 Get:44 http://archive.ubuntu.com/ubuntu noble/main amd64 libmaxminddb0 amd64 1.9.1-1build1 [24.4 kB]
+#35 13.21 Get:45 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libnghttp2-14 amd64 1.59.0-1ubuntu0.4 [74.6 kB]
+#35 13.21 Get:46 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 bind9-libs amd64 1:9.18.39-0ubuntu0.24.04.9 [1263 kB]
+#35 13.25 Get:47 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 bind9-host amd64 1:9.18.39-0ubuntu0.24.04.9 [50.5 kB]
+#35 13.41 Get:48 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 bind9-dnsutils amd64 1:9.18.39-0ubuntu0.24.04.9 [156 kB]
+#35 13.42 Get:49 http://archive.ubuntu.com/ubuntu noble/main amd64 libcbor0.10 amd64 0.10.2-1.2ubuntu2 [25.8 kB]
+#35 13.43 Get:50 http://archive.ubuntu.com/ubuntu noble/main amd64 libfido2-1 amd64 1.14.0-1build3 [83.5 kB]
+#35 13.44 Get:51 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libnl-3-200 amd64 3.7.0-0.3build1.1 [55.7 kB]
+#35 13.45 Get:52 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libnl-route-3-200 amd64 3.7.0-0.3build1.1 [189 kB]
+#35 13.46 Get:53 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libibverbs1 amd64 50.0-2ubuntu0.2 [68.0 kB]
+#35 13.46 Get:54 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpcap0.8t64 amd64 1.10.4-4.1ubuntu3.1 [151 kB]
+#35 13.47 Get:55 http://archive.ubuntu.com/ubuntu noble/main amd64 libpsl5t64 amd64 0.21.2-1.1build1 [57.1 kB]
+#35 13.49 Get:56 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 openssh-client amd64 1:9.6p1-3ubuntu13.20 [909 kB]
+#35 13.54 Get:57 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 tcpdump amd64 4.99.4-3ubuntu4.24.04.1 [479 kB]
+#35 13.65 Get:58 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libbrotli1 amd64 1.1.0-2ubuntu0.1 [331 kB]
+#35 13.67 Get:59 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg1-5ubuntu3.1 [20.4 kB]
+#35 13.68 Get:60 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libsasl2-2 amd64 2.1.28+dfsg1-5ubuntu3.1 [53.2 kB]
+#35 13.69 Get:61 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libldap2 amd64 2.6.10+dfsg-0ubuntu0.24.04.1 [198 kB]
+#35 13.70 Get:62 http://archive.ubuntu.com/ubuntu noble/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2build7 [56.3 kB]
+#35 13.70 Get:63 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libssh-4 amd64 0.10.6-2ubuntu0.5 [191 kB]
+#35 13.72 Get:64 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl4t64 amd64 8.5.0-2ubuntu10.16 [344 kB]
+#35 13.74 Get:65 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 curl amd64 8.5.0-2ubuntu10.16 [226 kB]
+#35 13.78 Get:66 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 dnsutils all 1:9.18.39-0ubuntu0.24.04.9 [3684 B]
+#35 13.79 Get:67 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl3t64-gnutls amd64 8.5.0-2ubuntu10.16 [337 kB]
+#35 13.90 Get:68 http://archive.ubuntu.com/ubuntu noble/main amd64 liberror-perl all 0.17029-2 [25.6 kB]
+#35 13.91 Get:69 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 git-man all 1:2.43.0-1ubuntu7.4 [1101 kB]
+#35 13.96 Get:70 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 git amd64 1:2.43.0-1ubuntu7.4 [3681 kB]
+#35 14.10 Get:71 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 python3-pip-whl all 24.0+dfsg-1ubuntu1.3 [1707 kB]
+#35 14.16 Get:72 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 python3-setuptools-whl all 68.1.2-2ubuntu1.2 [716 kB]
+#35 14.19 Get:73 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 python3.12-venv amd64 3.12.3-1ubuntu0.17 [5684 B]
+#35 14.19 Get:74 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 python3-venv amd64 3.12.3-0ubuntu2.1 [1032 B]
+#35 14.19 Get:75 http://archive.ubuntu.com/ubuntu noble/universe amd64 traceroute amd64 1:2.1.5-1 [60.5 kB]
+#35 14.19 Get:76 http://archive.ubuntu.com/ubuntu noble/universe amd64 sshpass amd64 1.09-1 [11.7 kB]
+#35 14.56 debconf: delaying package configuration, since apt-utils is not installed
+#35 14.62 Fetched 45.5 MB in 5s (8286 kB/s)
+#35 14.68 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 4381 files and directories currently installed.)
+#35 14.72 Preparing to unpack .../perl-base_5.38.2-3.2ubuntu0.7_amd64.deb ...
+#35 14.76 Unpacking perl-base (5.38.2-3.2ubuntu0.7) over (5.38.2-3.2ubuntu0.6) ...
+#35 18.53 Setting up perl-base (5.38.2-3.2ubuntu0.7) ...
+#35 18.61 Selecting previously unselected package libpython3.12-minimal:amd64.
+#35 18.61 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 4381 files and directories currently installed.)
+#35 18.62 Preparing to unpack .../libpython3.12-minimal_3.12.3-1ubuntu0.17_amd64.deb ...
+#35 18.63 Unpacking libpython3.12-minimal:amd64 (3.12.3-1ubuntu0.17) ...
+#35 18.77 Selecting previously unselected package libexpat1:amd64.
+#35 18.77 Preparing to unpack .../libexpat1_2.6.1-2ubuntu0.6_amd64.deb ...
+#35 18.79 Unpacking libexpat1:amd64 (2.6.1-2ubuntu0.6) ...
+#35 18.85 Selecting previously unselected package python3.12-minimal.
+#35 18.85 Preparing to unpack .../python3.12-minimal_3.12.3-1ubuntu0.17_amd64.deb ...
+#35 18.87 Unpacking python3.12-minimal (3.12.3-1ubuntu0.17) ...
+#35 18.98 Setting up libpython3.12-minimal:amd64 (3.12.3-1ubuntu0.17) ...
+#35 19.01 Setting up libexpat1:amd64 (2.6.1-2ubuntu0.6) ...
+#35 19.03 Setting up python3.12-minimal (3.12.3-1ubuntu0.17) ...
+#35 19.86 Selecting previously unselected package python3-minimal.
+#35 19.86 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 4700 files and directories currently installed.)
+#35 19.87 Preparing to unpack .../0-python3-minimal_3.12.3-0ubuntu2.1_amd64.deb ...
+#35 19.88 Unpacking python3-minimal (3.12.3-0ubuntu2.1) ...
+#35 19.93 Selecting previously unselected package media-types.
+#35 19.94 Preparing to unpack .../1-media-types_10.1.0_all.deb ...
+#35 19.94 Unpacking media-types (10.1.0) ...
+#35 20.01 Selecting previously unselected package netbase.
+#35 20.01 Preparing to unpack .../2-netbase_6.4_all.deb ...
+#35 20.02 Unpacking netbase (6.4) ...
+#35 20.09 Selecting previously unselected package tzdata.
+#35 20.09 Preparing to unpack .../3-tzdata_2026e-0ubuntu0.24.04.1_all.deb ...
+#35 20.10 Unpacking tzdata (2026e-0ubuntu0.24.04.1) ...
+#35 20.24 Selecting previously unselected package readline-common.
+#35 20.24 Preparing to unpack .../4-readline-common_8.2-4build1_all.deb ...
+#35 20.25 Unpacking readline-common (8.2-4build1) ...
+#35 20.32 Selecting previously unselected package libreadline8t64:amd64.
+#35 20.32 Preparing to unpack .../5-libreadline8t64_8.2-4build1_amd64.deb ...
+#35 20.34 Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8 to /lib/x86_64-linux-gnu/libhistory.so.8.usr-is-merged by libreadline8t64'
+#35 20.35 Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8.2 to /lib/x86_64-linux-gnu/libhistory.so.8.2.usr-is-merged by libreadline8t64'
+#35 20.36 Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8 to /lib/x86_64-linux-gnu/libreadline.so.8.usr-is-merged by libreadline8t64'
+#35 20.37 Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8.2 to /lib/x86_64-linux-gnu/libreadline.so.8.2.usr-is-merged by libreadline8t64'
+#35 20.38 Unpacking libreadline8t64:amd64 (8.2-4build1) ...
+#35 20.44 Selecting previously unselected package libsqlite3-0:amd64.
+#35 20.44 Preparing to unpack .../6-libsqlite3-0_3.45.1-1ubuntu2.9_amd64.deb ...
+#35 20.45 Unpacking libsqlite3-0:amd64 (3.45.1-1ubuntu2.9) ...
+#35 20.52 Selecting previously unselected package libpython3.12-stdlib:amd64.
+#35 20.52 Preparing to unpack .../7-libpython3.12-stdlib_3.12.3-1ubuntu0.17_amd64.deb ...
+#35 20.53 Unpacking libpython3.12-stdlib:amd64 (3.12.3-1ubuntu0.17) ...
+#35 20.72 Selecting previously unselected package python3.12.
+#35 20.72 Preparing to unpack .../8-python3.12_3.12.3-1ubuntu0.17_amd64.deb ...
+#35 20.73 Unpacking python3.12 (3.12.3-1ubuntu0.17) ...
+#35 20.79 Selecting previously unselected package libpython3-stdlib:amd64.
+#35 20.79 Preparing to unpack .../9-libpython3-stdlib_3.12.3-0ubuntu2.1_amd64.deb ...
+#35 20.80 Unpacking libpython3-stdlib:amd64 (3.12.3-0ubuntu2.1) ...
+#35 20.86 Setting up python3-minimal (3.12.3-0ubuntu2.1) ...
+#35 21.07 Selecting previously unselected package python3.
+#35 21.07 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 5706 files and directories currently installed.)
+#35 21.08 Preparing to unpack .../0-python3_3.12.3-0ubuntu2.1_amd64.deb ...
+#35 21.09 Unpacking python3 (3.12.3-0ubuntu2.1) ...
+#35 21.15 Selecting previously unselected package perl-modules-5.38.
+#35 21.15 Preparing to unpack .../1-perl-modules-5.38_5.38.2-3.2ubuntu0.7_all.deb ...
+#35 21.16 Unpacking perl-modules-5.38 (5.38.2-3.2ubuntu0.7) ...
+#35 21.65 Selecting previously unselected package libgdbm6t64:amd64.
+#35 21.65 Preparing to unpack .../2-libgdbm6t64_1.23-5.1build1_amd64.deb ...
+#35 21.66 Unpacking libgdbm6t64:amd64 (1.23-5.1build1) ...
+#35 21.72 Selecting previously unselected package libgdbm-compat4t64:amd64.
+#35 21.72 Preparing to unpack .../3-libgdbm-compat4t64_1.23-5.1build1_amd64.deb ...
+#35 21.73 Unpacking libgdbm-compat4t64:amd64 (1.23-5.1build1) ...
+#35 21.80 Selecting previously unselected package libperl5.38t64:amd64.
+#35 21.80 Preparing to unpack .../4-libperl5.38t64_5.38.2-3.2ubuntu0.7_amd64.deb ...
+#35 21.81 Unpacking libperl5.38t64:amd64 (5.38.2-3.2ubuntu0.7) ...
+#35 22.16 Selecting previously unselected package perl.
+#35 22.16 Preparing to unpack .../5-perl_5.38.2-3.2ubuntu0.7_amd64.deb ...
+#35 22.18 Unpacking perl (5.38.2-3.2ubuntu0.7) ...
+#35 22.25 Selecting previously unselected package adduser.
+#35 22.25 Preparing to unpack .../6-adduser_3.137ubuntu1_all.deb ...
+#35 22.26 Unpacking adduser (3.137ubuntu1) ...
+#35 22.34 Setting up adduser (3.137ubuntu1) ...
+#35 22.46 Selecting previously unselected package openssl.
+#35 22.46 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 7787 files and directories currently installed.)
+#35 22.47 Preparing to unpack .../00-openssl_3.0.13-0ubuntu3.16_amd64.deb ...
+#35 22.48 Unpacking openssl (3.0.13-0ubuntu3.16) ...
+#35 22.58 Selecting previously unselected package ca-certificates.
+#35 22.58 Preparing to unpack .../01-ca-certificates_20260816ubuntu0.24.04.2_all.deb ...
+#35 22.59 Unpacking ca-certificates (20260816ubuntu0.24.04.2) ...
+#35 22.70 Selecting previously unselected package libelf1t64:amd64.
+#35 22.71 Preparing to unpack .../02-libelf1t64_0.190-1.1ubuntu0.1_amd64.deb ...
+#35 22.72 Unpacking libelf1t64:amd64 (0.190-1.1ubuntu0.1) ...
+#35 22.78 Selecting previously unselected package libbpf1:amd64.
+#35 22.78 Preparing to unpack .../03-libbpf1_1%3a1.3.0-2build2_amd64.deb ...
+#35 22.79 Unpacking libbpf1:amd64 (1:1.3.0-2build2) ...
+#35 22.86 Selecting previously unselected package libmnl0:amd64.
+#35 22.86 Preparing to unpack .../04-libmnl0_1.0.5-2build1_amd64.deb ...
+#35 22.87 Unpacking libmnl0:amd64 (1.0.5-2build1) ...
+#35 22.93 Selecting previously unselected package libxtables12:amd64.
+#35 22.93 Preparing to unpack .../05-libxtables12_1.8.10-3ubuntu2_amd64.deb ...
+#35 22.94 Unpacking libxtables12:amd64 (1.8.10-3ubuntu2) ...
+#35 23.00 Selecting previously unselected package libcap2-bin.
+#35 23.00 Preparing to unpack .../06-libcap2-bin_1%3a2.66-5ubuntu2.4_amd64.deb ...
+#35 23.01 Unpacking libcap2-bin (1:2.66-5ubuntu2.4) ...
+#35 23.08 Selecting previously unselected package iproute2.
+#35 23.08 Preparing to unpack .../07-iproute2_6.1.0-1ubuntu6.4_amd64.deb ...
+#35 23.09 Unpacking iproute2 (6.1.0-1ubuntu6.4) ...
+#35 23.19 Selecting previously unselected package iputils-ping.
+#35 23.19 Preparing to unpack .../08-iputils-ping_3%3a20240117-1ubuntu0.1_amd64.deb ...
+#35 23.20 Unpacking iputils-ping (3:20240117-1ubuntu0.1) ...
+#35 23.26 Selecting previously unselected package libbsd0:amd64.
+#35 23.27 Preparing to unpack .../09-libbsd0_0.12.1-1build1.1_amd64.deb ...
+#35 23.28 Unpacking libbsd0:amd64 (0.12.1-1build1.1) ...
+#35 23.34 Selecting previously unselected package libdbus-1-3:amd64.
+#35 23.34 Preparing to unpack .../10-libdbus-1-3_1.14.10-4ubuntu4.1_amd64.deb ...
+#35 23.35 Unpacking libdbus-1-3:amd64 (1.14.10-4ubuntu4.1) ...
+#35 23.42 Selecting previously unselected package libkrb5support0:amd64.
+#35 23.42 Preparing to unpack .../11-libkrb5support0_1.20.1-6ubuntu2.10_amd64.deb ...
+#35 23.43 Unpacking libkrb5support0:amd64 (1.20.1-6ubuntu2.10) ...
+#35 23.49 Selecting previously unselected package libk5crypto3:amd64.
+#35 23.50 Preparing to unpack .../12-libk5crypto3_1.20.1-6ubuntu2.10_amd64.deb ...
+#35 23.50 Unpacking libk5crypto3:amd64 (1.20.1-6ubuntu2.10) ...
+#35 23.57 Selecting previously unselected package libkeyutils1:amd64.
+#35 23.58 Preparing to unpack .../13-libkeyutils1_1.6.3-3build1_amd64.deb ...
+#35 23.58 Unpacking libkeyutils1:amd64 (1.6.3-3build1) ...
+#35 23.65 Selecting previously unselected package libkrb5-3:amd64.
+#35 23.65 Preparing to unpack .../14-libkrb5-3_1.20.1-6ubuntu2.10_amd64.deb ...
+#35 23.66 Unpacking libkrb5-3:amd64 (1.20.1-6ubuntu2.10) ...
+#35 23.74 Selecting previously unselected package libgssapi-krb5-2:amd64.
+#35 23.75 Preparing to unpack .../15-libgssapi-krb5-2_1.20.1-6ubuntu2.10_amd64.deb ...
+#35 23.75 Unpacking libgssapi-krb5-2:amd64 (1.20.1-6ubuntu2.10) ...
+#35 23.82 Selecting previously unselected package libicu74:amd64.
+#35 23.82 Preparing to unpack .../16-libicu74_74.2-1ubuntu3.1_amd64.deb ...
+#35 23.83 Unpacking libicu74:amd64 (74.2-1ubuntu3.1) ...
+#35 24.09 Selecting previously unselected package libjson-c5:amd64.
+#35 24.09 Preparing to unpack .../17-libjson-c5_0.17-1build1_amd64.deb ...
+#35 24.10 Unpacking libjson-c5:amd64 (0.17-1build1) ...
+#35 24.17 Selecting previously unselected package libxml2:amd64.
+#35 24.17 Preparing to unpack .../18-libxml2_2.9.14+dfsg-1.3ubuntu3.10_amd64.deb ...
+#35 24.18 Unpacking libxml2:amd64 (2.9.14+dfsg-1.3ubuntu3.10) ...
+#35 24.25 Selecting previously unselected package libuv1t64:amd64.
+#35 24.25 Preparing to unpack .../19-libuv1t64_1.48.0-1.1build1_amd64.deb ...
+#35 24.26 Unpacking libuv1t64:amd64 (1.48.0-1.1build1) ...
+#35 24.33 Selecting previously unselected package libedit2:amd64.
+#35 24.33 Preparing to unpack .../20-libedit2_3.1-20230828-1build1_amd64.deb ...
+#35 24.34 Unpacking libedit2:amd64 (3.1-20230828-1build1) ...
+#35 24.40 Selecting previously unselected package liblmdb0:amd64.
+#35 24.41 Preparing to unpack .../21-liblmdb0_0.9.31-1build1_amd64.deb ...
+#35 24.41 Unpacking liblmdb0:amd64 (0.9.31-1build1) ...
+#35 24.47 Selecting previously unselected package libmaxminddb0:amd64.
+#35 24.48 Preparing to unpack .../22-libmaxminddb0_1.9.1-1build1_amd64.deb ...
+#35 24.48 Unpacking libmaxminddb0:amd64 (1.9.1-1build1) ...
+#35 24.55 Selecting previously unselected package libnghttp2-14:amd64.
+#35 24.55 Preparing to unpack .../23-libnghttp2-14_1.59.0-1ubuntu0.4_amd64.deb ...
+#35 24.56 Unpacking libnghttp2-14:amd64 (1.59.0-1ubuntu0.4) ...
+#35 24.62 Selecting previously unselected package bind9-libs:amd64.
+#35 24.62 Preparing to unpack .../24-bind9-libs_1%3a9.18.39-0ubuntu0.24.04.9_amd64.deb ...
+#35 24.63 Unpacking bind9-libs:amd64 (1:9.18.39-0ubuntu0.24.04.9) ...
+#35 24.70 Selecting previously unselected package bind9-host.
+#35 24.70 Preparing to unpack .../25-bind9-host_1%3a9.18.39-0ubuntu0.24.04.9_amd64.deb ...
+#35 24.71 Unpacking bind9-host (1:9.18.39-0ubuntu0.24.04.9) ...
+#35 24.77 Selecting previously unselected package bind9-dnsutils.
+#35 24.77 Preparing to unpack .../26-bind9-dnsutils_1%3a9.18.39-0ubuntu0.24.04.9_amd64.deb ...
+#35 24.78 Unpacking bind9-dnsutils (1:9.18.39-0ubuntu0.24.04.9) ...
+#35 24.85 Selecting previously unselected package libcbor0.10:amd64.
+#35 24.85 Preparing to unpack .../27-libcbor0.10_0.10.2-1.2ubuntu2_amd64.deb ...
+#35 24.86 Unpacking libcbor0.10:amd64 (0.10.2-1.2ubuntu2) ...
+#35 24.92 Selecting previously unselected package libfido2-1:amd64.
+#35 24.92 Preparing to unpack .../28-libfido2-1_1.14.0-1build3_amd64.deb ...
+#35 24.93 Unpacking libfido2-1:amd64 (1.14.0-1build3) ...
+#35 24.99 Selecting previously unselected package libnl-3-200:amd64.
+#35 25.00 Preparing to unpack .../29-libnl-3-200_3.7.0-0.3build1.1_amd64.deb ...
+#35 25.00 Unpacking libnl-3-200:amd64 (3.7.0-0.3build1.1) ...
+#35 25.07 Selecting previously unselected package libnl-route-3-200:amd64.
+#35 25.07 Preparing to unpack .../30-libnl-route-3-200_3.7.0-0.3build1.1_amd64.deb ...
+#35 25.08 Unpacking libnl-route-3-200:amd64 (3.7.0-0.3build1.1) ...
+#35 25.15 Selecting previously unselected package libibverbs1:amd64.
+#35 25.15 Preparing to unpack .../31-libibverbs1_50.0-2ubuntu0.2_amd64.deb ...
+#35 25.16 Unpacking libibverbs1:amd64 (50.0-2ubuntu0.2) ...
+#35 25.22 Selecting previously unselected package libpcap0.8t64:amd64.
+#35 25.22 Preparing to unpack .../32-libpcap0.8t64_1.10.4-4.1ubuntu3.1_amd64.deb ...
+#35 25.23 Unpacking libpcap0.8t64:amd64 (1.10.4-4.1ubuntu3.1) ...
+#35 25.30 Selecting previously unselected package libpsl5t64:amd64.
+#35 25.30 Preparing to unpack .../33-libpsl5t64_0.21.2-1.1build1_amd64.deb ...
+#35 25.31 Unpacking libpsl5t64:amd64 (0.21.2-1.1build1) ...
+#35 25.38 Selecting previously unselected package openssh-client.
+#35 25.38 Preparing to unpack .../34-openssh-client_1%3a9.6p1-3ubuntu13.20_amd64.deb ...
+#35 25.40 Unpacking openssh-client (1:9.6p1-3ubuntu13.20) ...
+#35 25.50 Selecting previously unselected package tcpdump.
+#35 25.50 Preparing to unpack .../35-tcpdump_4.99.4-3ubuntu4.24.04.1_amd64.deb ...
+#35 25.52 Unpacking tcpdump (4.99.4-3ubuntu4.24.04.1) ...
+#35 25.59 Selecting previously unselected package libbrotli1:amd64.
+#35 25.59 Preparing to unpack .../36-libbrotli1_1.1.0-2ubuntu0.1_amd64.deb ...
+#35 25.60 Unpacking libbrotli1:amd64 (1.1.0-2ubuntu0.1) ...
+#35 25.65 Selecting previously unselected package libsasl2-modules-db:amd64.
+#35 25.65 Preparing to unpack .../37-libsasl2-modules-db_2.1.28+dfsg1-5ubuntu3.1_amd64.deb ...
+#35 25.66 Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg1-5ubuntu3.1) ...
+#35 25.72 Selecting previously unselected package libsasl2-2:amd64.
+#35 25.72 Preparing to unpack .../38-libsasl2-2_2.1.28+dfsg1-5ubuntu3.1_amd64.deb ...
+#35 25.73 Unpacking libsasl2-2:amd64 (2.1.28+dfsg1-5ubuntu3.1) ...
+#35 25.80 Selecting previously unselected package libldap2:amd64.
+#35 25.80 Preparing to unpack .../39-libldap2_2.6.10+dfsg-0ubuntu0.24.04.1_amd64.deb ...
+#35 25.81 Unpacking libldap2:amd64 (2.6.10+dfsg-0ubuntu0.24.04.1) ...
+#35 25.88 Selecting previously unselected package librtmp1:amd64.
+#35 25.88 Preparing to unpack .../40-librtmp1_2.4+20151223.gitfa8646d.1-2build7_amd64.deb ...
+#35 25.89 Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2build7) ...
+#35 25.95 Selecting previously unselected package libssh-4:amd64.
+#35 25.95 Preparing to unpack .../41-libssh-4_0.10.6-2ubuntu0.5_amd64.deb ...
+#35 25.96 Unpacking libssh-4:amd64 (0.10.6-2ubuntu0.5) ...
+#35 26.02 Selecting previously unselected package libcurl4t64:amd64.
+#35 26.02 Preparing to unpack .../42-libcurl4t64_8.5.0-2ubuntu10.16_amd64.deb ...
+#35 26.03 Unpacking libcurl4t64:amd64 (8.5.0-2ubuntu10.16) ...
+#35 26.09 Selecting previously unselected package curl.
+#35 26.09 Preparing to unpack .../43-curl_8.5.0-2ubuntu10.16_amd64.deb ...
+#35 26.10 Unpacking curl (8.5.0-2ubuntu10.16) ...
+#35 26.15 Selecting previously unselected package dnsutils.
+#35 26.15 Preparing to unpack .../44-dnsutils_1%3a9.18.39-0ubuntu0.24.04.9_all.deb ...
+#35 26.16 Unpacking dnsutils (1:9.18.39-0ubuntu0.24.04.9) ...
+#35 26.22 Selecting previously unselected package libcurl3t64-gnutls:amd64.
+#35 26.22 Preparing to unpack .../45-libcurl3t64-gnutls_8.5.0-2ubuntu10.16_amd64.deb ...
+#35 26.23 Unpacking libcurl3t64-gnutls:amd64 (8.5.0-2ubuntu10.16) ...
+#35 26.29 Selecting previously unselected package liberror-perl.
+#35 26.29 Preparing to unpack .../46-liberror-perl_0.17029-2_all.deb ...
+#35 26.30 Unpacking liberror-perl (0.17029-2) ...
+#35 26.35 Selecting previously unselected package git-man.
+#35 26.35 Preparing to unpack .../47-git-man_1%3a2.43.0-1ubuntu7.4_all.deb ...
+#35 26.36 Unpacking git-man (1:2.43.0-1ubuntu7.4) ...
+#35 26.45 Selecting previously unselected package git.
+#35 26.45 Preparing to unpack .../48-git_1%3a2.43.0-1ubuntu7.4_amd64.deb ...
+#35 26.47 Unpacking git (1:2.43.0-1ubuntu7.4) ...
+#35 26.70 Selecting previously unselected package python3-pip-whl.
+#35 26.70 Preparing to unpack .../49-python3-pip-whl_24.0+dfsg-1ubuntu1.3_all.deb ...
+#35 26.71 Unpacking python3-pip-whl (24.0+dfsg-1ubuntu1.3) ...
+#35 26.77 Selecting previously unselected package python3-setuptools-whl.
+#35 26.77 Preparing to unpack .../50-python3-setuptools-whl_68.1.2-2ubuntu1.2_all.deb ...
+#35 26.78 Unpacking python3-setuptools-whl (68.1.2-2ubuntu1.2) ...
+#35 26.85 Selecting previously unselected package python3.12-venv.
+#35 26.85 Preparing to unpack .../51-python3.12-venv_3.12.3-1ubuntu0.17_amd64.deb ...
+#35 26.86 Unpacking python3.12-venv (3.12.3-1ubuntu0.17) ...
+#35 26.91 Selecting previously unselected package python3-venv.
+#35 26.91 Preparing to unpack .../52-python3-venv_3.12.3-0ubuntu2.1_amd64.deb ...
+#35 26.92 Unpacking python3-venv (3.12.3-0ubuntu2.1) ...
+#35 26.98 Selecting previously unselected package traceroute.
+#35 26.98 Preparing to unpack .../53-traceroute_1%3a2.1.5-1_amd64.deb ...
+#35 26.99 Unpacking traceroute (1:2.1.5-1) ...
+#35 27.04 Selecting previously unselected package sshpass.
+#35 27.04 Preparing to unpack .../54-sshpass_1.09-1_amd64.deb ...
+#35 27.05 Unpacking sshpass (1.09-1) ...
+#35 27.12 Setting up media-types (10.1.0) ...
+#35 27.15 Setting up liblmdb0:amd64 (0.9.31-1build1) ...
+#35 27.17 Setting up python3-setuptools-whl (68.1.2-2ubuntu1.2) ...
+#35 27.20 Setting up libkeyutils1:amd64 (1.6.3-3build1) ...
+#35 27.22 Setting up libgdbm6t64:amd64 (1.23-5.1build1) ...
+#35 27.24 Setting up libgdbm-compat4t64:amd64 (1.23-5.1build1) ...
+#35 27.26 Setting up traceroute (1:2.1.5-1) ...
+#35 27.29 update-alternatives: using /usr/bin/traceroute.db to provide /usr/bin/traceroute (traceroute) in auto mode
+#35 27.29 update-alternatives: warning: skip creation of /usr/share/man/man1/traceroute.1.gz because associated file /usr/share/man/man1/traceroute.db.1.gz (of link group traceroute) doesn't exist
+#35 27.30 update-alternatives: using /usr/bin/traceroute6.db to provide /usr/bin/traceroute6 (traceroute6) in auto mode
+#35 27.30 update-alternatives: warning: skip creation of /usr/share/man/man1/traceroute6.1.gz because associated file /usr/share/man/man1/traceroute6.db.1.gz (of link group traceroute6) doesn't exist
+#35 27.30 update-alternatives: using /usr/bin/lft.db to provide /usr/bin/lft (lft) in auto mode
+#35 27.30 update-alternatives: warning: skip creation of /usr/share/man/man1/lft.1.gz because associated file /usr/share/man/man1/lft.db.1.gz (of link group lft) doesn't exist
+#35 27.31 update-alternatives: using /usr/bin/traceproto.db to provide /usr/bin/traceproto (traceproto) in auto mode
+#35 27.31 update-alternatives: warning: skip creation of /usr/share/man/man1/traceproto.1.gz because associated file /usr/share/man/man1/traceproto.db.1.gz (of link group traceproto) doesn't exist
+#35 27.32 update-alternatives: using /usr/sbin/tcptraceroute.db to provide /usr/sbin/tcptraceroute (tcptraceroute) in auto mode
+#35 27.32 update-alternatives: warning: skip creation of /usr/share/man/man8/tcptraceroute.8.gz because associated file /usr/share/man/man8/tcptraceroute.db.8.gz (of link group tcptraceroute) doesn't exist
+#35 27.33 Setting up libcbor0.10:amd64 (0.10.2-1.2ubuntu2) ...
+#35 27.35 Setting up libmaxminddb0:amd64 (1.9.1-1build1) ...
+#35 27.38 Setting up libbrotli1:amd64 (1.1.0-2ubuntu0.1) ...
+#35 27.40 Setting up libsqlite3-0:amd64 (3.45.1-1ubuntu2.9) ...
+#35 27.42 Setting up libuv1t64:amd64 (1.48.0-1.1build1) ...
+#35 27.44 Setting up libpsl5t64:amd64 (0.21.2-1.1build1) ...
+#35 27.47 Setting up libnghttp2-14:amd64 (1.59.0-1ubuntu0.4) ...
+#35 27.49 Setting up sshpass (1.09-1) ...
+#35 27.51 Setting up libelf1t64:amd64 (0.190-1.1ubuntu0.1) ...
+#35 27.54 Setting up libkrb5support0:amd64 (1.20.1-6ubuntu2.10) ...
+#35 27.56 Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg1-5ubuntu3.1) ...
+#35 27.58 Setting up tzdata (2026e-0ubuntu0.24.04.1) ...
+#35 27.69 
+#35 27.69 Current default time zone: 'Etc/UTC'
+#35 27.70 Local time is now:      Mon Nov 16 19:48:12 UTC 2026.
+#35 27.70 Universal Time is now:  Mon Nov 16 19:48:12 UTC 2026.
+#35 27.70 Run 'dpkg-reconfigure tzdata' if you wish to change it.
+#35 27.70 
+#35 27.73 Setting up libcap2-bin (1:2.66-5ubuntu2.4) ...
+#35 27.75 Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2build7) ...
+#35 27.77 Setting up libdbus-1-3:amd64 (1.14.10-4ubuntu4.1) ...
+#35 27.79 Setting up perl-modules-5.38 (5.38.2-3.2ubuntu0.7) ...
+#35 27.82 Setting up libmnl0:amd64 (1.0.5-2build1) ...
+#35 27.84 Setting up libk5crypto3:amd64 (1.20.1-6ubuntu2.10) ...
+#35 27.86 Setting up libxtables12:amd64 (1.8.10-3ubuntu2) ...
+#35 27.88 Setting up libsasl2-2:amd64 (2.1.28+dfsg1-5ubuntu3.1) ...
+#35 27.91 Setting up libicu74:amd64 (74.2-1ubuntu3.1) ...
+#35 27.93 Setting up libnl-3-200:amd64 (3.7.0-0.3build1.1) ...
+#35 27.97 Setting up git-man (1:2.43.0-1ubuntu7.4) ...
+#35 27.99 Setting up netbase (6.4) ...
+#35 28.05 Setting up libkrb5-3:amd64 (1.20.1-6ubuntu2.10) ...
+#35 28.07 Setting up libperl5.38t64:amd64 (5.38.2-3.2ubuntu0.7) ...
+#35 28.09 Setting up libfido2-1:amd64 (1.14.0-1build3) ...
+#35 28.12 Setting up openssl (3.0.13-0ubuntu3.16) ...
+#35 28.15 Setting up libbsd0:amd64 (0.12.1-1build1.1) ...
+#35 28.18 Setting up iputils-ping (3:20240117-1ubuntu0.1) ...
+#35 28.22 Setting up libjson-c5:amd64 (0.17-1build1) ...
+#35 28.25 Setting up readline-common (8.2-4build1) ...
+#35 28.28 Setting up libxml2:amd64 (2.9.14+dfsg-1.3ubuntu3.10) ...
+#35 28.31 Setting up libldap2:amd64 (2.6.10+dfsg-0ubuntu0.24.04.1) ...
+#35 28.33 Setting up libbpf1:amd64 (1:1.3.0-2build2) ...
+#35 28.36 Setting up iproute2 (6.1.0-1ubuntu6.4) ...
+#35 28.57 Setting up libedit2:amd64 (3.1-20230828-1build1) ...
+#35 28.60 Setting up libnl-route-3-200:amd64 (3.7.0-0.3build1.1) ...
+#35 28.62 Setting up ca-certificates (20260816ubuntu0.24.04.2) ...
+#35 29.33 Updating certificates in /etc/ssl/certs...
+#35 30.27 120 added, 0 removed; done.
+#35 30.27 Running hooks in /etc/ca-certificates/update.d...
+#35 30.27 done.
+#35 30.31 Setting up perl (5.38.2-3.2ubuntu0.7) ...
+#35 30.35 Setting up libgssapi-krb5-2:amd64 (1.20.1-6ubuntu2.10) ...
+#35 30.38 Setting up libssh-4:amd64 (0.10.6-2ubuntu0.5) ...
+#35 30.40 Setting up libreadline8t64:amd64 (8.2-4build1) ...
+#35 30.42 Setting up libibverbs1:amd64 (50.0-2ubuntu0.2) ...
+#35 30.54 Setting up libpython3.12-stdlib:amd64 (3.12.3-1ubuntu0.17) ...
+#35 30.56 Setting up libcurl4t64:amd64 (8.5.0-2ubuntu10.16) ...
+#35 30.59 Setting up bind9-libs:amd64 (1:9.18.39-0ubuntu0.24.04.9) ...
+#35 30.62 Setting up python3-pip-whl (24.0+dfsg-1ubuntu1.3) ...
+#35 30.64 Setting up openssh-client (1:9.6p1-3ubuntu13.20) ...
+#35 30.76 Setting up python3.12 (3.12.3-1ubuntu0.17) ...
+#35 31.70 Setting up libcurl3t64-gnutls:amd64 (8.5.0-2ubuntu10.16) ...
+#35 31.72 Setting up liberror-perl (0.17029-2) ...
+#35 31.74 Setting up git (1:2.43.0-1ubuntu7.4) ...
+#35 31.78 Setting up libpcap0.8t64:amd64 (1.10.4-4.1ubuntu3.1) ...
+#35 31.81 Setting up curl (8.5.0-2ubuntu10.16) ...
+#35 31.83 Setting up bind9-host (1:9.18.39-0ubuntu0.24.04.9) ...
+#35 31.86 Setting up libpython3-stdlib:amd64 (3.12.3-0ubuntu2.1) ...
+#35 31.88 Setting up tcpdump (4.99.4-3ubuntu4.24.04.1) ...
+#35 32.12 Setting up python3.12-venv (3.12.3-1ubuntu0.17) ...
+#35 32.19 Setting up python3 (3.12.3-0ubuntu2.1) ...
+#35 32.32 Setting up python3-venv (3.12.3-0ubuntu2.1) ...
+#35 32.35 Setting up bind9-dnsutils (1:9.18.39-0ubuntu0.24.04.9) ...
+#35 32.37 Setting up dnsutils (1:9.18.39-0ubuntu0.24.04.9) ...
+#35 32.40 Processing triggers for libc-bin (2.39-0ubuntu8.9) ...
+#35 DONE 33.0s
+
+#38 [control 3/9] COPY images/control/requirements.txt /tmp/requirements.txt
+#38 DONE 0.1s
+
+#39 [control 4/9] RUN python3 -m venv /opt/ansible     && /opt/ansible/bin/pip install --no-cache-dir -r /tmp/requirements.txt
+#39 3.906 Collecting ansible-core<2.21,>=2.18 (from -r /tmp/requirements.txt (line 1))
+#39 4.027   Downloading ansible_core-2.20.11-py3-none-any.whl.metadata (7.7 kB)
+#39 4.133 Collecting ansible-lint (from -r /tmp/requirements.txt (line 2))
+#39 4.163   Downloading ansible_lint-26.11.0-py3-none-any.whl.metadata (6.3 kB)
+#39 4.218 Collecting yamllint (from -r /tmp/requirements.txt (line 3))
+#39 4.247   Downloading yamllint-1.38.0-py3-none-any.whl.metadata (4.2 kB)
+#39 4.336 Collecting pytest (from -r /tmp/requirements.txt (line 4))
+#39 4.367   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+#39 4.424 Collecting jinja2>=3.1.0 (from ansible-core<2.21,>=2.18->-r /tmp/requirements.txt (line 1))
+#39 4.454   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#39 4.531 Collecting PyYAML>=5.1 (from ansible-core<2.21,>=2.18->-r /tmp/requirements.txt (line 1))
+#39 4.561   Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+#39 4.904 Collecting cryptography (from ansible-core<2.21,>=2.18->-r /tmp/requirements.txt (line 1))
+#39 4.936   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+#39 4.991 Collecting packaging (from ansible-core<2.21,>=2.18->-r /tmp/requirements.txt (line 1))
+#39 5.021   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+#39 5.072 Collecting resolvelib<2.0.0,>=0.8.0 (from ansible-core<2.21,>=2.18->-r /tmp/requirements.txt (line 1))
+#39 5.104   Downloading resolvelib-1.2.1-py3-none-any.whl.metadata (3.7 kB)
+#39 5.178 Collecting ansible-compat>=26.3.0 (from ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 5.209   Downloading ansible_compat-26.11.0-py3-none-any.whl.metadata (3.5 kB)
+#39 5.331 Collecting black>=25.2.0 (from ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 5.362   Downloading black-26.10.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (108 kB)
+#39 5.404      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 108.9/108.9 kB 2.8 MB/s eta 0:00:00
+#39 5.598 Collecting cffi>=1.15.1 (from ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 5.626   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+#39 5.682 Collecting distro>=1.9.0 (from ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 5.712   Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+#39 5.791 Collecting filelock>=3.20.3 (from ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 5.820   Downloading filelock-4.2.10-py3-none-any.whl.metadata (2.3 kB)
+#39 5.884 Collecting jsonschema>=4.10.0 (from ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 5.913   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+#39 5.968 Collecting pathspec<1.2.0,>=1.0.3 (from ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 5.997   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+#39 6.065 Collecting referencing>=0.36.2 (from ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 6.095   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+#39 6.285 Collecting ruamel-yaml>=0.18.11 (from ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 6.315   Downloading ruamel_yaml-0.19.1-py3-none-any.whl.metadata (16 kB)
+#39 6.362 Collecting subprocess-tee>=0.4.1 (from ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 6.392   Downloading subprocess_tee-0.4.2-py3-none-any.whl.metadata (3.3 kB)
+#39 6.451 Collecting wcmatch>=8.5.0 (from ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 6.482   Downloading wcmatch-12.0.3-py3-none-any.whl.metadata (6.0 kB)
+#39 6.547 Collecting iniconfig>=2 (from pytest->-r /tmp/requirements.txt (line 4))
+#39 6.577   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+#39 6.631 Collecting pluggy<2,>=1.6 (from pytest->-r /tmp/requirements.txt (line 4))
+#39 6.660   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+#39 6.717 Collecting pygments>=2.15 (from pytest->-r /tmp/requirements.txt (line 4))
+#39 6.749   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#39 6.825 Collecting click>=8.0.0 (from black>=25.2.0->ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 6.855   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#39 6.898 Collecting mypy-extensions>=0.4.3 (from black>=25.2.0->ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 6.928   Downloading mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+#39 6.995 Collecting platformdirs>=2 (from black>=25.2.0->ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 7.024   Downloading platformdirs-4.14.5-py3-none-any.whl.metadata (5.7 kB)
+#39 7.074 Collecting pytokens~=0.4.0 (from black>=25.2.0->ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 7.106   Downloading pytokens-0.4.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+#39 7.153 Collecting pycparser (from cffi>=1.15.1->ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 7.182   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#39 7.335 Collecting MarkupSafe>=2.0 (from jinja2>=3.1.0->ansible-core<2.21,>=2.18->-r /tmp/requirements.txt (line 1))
+#39 7.365   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#39 7.429 Collecting attrs>=22.2.0 (from jsonschema>=4.10.0->ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 7.458   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+#39 7.507 Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=4.10.0->ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 7.536   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+#39 7.925 Collecting rpds-py>=0.25.0 (from jsonschema>=4.10.0->ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 7.956   Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+#39 8.036 Collecting typing-extensions>=4.4.0 (from referencing>=0.36.2->ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 8.066   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#39 8.142 Collecting bracex>=3.2.3 (from wcmatch>=8.5.0->ansible-lint->-r /tmp/requirements.txt (line 2))
+#39 8.172   Downloading bracex-3.2.3-py3-none-any.whl.metadata (3.3 kB)
+#39 8.260 Downloading ansible_core-2.20.11-py3-none-any.whl (2.4 MB)
+#39 8.414    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.4/2.4 MB 16.0 MB/s eta 0:00:00
+#39 8.444 Downloading ansible_lint-26.11.0-py3-none-any.whl (349 kB)
+#39 8.463    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 349.3/349.3 kB 21.0 MB/s eta 0:00:00
+#39 8.493 Downloading yamllint-1.38.0-py3-none-any.whl (68 kB)
+#39 8.500    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 68.9/68.9 kB 27.1 MB/s eta 0:00:00
+#39 8.529 Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+#39 8.551    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 411.8/411.8 kB 21.9 MB/s eta 0:00:00
+#39 8.581 Downloading ansible_compat-26.11.0-py3-none-any.whl (29 kB)
+#39 8.612 Downloading black-26.10.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.1 MB)
+#39 8.699    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 24.4 MB/s eta 0:00:00
+#39 8.728 Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#39 8.741    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 221.8/221.8 kB 22.9 MB/s eta 0:00:00
+#39 8.770 Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+#39 8.978    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 23.1 MB/s eta 0:00:00
+#39 9.011 Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+#39 9.040 Downloading filelock-4.2.10-py3-none-any.whl (218 kB)
+#39 9.055    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 218.0/218.0 kB 16.5 MB/s eta 0:00:00
+#39 9.085 Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+#39 9.116 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#39 9.122    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.9/134.9 kB 37.0 MB/s eta 0:00:00
+#39 9.152 Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+#39 9.160    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 90.6/90.6 kB 14.8 MB/s eta 0:00:00
+#39 9.189 Downloading packaging-26.3-py3-none-any.whl (129 kB)
+#39 9.198    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 130.0/130.0 kB 20.1 MB/s eta 0:00:00
+#39 9.227 Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+#39 9.234    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.3/57.3 kB 25.5 MB/s eta 0:00:00
+#39 9.264 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+#39 9.294 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#39 9.350    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 23.3 MB/s eta 0:00:00
+#39 9.379 Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)
+#39 9.411    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.9/807.9 kB 26.8 MB/s eta 0:00:00
+#39 9.439 Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+#39 9.469 Downloading resolvelib-1.2.1-py3-none-any.whl (18 kB)
+#39 9.499 Downloading ruamel_yaml-0.19.1-py3-none-any.whl (118 kB)
+#39 9.510    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 118.1/118.1 kB 15.3 MB/s eta 0:00:00
+#39 9.539 Downloading subprocess_tee-0.4.2-py3-none-any.whl (5.2 kB)
+#39 9.569 Downloading wcmatch-12.0.3-py3-none-any.whl (52 kB)
+#39 9.572    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 52.5/52.5 kB 45.9 MB/s eta 0:00:00
+#39 9.601 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#39 9.607    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 67.5/67.5 kB 16.5 MB/s eta 0:00:00
+#39 9.637 Downloading bracex-3.2.3-py3-none-any.whl (14 kB)
+#39 9.668 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#39 9.676    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 24.5 MB/s eta 0:00:00
+#39 9.705 Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+#39 9.736 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#39 9.766 Downloading mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+#39 9.795 Downloading platformdirs-4.14.5-py3-none-any.whl (35 kB)
+#39 9.826 Downloading pytokens-0.4.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (269 kB)
+#39 9.841    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 269.8/269.8 kB 20.7 MB/s eta 0:00:00
+#39 9.871 Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+#39 9.889    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 371.3/371.3 kB 26.7 MB/s eta 0:00:00
+#39 9.919 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#39 9.923    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 21.0 MB/s eta 0:00:00
+#39 9.956 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#39 9.961    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.6/62.6 kB 32.0 MB/s eta 0:00:00
+#39 10.17 Installing collected packages: typing-extensions, subprocess-tee, ruamel-yaml, rpds-py, resolvelib, PyYAML, pytokens, pygments, pycparser, pluggy, platformdirs, pathspec, packaging, mypy-extensions, MarkupSafe, iniconfig, filelock, distro, click, bracex, attrs, yamllint, wcmatch, referencing, pytest, jinja2, cffi, black, jsonschema-specifications, cryptography, jsonschema, ansible-core, ansible-compat, ansible-lint
+#39 15.23 Successfully installed MarkupSafe-3.0.4 PyYAML-6.0.3 ansible-compat-26.11.0 ansible-core-2.20.11 ansible-lint-26.11.0 attrs-26.1.0 black-26.10.1 bracex-3.2.3 cffi-2.1.1 click-8.5.1 cryptography-50.0.2 distro-1.9.0 filelock-4.2.10 iniconfig-2.3.1 jinja2-3.1.6 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 mypy-extensions-1.2.0 packaging-26.3 pathspec-1.1.1 platformdirs-4.14.5 pluggy-1.7.0 pycparser-3.12 pygments-2.21.0 pytest-9.2.0 pytokens-0.4.1 referencing-0.37.0 resolvelib-1.2.1 rpds-py-2026.9.1 ruamel-yaml-0.19.1 subprocess-tee-0.4.2 typing-extensions-4.16.0 wcmatch-12.0.3 yamllint-1.38.0
+#39 DONE 15.8s
+
+#40 [control 5/9] COPY ansible/requirements.yml /tmp/requirements.yml
+#40 DONE 0.1s
+
+#41 [control 6/9] RUN ansible-galaxy collection install -r /tmp/requirements.yml -p /usr/share/ansible/collections
+#41 28.88 Starting galaxy collection install process
+#41 28.88 Process install dependency map
+#41 28.88 Starting collection install process
+#41 28.88 Downloading https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/ansible-posix-2.2.2.tar.gz to /root/.ansible/tmp/ansible-local-7ls2hthak/tmpw96zf06h/ansible-posix-2.2.2-5qwzsseh
+#41 28.88 Installing 'ansible.posix:2.2.2' to '/usr/share/ansible/collections/ansible_collections/ansible/posix'
+#41 28.88 ansible.posix:2.2.2 was installed successfully
+#41 28.88 Downloading https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/community-general-14.0.1.tar.gz to /root/.ansible/tmp/ansible-local-7ls2hthak/tmpw96zf06h/community-general-14.0.1-a3dpqd3h
+#41 28.88 Installing 'community.general:14.0.1' to '/usr/share/ansible/collections/ansible_collections/community/general'
+#41 28.88 community.general:14.0.1 was installed successfully
+#41 28.88 Downloading https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/community-library_inventory_filtering_v1-1.1.5.tar.gz to /root/.ansible/tmp/ansible-local-7ls2hthak/tmpw96zf06h/community-library_inventory_filtering_v1-1.1.5-agx0kczz
+#41 28.88 Installing 'community.library_inventory_filtering_v1:1.1.5' to '/usr/share/ansible/collections/ansible_collections/community/library_inventory_filtering_v1'
+#41 28.88 community.library_inventory_filtering_v1:1.1.5 was installed successfully
+#41 DONE 29.1s
+
+#42 [control 7/9] COPY images/control/entrypoint.sh /usr/local/bin/entrypoint.sh
+#42 DONE 0.1s
+
+#43 [control 8/9] RUN chmod 0755 /usr/local/bin/entrypoint.sh
+#43 DONE 0.3s
+
+#44 [control 9/9] WORKDIR /lab/ansible
+#44 DONE 0.1s
+
+#45 [control] exporting to image
+#45 exporting layers
+#45 exporting layers 8.2s done
+#45 exporting manifest sha256:3ff2156d3009bc35061e37ad6d13f245d044c603b9f33c2a5ddbcfbc0e7e8fc8 0.0s done
+#45 exporting config sha256:37ceda01d57734aaa0c16305e09020864f41db5467ac615a02d77a9bfbcf9f9d 0.0s done
+#45 exporting attestation manifest sha256:37d20420337178a685de571eb3c705c441e0e3c177e61c32149f402dbea4b1d9
+#45 exporting attestation manifest sha256:37d20420337178a685de571eb3c705c441e0e3c177e61c32149f402dbea4b1d9 0.1s done
+#45 exporting manifest list sha256:c9341028a96dfa715cc1b396b2fda1ec890b01222a3a5f9e8c94b36e94ed941e 0.0s done
+#45 naming to docker.io/infra-ops-lab/control:local done
+#45 unpacking to docker.io/infra-ops-lab/control:local
+#45 unpacking to docker.io/infra-ops-lab/control:local 10.0s done
+#45 DONE 18.5s
+
+#46 [control] resolving provenance for metadata file
+#46 DONE 0.0s
+ Image infra-ops-lab/control:local Built 
+ Image infra-ops-lab/client:local Built 
+ Image infra-ops-lab/rocky9:local Built 
+ Image infra-ops-lab/debian12:local Built 
+ Image infra-ops-lab/ubuntu2404:local Built 
+ Network infra-ops-lab_app Creating 
+ Network infra-ops-lab_app Created 
+ Network infra-ops-lab_edge Creating 
+ Network infra-ops-lab_edge Created 
+ Network infra-ops-lab_mgmt Creating 
+ Network infra-ops-lab_mgmt Created 
+ Network infra-ops-lab_uplink Creating 
+ Network infra-ops-lab_uplink Created 
+ Volume infra-ops-lab_nfsdata Creating 
+ Volume infra-ops-lab_nfsdata Created 
+ Volume infra-ops-lab_bootstrap Creating 
+ Volume infra-ops-lab_bootstrap Created 
+ Volume infra-ops-lab_partner Creating 
+ Volume infra-ops-lab_partner Created 
+ Volume infra-ops-lab_keys Creating 
+ Volume infra-ops-lab_keys Created 
+ Container infra-ops-lab-control-1 Creating 
+ Container infra-ops-lab-control-1 Created 
+ Container infra-ops-lab-client-1 Creating 
+ Container infra-ops-lab-debian01-1 Creating 
+ Container infra-ops-lab-router01-1 Creating 
+ Container infra-ops-lab-debian01-1 Created 
+ Container infra-ops-lab-client-1 Created 
+ Container infra-ops-lab-ubuntu01-1 Creating 
+ Container infra-ops-lab-rocky01-1 Creating 
+ Container infra-ops-lab-router01-1 Created 
+ Container infra-ops-lab-rocky01-1 Created 
+ Container infra-ops-lab-ubuntu01-1 Created 
+ Container infra-ops-lab-control-1 Starting 
+ Container infra-ops-lab-control-1 Started 
+ Container infra-ops-lab-control-1 Waiting 
+ Container infra-ops-lab-control-1 Waiting 
+ Container infra-ops-lab-control-1 Waiting 
+ Container infra-ops-lab-control-1 Healthy 
+ Container infra-ops-lab-client-1 Starting 
+ Container infra-ops-lab-control-1 Healthy 
+ Container infra-ops-lab-control-1 Healthy 
+ Container infra-ops-lab-debian01-1 Starting 
+ Container infra-ops-lab-router01-1 Starting 
+ Container infra-ops-lab-client-1 Started 
+ Container infra-ops-lab-debian01-1 Started 
+ Container infra-ops-lab-control-1 Waiting 
+ Container infra-ops-lab-control-1 Waiting 
+ Container infra-ops-lab-router01-1 Started 
+ Container infra-ops-lab-control-1 Healthy 
+ Container infra-ops-lab-rocky01-1 Starting 
+ Container infra-ops-lab-control-1 Healthy 
+ Container infra-ops-lab-ubuntu01-1 Starting 
+ Container infra-ops-lab-rocky01-1 Started 
+ Container infra-ops-lab-ubuntu01-1 Started 
+NAME                       IMAGE                            COMMAND                  SERVICE    CREATED          STATUS                   PORTS
+infra-ops-lab-client-1     infra-ops-lab/client:local       "/sbin/tini -- sleep…"   client     9 seconds ago    Up 4 seconds             
+infra-ops-lab-control-1    infra-ops-lab/control:local      "/usr/local/bin/entr…"   control    10 seconds ago   Up 7 seconds (healthy)   
+infra-ops-lab-debian01-1   infra-ops-lab/debian12:local     "/usr/local/sbin/lab…"   debian01   9 seconds ago    Up 4 seconds             
+infra-ops-lab-rocky01-1    infra-ops-lab/rocky9:local       "/usr/local/sbin/lab…"   rocky01    9 seconds ago    Up 3 seconds             
+infra-ops-lab-router01-1   infra-ops-lab/debian12:local     "/usr/local/sbin/lab…"   router01   9 seconds ago    Up 4 seconds             
+infra-ops-lab-ubuntu01-1   infra-ops-lab/ubuntu2404:local   "/usr/local/sbin/lab…"   ubuntu01   9 seconds ago    Up 3 seconds             
+
+PLAY [Wait until every machine has finished booting] ***************************
+
+TASK [Wait for SSH] ************************************************************
+Monday 16 November 2026  19:49:35 +0000 (0:00:00.057)       0:00:00.057 ******* 
+ok: [rocky01]
+ok: [router01]
+ok: [debian01]
+ok: [ubuntu01]
+
+TASK [Wait for systemd to finish start-up] *************************************
+Monday 16 November 2026  19:49:36 +0000 (0:00:00.876)       0:00:00.933 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+PLAY [Router - forwarding, firewall, NAT, DNS] *********************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:49:36 +0000 (0:00:00.721)       0:00:01.654 ******* 
+ok: [router01]
+
+TASK [router : Install router packages] ****************************************
+Monday 16 November 2026  19:49:37 +0000 (0:00:01.031)       0:00:02.686 ******* 
+changed: [router01]
+
+TASK [router : Turn on IPv4 forwarding (persistent)] ***************************
+Monday 16 November 2026  19:49:46 +0000 (0:00:08.719)       0:00:11.405 ******* 
+changed: [router01]
+
+TASK [router : Find the uplink and edge interface names] ***********************
+Monday 16 November 2026  19:49:46 +0000 (0:00:00.376)       0:00:11.782 ******* 
+ok: [router01] => (item=eth2)
+ok: [router01] => (item=eth3)
+ok: [router01] => (item=eth0)
+ok: [router01] => (item=eth1)
+
+TASK [router : Remember them] **************************************************
+Monday 16 November 2026  19:49:47 +0000 (0:00:00.102)       0:00:11.885 ******* 
+ok: [router01]
+
+TASK [router : The default route must leave through the uplink, not a LAN bridge] ***
+Monday 16 November 2026  19:49:47 +0000 (0:00:00.039)       0:00:11.925 ******* 
+ok: [router01]
+
+TASK [router : Deploy the router ruleset (filter + NAT), syntax-checked first] ***
+Monday 16 November 2026  19:49:47 +0000 (0:00:00.045)       0:00:11.971 ******* 
+changed: [router01]
+
+TASK [router : Enable nftables at boot and load the rules] *********************
+Monday 16 November 2026  19:49:48 +0000 (0:00:00.917)       0:00:12.888 ******* 
+changed: [router01]
+
+TASK [router : Configure dnsmasq as the lab resolver (lab.internal + upstream forwarding)] ***
+Monday 16 November 2026  19:49:48 +0000 (0:00:00.846)       0:00:13.735 ******* 
+changed: [router01]
+
+TASK [router : Start dnsmasq] **************************************************
+Monday 16 November 2026  19:49:49 +0000 (0:00:00.631)       0:00:14.366 ******* 
+changed: [router01]
+
+TASK [router : Apply router changes before the nodes need them] ****************
+Monday 16 November 2026  19:49:49 +0000 (0:00:00.452)       0:00:14.819 ******* 
+
+RUNNING HANDLER [router : Reload nftables] *************************************
+Monday 16 November 2026  19:49:49 +0000 (0:00:00.011)       0:00:14.830 ******* 
+changed: [router01]
+
+RUNNING HANDLER [router : Restart dnsmasq] *************************************
+Monday 16 November 2026  19:49:50 +0000 (0:00:00.448)       0:00:15.279 ******* 
+changed: [router01]
+
+TASK [common : Load OS family variables] ***************************************
+Monday 16 November 2026  19:49:50 +0000 (0:00:00.466)       0:00:15.745 ******* 
+ok: [router01]
+
+TASK [common : Refresh the apt cache (Debian family)] **************************
+Monday 16 November 2026  19:49:50 +0000 (0:00:00.070)       0:00:15.816 ******* 
+ok: [router01]
+
+TASK [common : Tune dnf mirror selection (RHEL family)] ************************
+Monday 16 November 2026  19:49:52 +0000 (0:00:01.105)       0:00:16.922 ******* 
+skipping: [router01] => (item={'key': 'fastestmirror', 'value': 'True'}) 
+skipping: [router01] => (item={'key': 'max_parallel_downloads', 'value': '10'}) 
+skipping: [router01] => (item={'key': 'timeout', 'value': '15'}) 
+skipping: [router01] => (item={'key': 'minrate', 'value': '20k'}) 
+skipping: [router01]
+
+TASK [common : Install base and troubleshooting packages] **********************
+Monday 16 November 2026  19:49:52 +0000 (0:00:00.066)       0:00:16.988 ******* 
+changed: [router01]
+
+TASK [common : Show which resolver and default route this host uses] ***********
+Monday 16 November 2026  19:50:00 +0000 (0:00:08.690)       0:00:25.679 ******* 
+ok: [router01] => 
+    msg: router01 (Debian 12.15) default gw 10.88.0.1 dns 1.1.1.1
+
+TASK [users : Ensure the admin group exists] ***********************************
+Monday 16 November 2026  19:50:00 +0000 (0:00:00.069)       0:00:25.748 ******* 
+changed: [router01]
+
+TASK [users : Create admin users (key-only, no password)] **********************
+Monday 16 November 2026  19:50:01 +0000 (0:00:00.423)       0:00:26.172 ******* 
+changed: [router01] => (item=opsadmin)
+
+TASK [users : Restrict admin home directories] *********************************
+Monday 16 November 2026  19:50:01 +0000 (0:00:00.637)       0:00:26.809 ******* 
+changed: [router01] => (item=opsadmin)
+
+TASK [users : Install admin SSH public keys (only these keys are allowed)] *****
+Monday 16 November 2026  19:50:02 +0000 (0:00:00.389)       0:00:27.199 ******* 
+changed: [router01] => (item=opsadmin)
+
+TASK [users : Enforce safe modes on admin users' SSH directories and key files] ***
+Monday 16 November 2026  19:50:02 +0000 (0:00:00.421)       0:00:27.620 ******* 
+ok: [router01] => (item=opsadmin .ssh 0700)
+ok: [router01] => (item=opsadmin .ssh/authorized_keys 0600)
+
+TASK [users : Keep only the bootstrap key for the automation account] **********
+Monday 16 November 2026  19:50:03 +0000 (0:00:00.478)       0:00:28.098 ******* 
+ok: [router01]
+
+TASK [users : Allow the admin group to use sudo (validated before it is installed)] ***
+Monday 16 November 2026  19:50:03 +0000 (0:00:00.297)       0:00:28.396 ******* 
+changed: [router01]
+
+TASK [users : Remove leftover accounts] ****************************************
+Monday 16 November 2026  19:50:04 +0000 (0:00:00.564)       0:00:28.960 ******* 
+changed: [router01] => (item=labtest)
+ok: [router01] => (item=ubuntu)
+
+TASK [ssh_hardening : Load OS family variables] ********************************
+Monday 16 November 2026  19:50:04 +0000 (0:00:00.652)       0:00:29.612 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Make sure sshd reads the drop-in directory first] ********
+Monday 16 November 2026  19:50:04 +0000 (0:00:00.053)       0:00:29.666 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Deploy the hardened sshd drop-in] ************************
+Monday 16 November 2026  19:50:05 +0000 (0:00:00.364)       0:00:30.030 ******* 
+changed: [router01]
+
+TASK [ssh_hardening : Login banner] ********************************************
+Monday 16 November 2026  19:50:05 +0000 (0:00:00.586)       0:00:30.617 ******* 
+changed: [router01]
+
+TASK [ssh_hardening : Restrict permissions on the main sshd_config] ************
+Monday 16 November 2026  19:50:06 +0000 (0:00:00.709)       0:00:31.326 ******* 
+changed: [router01]
+
+TASK [ssh_hardening : Validate the full sshd configuration before any reload] ***
+Monday 16 November 2026  19:50:06 +0000 (0:00:00.258)       0:00:31.585 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  19:50:06 +0000 (0:00:00.262)       0:00:31.848 ******* 
+
+RUNNING HANDLER [ssh_hardening : Reload sshd] **********************************
+Monday 16 November 2026  19:50:06 +0000 (0:00:00.009)       0:00:31.858 ******* 
+changed: [router01]
+
+TASK [hardening : Load OS family variables] ************************************
+Monday 16 November 2026  19:50:07 +0000 (0:00:00.456)       0:00:32.314 ******* 
+ok: [router01]
+
+TASK [hardening : Remove legacy clear-text clients and services] ***************
+Monday 16 November 2026  19:50:07 +0000 (0:00:00.057)       0:00:32.371 ******* 
+ok: [router01]
+
+TASK [hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems)] ***
+Monday 16 November 2026  19:50:08 +0000 (0:00:01.151)       0:00:33.523 ******* 
+skipping: [router01]
+
+TASK [hardening : Install fail2ban] ********************************************
+Monday 16 November 2026  19:50:08 +0000 (0:00:00.029)       0:00:33.552 ******* 
+changed: [router01]
+
+TASK [hardening : Configure the fail2ban sshd jail (journald backend, nftables bans)] ***
+Monday 16 November 2026  19:50:15 +0000 (0:00:06.324)       0:00:39.877 ******* 
+changed: [router01]
+
+TASK [hardening : Start fail2ban] **********************************************
+Monday 16 November 2026  19:50:15 +0000 (0:00:00.597)       0:00:40.474 ******* 
+changed: [router01]
+
+TASK [hardening : Make sure /etc/sysctl.d exists (missing in the Rocky container image)] ***
+Monday 16 November 2026  19:50:16 +0000 (0:00:00.621)       0:00:41.096 ******* 
+ok: [router01]
+
+TASK [hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container)] ***
+Monday 16 November 2026  19:50:16 +0000 (0:00:00.288)       0:00:41.385 ******* 
+changed: [router01] => (item={'key': 'net.ipv4.ip_forward', 'value': 1})
+changed: [router01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+changed: [router01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+changed: [router01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+changed: [router01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+changed: [router01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+changed: [router01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+
+TASK [hardening : Enforce ownership and mode of sensitive files] ***************
+Monday 16 November 2026  19:50:19 +0000 (0:00:02.728)       0:00:44.113 ******* 
+ok: [router01] => (item=/etc/passwd 0644)
+ok: [router01] => (item=/etc/group 0644)
+ok: [router01] => (item=/etc/shadow 0640)
+ok: [router01] => (item=/etc/gshadow 0640)
+ok: [router01] => (item=/etc/sudoers 0440)
+
+TASK [hardening : Default umask 027 for new login sessions] ********************
+Monday 16 November 2026  19:50:20 +0000 (0:00:01.247)       0:00:45.361 ******* 
+changed: [router01]
+
+RUNNING HANDLER [hardening : Restart fail2ban] *********************************
+Monday 16 November 2026  19:50:21 +0000 (0:00:00.595)       0:00:45.957 ******* 
+changed: [router01]
+
+PLAY [Baseline for every lab node] *********************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:50:22 +0000 (0:00:01.343)       0:00:47.300 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [common : Load OS family variables] ***************************************
+Monday 16 November 2026  19:50:23 +0000 (0:00:00.892)       0:00:48.193 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [common : Refresh the apt cache (Debian family)] **************************
+Monday 16 November 2026  19:50:23 +0000 (0:00:00.141)       0:00:48.335 ******* 
+skipping: [rocky01]
+changed: [debian01]
+changed: [ubuntu01]
+
+TASK [common : Tune dnf mirror selection (RHEL family)] ************************
+Monday 16 November 2026  19:50:31 +0000 (0:00:07.556)       0:00:55.892 ******* 
+skipping: [debian01] => (item={'key': 'fastestmirror', 'value': 'True'}) 
+skipping: [debian01] => (item={'key': 'max_parallel_downloads', 'value': '10'}) 
+skipping: [debian01] => (item={'key': 'timeout', 'value': '15'}) 
+skipping: [debian01] => (item={'key': 'minrate', 'value': '20k'}) 
+[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+skipping: [debian01]
+skipping: [ubuntu01] => (item={'key': 'fastestmirror', 'value': 'True'}) 
+skipping: [ubuntu01] => (item={'key': 'max_parallel_downloads', 'value': '10'}) 
+skipping: [ubuntu01] => (item={'key': 'timeout', 'value': '15'}) 
+skipping: [ubuntu01] => (item={'key': 'minrate', 'value': '20k'}) 
+skipping: [ubuntu01]
+changed: [rocky01] => (item={'key': 'fastestmirror', 'value': 'True'})
+changed: [rocky01] => (item={'key': 'max_parallel_downloads', 'value': '10'})
+changed: [rocky01] => (item={'key': 'timeout', 'value': '15'})
+changed: [rocky01] => (item={'key': 'minrate', 'value': '20k'})
+
+TASK [common : Install base and troubleshooting packages] **********************
+Monday 16 November 2026  19:50:32 +0000 (0:00:01.222)       0:00:57.114 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [common : Show which resolver and default route this host uses] ***********
+Monday 16 November 2026  19:50:49 +0000 (0:00:17.634)       0:01:14.748 ******* 
+ok: [debian01] => 
+    msg: debian01 (Debian 12.15) default gw 10.88.20.254 dns 10.88.20.254
+ok: [rocky01] => 
+    msg: rocky01 (Rocky 9.9) default gw 10.88.20.254 dns 10.88.20.254
+ok: [ubuntu01] => 
+    msg: ubuntu01 (Ubuntu 24.04) default gw 10.88.20.254 dns 10.88.20.254
+
+TASK [users : Ensure the admin group exists] ***********************************
+Monday 16 November 2026  19:50:50 +0000 (0:00:00.147)       0:01:14.896 ******* 
+changed: [debian01]
+changed: [rocky01]
+changed: [ubuntu01]
+
+TASK [users : Create admin users (key-only, no password)] **********************
+Monday 16 November 2026  19:50:50 +0000 (0:00:00.458)       0:01:15.354 ******* 
+changed: [debian01] => (item=opsadmin)
+changed: [rocky01] => (item=opsadmin)
+changed: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Restrict admin home directories] *********************************
+Monday 16 November 2026  19:50:51 +0000 (0:00:00.632)       0:01:15.987 ******* 
+changed: [debian01] => (item=opsadmin)
+changed: [rocky01] => (item=opsadmin)
+ok: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Install admin SSH public keys (only these keys are allowed)] *****
+Monday 16 November 2026  19:50:51 +0000 (0:00:00.393)       0:01:16.380 ******* 
+changed: [debian01] => (item=opsadmin)
+changed: [rocky01] => (item=opsadmin)
+changed: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Enforce safe modes on admin users' SSH directories and key files] ***
+Monday 16 November 2026  19:50:51 +0000 (0:00:00.432)       0:01:16.813 ******* 
+ok: [debian01] => (item=opsadmin .ssh 0700)
+ok: [rocky01] => (item=opsadmin .ssh 0700)
+ok: [ubuntu01] => (item=opsadmin .ssh 0700)
+ok: [debian01] => (item=opsadmin .ssh/authorized_keys 0600)
+ok: [rocky01] => (item=opsadmin .ssh/authorized_keys 0600)
+ok: [ubuntu01] => (item=opsadmin .ssh/authorized_keys 0600)
+
+TASK [users : Keep only the bootstrap key for the automation account] **********
+Monday 16 November 2026  19:50:52 +0000 (0:00:00.701)       0:01:17.515 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [users : Allow the admin group to use sudo (validated before it is installed)] ***
+Monday 16 November 2026  19:50:53 +0000 (0:00:00.427)       0:01:17.942 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [users : Remove leftover accounts] ****************************************
+Monday 16 November 2026  19:50:53 +0000 (0:00:00.857)       0:01:18.800 ******* 
+changed: [debian01] => (item=labtest)
+changed: [rocky01] => (item=labtest)
+changed: [ubuntu01] => (item=labtest)
+ok: [debian01] => (item=ubuntu)
+ok: [rocky01] => (item=ubuntu)
+changed: [ubuntu01] => (item=ubuntu)
+
+TASK [ssh_hardening : Load OS family variables] ********************************
+Monday 16 November 2026  19:50:54 +0000 (0:00:01.064)       0:01:19.864 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Make sure sshd reads the drop-in directory first] ********
+Monday 16 November 2026  19:50:55 +0000 (0:00:00.096)       0:01:19.961 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Deploy the hardened sshd drop-in] ************************
+Monday 16 November 2026  19:50:55 +0000 (0:00:00.366)       0:01:20.328 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [ssh_hardening : Login banner] ********************************************
+Monday 16 November 2026  19:50:56 +0000 (0:00:01.131)       0:01:21.459 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [ssh_hardening : Restrict permissions on the main sshd_config] ************
+Monday 16 November 2026  19:50:57 +0000 (0:00:00.849)       0:01:22.308 ******* 
+changed: [debian01]
+ok: [rocky01]
+changed: [ubuntu01]
+
+TASK [ssh_hardening : Validate the full sshd configuration before any reload] ***
+Monday 16 November 2026  19:50:57 +0000 (0:00:00.379)       0:01:22.688 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  19:50:58 +0000 (0:00:00.377)       0:01:23.065 ******* 
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  19:50:58 +0000 (0:00:00.018)       0:01:23.084 ******* 
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  19:50:58 +0000 (0:00:00.017)       0:01:23.101 ******* 
+
+RUNNING HANDLER [ssh_hardening : Reload sshd] **********************************
+Monday 16 November 2026  19:50:58 +0000 (0:00:00.011)       0:01:23.112 ******* 
+changed: [debian01]
+changed: [rocky01]
+changed: [ubuntu01]
+
+TASK [hardening : Load OS family variables] ************************************
+Monday 16 November 2026  19:50:58 +0000 (0:00:00.667)       0:01:23.780 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [hardening : Remove legacy clear-text clients and services] ***************
+Monday 16 November 2026  19:50:59 +0000 (0:00:00.101)       0:01:23.882 ******* 
+ok: [rocky01]
+ok: [debian01]
+ok: [ubuntu01]
+
+TASK [hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems)] ***
+Monday 16 November 2026  19:51:00 +0000 (0:00:01.788)       0:01:25.671 ******* 
+skipping: [debian01]
+skipping: [ubuntu01]
+changed: [rocky01]
+
+TASK [hardening : Install fail2ban] ********************************************
+Monday 16 November 2026  19:51:04 +0000 (0:00:03.252)       0:01:28.923 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [hardening : Configure the fail2ban sshd jail (journald backend, nftables bans)] ***
+Monday 16 November 2026  19:51:23 +0000 (0:00:19.668)       0:01:48.591 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [hardening : Start fail2ban] **********************************************
+Monday 16 November 2026  19:51:24 +0000 (0:00:00.903)       0:01:49.495 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [hardening : Make sure /etc/sysctl.d exists (missing in the Rocky container image)] ***
+Monday 16 November 2026  19:51:25 +0000 (0:00:00.615)       0:01:50.111 ******* 
+ok: [debian01]
+changed: [rocky01]
+ok: [ubuntu01]
+
+TASK [hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container)] ***
+Monday 16 November 2026  19:51:25 +0000 (0:00:00.395)       0:01:50.506 ******* 
+changed: [debian01] => (item={'key': 'net.ipv4.ip_forward', 'value': 0})
+changed: [rocky01] => (item={'key': 'net.ipv4.ip_forward', 'value': 0})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.ip_forward', 'value': 0})
+changed: [debian01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+changed: [rocky01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+changed: [debian01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+changed: [rocky01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+changed: [debian01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+changed: [rocky01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+changed: [debian01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+changed: [rocky01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+changed: [debian01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+changed: [rocky01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+changed: [debian01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+changed: [rocky01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+
+TASK [hardening : Enforce ownership and mode of sensitive files] ***************
+Monday 16 November 2026  19:51:28 +0000 (0:00:02.503)       0:01:53.009 ******* 
+ok: [debian01] => (item=/etc/passwd 0644)
+ok: [rocky01] => (item=/etc/passwd 0644)
+ok: [ubuntu01] => (item=/etc/passwd 0644)
+ok: [debian01] => (item=/etc/group 0644)
+ok: [rocky01] => (item=/etc/group 0644)
+ok: [ubuntu01] => (item=/etc/group 0644)
+ok: [debian01] => (item=/etc/shadow 0640)
+ok: [rocky01] => (item=/etc/shadow 0000)
+ok: [ubuntu01] => (item=/etc/shadow 0640)
+ok: [debian01] => (item=/etc/gshadow 0640)
+ok: [rocky01] => (item=/etc/gshadow 0000)
+ok: [ubuntu01] => (item=/etc/gshadow 0640)
+ok: [debian01] => (item=/etc/sudoers 0440)
+ok: [rocky01] => (item=/etc/sudoers 0440)
+ok: [ubuntu01] => (item=/etc/sudoers 0440)
+
+TASK [hardening : Default umask 027 for new login sessions] ********************
+Monday 16 November 2026  19:51:29 +0000 (0:00:01.740)       0:01:54.749 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [firewall : Show the firewall backend and rules for this host] ************
+Monday 16 November 2026  19:51:30 +0000 (0:00:00.889)       0:01:55.639 ******* 
+ok: [debian01] => 
+    msg: 'nftables: [''ssh from mgmt'', ''http (published by the router)'', ''https (published
+        by the router)'', ''haproxy stats from mgmt'', ''sftp for partners (router dnat
+        2222)'', ''nfs v4 from app subnet'']'
+ok: [rocky01] => 
+    msg: 'firewalld: [''ssh from mgmt'', ''http from haproxy'', ''http from mgmt (health
+        checks)'']'
+ok: [ubuntu01] => 
+    msg: 'ufw: [''ssh from mgmt'', ''http from haproxy'', ''http from mgmt (health checks)'']'
+
+TASK [firewall : Configure the host firewall] **********************************
+Monday 16 November 2026  19:51:30 +0000 (0:00:00.101)       0:01:55.740 ******* 
+included: /lab/ansible/roles/firewall/tasks/nftables.yml for debian01
+included: /lab/ansible/roles/firewall/tasks/firewalld.yml for rocky01
+included: /lab/ansible/roles/firewall/tasks/ufw.yml for ubuntu01
+
+TASK [firewall : Install nftables] *********************************************
+Monday 16 November 2026  19:51:31 +0000 (0:00:00.156)       0:01:55.897 ******* 
+ok: [debian01]
+
+TASK [firewall : Deploy the nftables ruleset (syntax-checked with nft -c before install)] ***
+Monday 16 November 2026  19:51:32 +0000 (0:00:01.867)       0:01:57.765 ******* 
+changed: [debian01]
+
+TASK [firewall : Enable nftables at boot and load the rules] *******************
+Monday 16 November 2026  19:51:33 +0000 (0:00:00.650)       0:01:58.416 ******* 
+changed: [debian01]
+
+TASK [firewall : Install firewalld] ********************************************
+Monday 16 November 2026  19:51:34 +0000 (0:00:00.591)       0:01:59.007 ******* 
+changed: [rocky01]
+
+TASK [firewall : Start firewalld] **********************************************
+Monday 16 November 2026  19:51:40 +0000 (0:00:06.291)       0:02:05.298 ******* 
+changed: [rocky01]
+
+TASK [firewall : Allow each port only from its source subnet (rich rules)] *****
+Monday 16 November 2026  19:51:41 +0000 (0:00:00.881)       0:02:06.180 ******* 
+changed: [rocky01] => (item=ssh from mgmt)
+changed: [rocky01] => (item=http from haproxy)
+changed: [rocky01] => (item=http from mgmt (health checks))
+
+TASK [firewall : Remove default services that are open to any source] **********
+Monday 16 November 2026  19:51:43 +0000 (0:00:01.826)       0:02:08.007 ******* 
+changed: [rocky01] => (item=ssh)
+changed: [rocky01] => (item=cockpit)
+changed: [rocky01] => (item=dhcpv6-client)
+
+TASK [firewall : Install ufw] **************************************************
+Monday 16 November 2026  19:51:44 +0000 (0:00:01.382)       0:02:09.390 ******* 
+changed: [ubuntu01]
+
+TASK [firewall : Keep ufw's own sysctl file in line with the hardening role] ***
+Monday 16 November 2026  19:51:53 +0000 (0:00:09.325)       0:02:18.716 ******* 
+changed: [ubuntu01] => (item=all)
+changed: [ubuntu01] => (item=default)
+
+TASK [firewall : Allow each port only from its source subnet] ******************
+Monday 16 November 2026  19:51:54 +0000 (0:00:00.675)       0:02:19.391 ******* 
+changed: [ubuntu01] => (item=ssh from mgmt)
+changed: [ubuntu01] => (item=http from haproxy)
+changed: [ubuntu01] => (item=http from mgmt (health checks))
+
+TASK [firewall : Default deny inbound] *****************************************
+Monday 16 November 2026  19:51:57 +0000 (0:00:02.858)       0:02:22.249 ******* 
+ok: [ubuntu01]
+
+TASK [firewall : Default allow outbound] ***************************************
+Monday 16 November 2026  19:51:57 +0000 (0:00:00.553)       0:02:22.802 ******* 
+ok: [ubuntu01]
+
+TASK [firewall : Enable ufw] ***************************************************
+Monday 16 November 2026  19:51:58 +0000 (0:00:00.600)       0:02:23.403 ******* 
+changed: [ubuntu01]
+
+RUNNING HANDLER [hardening : Restart fail2ban] *********************************
+Monday 16 November 2026  19:51:59 +0000 (0:00:01.181)       0:02:24.585 ******* 
+changed: [ubuntu01]
+changed: [debian01]
+changed: [rocky01]
+
+RUNNING HANDLER [firewall : Reload nftables] ***********************************
+Monday 16 November 2026  19:52:00 +0000 (0:00:01.027)       0:02:25.612 ******* 
+changed: [debian01]
+
+PLAY [Web backend - Apache] ****************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:52:01 +0000 (0:00:00.486)       0:02:26.099 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Load OS family variables (httpd on RHEL, apache2 on Debian)] ***
+Monday 16 November 2026  19:52:02 +0000 (0:00:00.806)       0:02:26.905 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Install Apache] *********************************************
+Monday 16 November 2026  19:52:02 +0000 (0:00:00.063)       0:02:26.968 ******* 
+changed: [rocky01]
+
+TASK [web_apache : Remove the distribution welcome page] ***********************
+Monday 16 November 2026  19:52:07 +0000 (0:00:04.931)       0:02:31.900 ******* 
+changed: [rocky01]
+
+TASK [web_apache : Create the document root] ***********************************
+Monday 16 November 2026  19:52:07 +0000 (0:00:00.330)       0:02:32.230 ******* 
+changed: [rocky01]
+
+TASK [web_apache : Deploy the landing page and health file] ********************
+Monday 16 November 2026  19:52:07 +0000 (0:00:00.320)       0:02:32.550 ******* 
+changed: [rocky01] => (item={'src': 'index.html.j2', 'dest': 'index.html'})
+changed: [rocky01] => (item={'src': 'healthz.j2', 'dest': 'healthz'})
+
+TASK [web_apache : Deploy a small CGI endpoint that behaves like a slow application] ***
+Monday 16 November 2026  19:52:09 +0000 (0:00:01.750)       0:02:34.301 ******* 
+changed: [rocky01]
+
+TASK [web_apache : Deploy the virtual host (access log with %D = time taken in microseconds)] ***
+Monday 16 November 2026  19:52:10 +0000 (0:00:00.908)       0:02:35.210 ******* 
+changed: [rocky01]
+
+TASK [web_apache : Check the Apache configuration] *****************************
+Monday 16 November 2026  19:52:11 +0000 (0:00:00.880)       0:02:36.090 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Start Apache] ***********************************************
+Monday 16 November 2026  19:52:11 +0000 (0:00:00.389)       0:02:36.479 ******* 
+changed: [rocky01]
+
+RUNNING HANDLER [web_apache : Restart apache] **********************************
+Monday 16 November 2026  19:52:12 +0000 (0:00:00.643)       0:02:37.123 ******* 
+changed: [rocky01]
+
+PLAY [Web backend - Nginx] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:52:13 +0000 (0:00:01.559)       0:02:38.682 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Install nginx] ***********************************************
+Monday 16 November 2026  19:52:14 +0000 (0:00:00.757)       0:02:39.440 ******* 
+changed: [ubuntu01]
+
+TASK [web_nginx : Remove the distribution default site] ************************
+Monday 16 November 2026  19:52:23 +0000 (0:00:08.970)       0:02:48.410 ******* 
+changed: [ubuntu01]
+
+TASK [web_nginx : Create the document root] ************************************
+Monday 16 November 2026  19:52:23 +0000 (0:00:00.303)       0:02:48.714 ******* 
+changed: [ubuntu01]
+
+TASK [web_nginx : Deploy the landing page (shows which backend answered)] ******
+Monday 16 November 2026  19:52:24 +0000 (0:00:00.316)       0:02:49.030 ******* 
+changed: [ubuntu01]
+
+TASK [web_nginx : Deploy the site (access log with request time for log_analyzer.py)] ***
+Monday 16 November 2026  19:52:24 +0000 (0:00:00.665)       0:02:49.696 ******* 
+changed: [ubuntu01]
+
+TASK [web_nginx : Check the nginx configuration] *******************************
+Monday 16 November 2026  19:52:25 +0000 (0:00:00.674)       0:02:50.370 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Start nginx] *************************************************
+Monday 16 November 2026  19:52:25 +0000 (0:00:00.321)       0:02:50.692 ******* 
+changed: [ubuntu01]
+
+RUNNING HANDLER [web_nginx : Reload nginx] *************************************
+Monday 16 November 2026  19:52:26 +0000 (0:00:00.745)       0:02:51.437 ******* 
+changed: [ubuntu01]
+
+PLAY [Load balancer] ***********************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:52:27 +0000 (0:00:00.480)       0:02:51.917 ******* 
+ok: [debian01]
+
+TASK [haproxy : Install HAProxy, rsyslog (writes /var/log/haproxy.log) and socat (runtime API)] ***
+Monday 16 November 2026  19:52:27 +0000 (0:00:00.700)       0:02:52.618 ******* 
+changed: [debian01]
+
+TASK [haproxy : Disable rsyslog kernel log input inside the container] *********
+Monday 16 November 2026  19:52:34 +0000 (0:00:06.510)       0:02:59.128 ******* 
+changed: [debian01]
+
+TASK [haproxy : Start rsyslog] *************************************************
+Monday 16 November 2026  19:52:34 +0000 (0:00:00.271)       0:02:59.400 ******* 
+changed: [debian01]
+
+TASK [haproxy : Create the certificate directory] ******************************
+Monday 16 November 2026  19:52:34 +0000 (0:00:00.433)       0:02:59.833 ******* 
+changed: [debian01]
+
+TASK [haproxy : Create a self-signed certificate for www.lab.internal (once)] ***
+Monday 16 November 2026  19:52:35 +0000 (0:00:00.261)       0:03:00.095 ******* 
+changed: [debian01]
+
+TASK [haproxy : Read the key and certificate] **********************************
+Monday 16 November 2026  19:52:35 +0000 (0:00:00.452)       0:03:00.547 ******* 
+ok: [debian01] => (item=(censored due to no_log))
+ok: [debian01] => (item=(censored due to no_log))
+
+TASK [haproxy : Build the PEM bundle HAProxy expects (certificate + key)] ******
+Monday 16 November 2026  19:52:36 +0000 (0:00:00.769)       0:03:01.317 ******* 
+changed: [debian01]
+
+TASK [haproxy : Copy the certificate to the control node (trust anchor for health_check.py)] ***
+Monday 16 November 2026  19:52:37 +0000 (0:00:00.577)       0:03:01.894 ******* 
+changed: [debian01]
+
+TASK [haproxy : Deploy haproxy.cfg (checked with haproxy -c before install)] ***
+Monday 16 November 2026  19:52:37 +0000 (0:00:00.252)       0:03:02.147 ******* 
+changed: [debian01]
+
+TASK [haproxy : Start HAProxy] *************************************************
+Monday 16 November 2026  19:52:38 +0000 (0:00:00.780)       0:03:02.927 ******* 
+changed: [debian01]
+
+RUNNING HANDLER [haproxy : Restart rsyslog] ************************************
+Monday 16 November 2026  19:52:38 +0000 (0:00:00.648)       0:03:03.575 ******* 
+changed: [debian01]
+
+RUNNING HANDLER [haproxy : Reload haproxy] *************************************
+Monday 16 November 2026  19:52:39 +0000 (0:00:00.768)       0:03:04.344 ******* 
+changed: [debian01]
+
+PLAY [SFTP with chroot] ********************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:52:40 +0000 (0:00:00.785)       0:03:05.129 ******* 
+ok: [debian01]
+
+TASK [sftp : Create the SFTP-only group] ***************************************
+Monday 16 November 2026  19:52:40 +0000 (0:00:00.699)       0:03:05.828 ******* 
+changed: [debian01]
+
+TASK [sftp : Create SFTP users (no shell, no password)] ************************
+Monday 16 November 2026  19:52:41 +0000 (0:00:00.317)       0:03:06.146 ******* 
+changed: [debian01] => (item=partner1)
+
+TASK [sftp : Create root-owned chroot directories] *****************************
+Monday 16 November 2026  19:52:41 +0000 (0:00:00.398)       0:03:06.544 ******* 
+changed: [debian01] => (item=/srv/sftp)
+changed: [debian01] => (item=/srv/sftp/partner1)
+
+TASK [sftp : Create each user's writable upload directory] *********************
+Monday 16 November 2026  19:52:42 +0000 (0:00:00.505)       0:03:07.050 ******* 
+changed: [debian01] => (item=partner1)
+
+TASK [sftp : Keep SFTP users' keys outside the chroot] *************************
+Monday 16 November 2026  19:52:42 +0000 (0:00:00.273)       0:03:07.323 ******* 
+changed: [debian01]
+
+TASK [sftp : Install SFTP users' public keys] **********************************
+Monday 16 November 2026  19:52:42 +0000 (0:00:00.263)       0:03:07.587 ******* 
+changed: [debian01] => (item=partner1)
+
+TASK [sftp : Use the in-process SFTP server (works inside a chroot without binaries)] ***
+Monday 16 November 2026  19:52:43 +0000 (0:00:00.311)       0:03:07.898 ******* 
+changed: [debian01]
+
+TASK [sftp : Chroot the SFTP group and allow nothing but SFTP] *****************
+Monday 16 November 2026  19:52:43 +0000 (0:00:00.295)       0:03:08.193 ******* 
+changed: [debian01]
+
+RUNNING HANDLER [sftp : Reload sshd for sftp] **********************************
+Monday 16 November 2026  19:52:43 +0000 (0:00:00.429)       0:03:08.623 ******* 
+changed: [debian01]
+
+PLAY [NFS server] **************************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:52:44 +0000 (0:00:00.434)       0:03:09.057 ******* 
+ok: [debian01]
+
+TASK [nfs_server : Check that the host kernel offers nfsd] *********************
+Monday 16 November 2026  19:52:44 +0000 (0:00:00.695)       0:03:09.753 ******* 
+ok: [debian01]
+
+TASK [nfs_server : Stop here when nfsd is not available (documented limitation)] ***
+Monday 16 November 2026  19:52:45 +0000 (0:00:00.263)       0:03:10.016 ******* 
+skipping: [debian01]
+
+TASK [nfs_server : Install the NFS server] *************************************
+Monday 16 November 2026  19:52:45 +0000 (0:00:00.022)       0:03:10.039 ******* 
+changed: [debian01]
+
+TASK [nfs_server : Serve NFSv4 only (one TCP port, no rpcbind/mountd needed by clients)] ***
+Monday 16 November 2026  19:52:52 +0000 (0:00:07.696)       0:03:17.736 ******* 
+changed: [debian01]
+
+TASK [nfs_server : Create the shared directory] ********************************
+Monday 16 November 2026  19:52:53 +0000 (0:00:00.578)       0:03:18.314 ******* 
+changed: [debian01]
+
+TASK [nfs_server : Export it to the app subnet] ********************************
+Monday 16 November 2026  19:52:53 +0000 (0:00:00.260)       0:03:18.575 ******* 
+changed: [debian01]
+
+TASK [nfs_server : Start the NFS server] ***************************************
+Monday 16 November 2026  19:52:54 +0000 (0:00:00.561)       0:03:19.137 ******* 
+changed: [debian01]
+
+RUNNING HANDLER [nfs_server : Restart nfs server] ******************************
+Monday 16 November 2026  19:52:56 +0000 (0:00:01.794)       0:03:20.932 ******* 
+changed: [debian01]
+
+RUNNING HANDLER [nfs_server : Re-export NFS shares] ****************************
+Monday 16 November 2026  19:52:56 +0000 (0:00:00.886)       0:03:21.818 ******* 
+changed: [debian01]
+
+PLAY [NFS clients] *************************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:52:57 +0000 (0:00:00.286)       0:03:22.105 ******* 
+ok: [ubuntu01]
+ok: [rocky01]
+
+TASK [nfs_client : Load OS family variables] ***********************************
+Monday 16 November 2026  19:52:58 +0000 (0:00:00.866)       0:03:22.972 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [nfs_client : Skip when the NFS server was not configured] ****************
+Monday 16 November 2026  19:52:58 +0000 (0:00:00.097)       0:03:23.070 ******* 
+skipping: [rocky01]
+
+TASK [nfs_client : Skip when the NFS server was not configured] ****************
+Monday 16 November 2026  19:52:58 +0000 (0:00:00.033)       0:03:23.104 ******* 
+skipping: [ubuntu01]
+
+TASK [nfs_client : Install the NFS client] *************************************
+Monday 16 November 2026  19:52:58 +0000 (0:00:00.036)       0:03:23.140 ******* 
+changed: [rocky01]
+changed: [ubuntu01]
+
+TASK [nfs_client : Mount the shared directory (NFSv4.2) and persist it in fstab] ***
+Monday 16 November 2026  19:53:08 +0000 (0:00:10.468)       0:03:33.608 ******* 
+changed: [rocky01]
+changed: [ubuntu01]
+
+PLAY RECAP *********************************************************************
+debian01                   : ok=70   changed=48   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+rocky01                    : ok=54   changed=33   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+router01                   : ok=43   changed=25   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+ubuntu01                   : ok=53   changed=30   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 16 November 2026  19:53:09 +0000 (0:00:00.926)       0:03:34.534 ******* 
+=============================================================================== 
+hardening : Install fail2ban ------------------------------------------- 19.67s
+common : Install base and troubleshooting packages --------------------- 17.63s
+nfs_client : Install the NFS client ------------------------------------ 10.47s
+firewall : Install ufw -------------------------------------------------- 9.33s
+web_nginx : Install nginx ----------------------------------------------- 8.97s
+router : Install router packages ---------------------------------------- 8.72s
+common : Install base and troubleshooting packages ---------------------- 8.69s
+nfs_server : Install the NFS server ------------------------------------- 7.70s
+common : Refresh the apt cache (Debian family) -------------------------- 7.56s
+haproxy : Install HAProxy, rsyslog (writes /var/log/haproxy.log) and socat (runtime API) --- 6.51s
+hardening : Install fail2ban -------------------------------------------- 6.32s
+firewall : Install firewalld -------------------------------------------- 6.29s
+web_apache : Install Apache --------------------------------------------- 4.93s
+hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems) --- 3.25s
+firewall : Allow each port only from its source subnet ------------------ 2.86s
+hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container) --- 2.73s
+hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container) --- 2.50s
+firewall : Install nftables --------------------------------------------- 1.87s
+firewall : Allow each port only from its source subnet (rich rules) ----- 1.83s
+nfs_server : Start the NFS server --------------------------------------- 1.79s
+
+PLAY [Wait until every machine has finished booting] ***************************
+
+TASK [Wait for SSH] ************************************************************
+Monday 16 November 2026  19:53:13 +0000 (0:00:00.062)       0:00:00.062 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Wait for systemd to finish start-up] *************************************
+Monday 16 November 2026  19:53:13 +0000 (0:00:00.766)       0:00:00.828 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+PLAY [Router - forwarding, firewall, NAT, DNS] *********************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:53:14 +0000 (0:00:00.527)       0:00:01.356 ******* 
+ok: [router01]
+
+TASK [router : Install router packages] ****************************************
+Monday 16 November 2026  19:53:15 +0000 (0:00:00.954)       0:00:02.310 ******* 
+ok: [router01]
+
+TASK [router : Turn on IPv4 forwarding (persistent)] ***************************
+Monday 16 November 2026  19:53:17 +0000 (0:00:02.204)       0:00:04.515 ******* 
+ok: [router01]
+
+TASK [router : Find the uplink and edge interface names] ***********************
+Monday 16 November 2026  19:53:17 +0000 (0:00:00.387)       0:00:04.902 ******* 
+ok: [router01] => (item=eth3)
+ok: [router01] => (item=eth0)
+ok: [router01] => (item=eth2)
+ok: [router01] => (item=eth1)
+
+TASK [router : Remember them] **************************************************
+Monday 16 November 2026  19:53:18 +0000 (0:00:00.089)       0:00:04.992 ******* 
+ok: [router01]
+
+TASK [router : The default route must leave through the uplink, not a LAN bridge] ***
+Monday 16 November 2026  19:53:18 +0000 (0:00:00.042)       0:00:05.034 ******* 
+ok: [router01]
+
+TASK [router : Deploy the router ruleset (filter + NAT), syntax-checked first] ***
+Monday 16 November 2026  19:53:18 +0000 (0:00:00.049)       0:00:05.084 ******* 
+ok: [router01]
+
+TASK [router : Enable nftables at boot and load the rules] *********************
+Monday 16 November 2026  19:53:18 +0000 (0:00:00.833)       0:00:05.917 ******* 
+ok: [router01]
+
+TASK [router : Configure dnsmasq as the lab resolver (lab.internal + upstream forwarding)] ***
+Monday 16 November 2026  19:53:19 +0000 (0:00:00.659)       0:00:06.577 ******* 
+ok: [router01]
+
+TASK [router : Start dnsmasq] **************************************************
+Monday 16 November 2026  19:53:20 +0000 (0:00:00.567)       0:00:07.145 ******* 
+ok: [router01]
+
+TASK [router : Apply router changes before the nodes need them] ****************
+Monday 16 November 2026  19:53:20 +0000 (0:00:00.392)       0:00:07.537 ******* 
+
+TASK [common : Load OS family variables] ***************************************
+Monday 16 November 2026  19:53:20 +0000 (0:00:00.027)       0:00:07.564 ******* 
+ok: [router01]
+
+TASK [common : Refresh the apt cache (Debian family)] **************************
+Monday 16 November 2026  19:53:20 +0000 (0:00:00.057)       0:00:07.621 ******* 
+ok: [router01]
+
+TASK [common : Tune dnf mirror selection (RHEL family)] ************************
+Monday 16 November 2026  19:53:21 +0000 (0:00:01.126)       0:00:08.748 ******* 
+skipping: [router01] => (item={'key': 'fastestmirror', 'value': 'True'}) 
+skipping: [router01] => (item={'key': 'max_parallel_downloads', 'value': '10'}) 
+skipping: [router01] => (item={'key': 'timeout', 'value': '15'}) 
+skipping: [router01] => (item={'key': 'minrate', 'value': '20k'}) 
+skipping: [router01]
+
+TASK [common : Install base and troubleshooting packages] **********************
+Monday 16 November 2026  19:53:21 +0000 (0:00:00.070)       0:00:08.818 ******* 
+ok: [router01]
+
+TASK [common : Show which resolver and default route this host uses] ***********
+Monday 16 November 2026  19:53:23 +0000 (0:00:01.857)       0:00:10.676 ******* 
+ok: [router01] => 
+    msg: router01 (Debian 12.15) default gw 10.88.0.1 dns 1.1.1.1
+
+TASK [users : Ensure the admin group exists] ***********************************
+Monday 16 November 2026  19:53:23 +0000 (0:00:00.067)       0:00:10.744 ******* 
+ok: [router01]
+
+TASK [users : Create admin users (key-only, no password)] **********************
+Monday 16 November 2026  19:53:24 +0000 (0:00:00.383)       0:00:11.127 ******* 
+ok: [router01] => (item=opsadmin)
+
+TASK [users : Restrict admin home directories] *********************************
+Monday 16 November 2026  19:53:24 +0000 (0:00:00.502)       0:00:11.630 ******* 
+ok: [router01] => (item=opsadmin)
+
+TASK [users : Install admin SSH public keys (only these keys are allowed)] *****
+Monday 16 November 2026  19:53:24 +0000 (0:00:00.291)       0:00:11.922 ******* 
+ok: [router01] => (item=opsadmin)
+
+TASK [users : Enforce safe modes on admin users' SSH directories and key files] ***
+Monday 16 November 2026  19:53:25 +0000 (0:00:00.448)       0:00:12.370 ******* 
+ok: [router01] => (item=opsadmin .ssh 0700)
+ok: [router01] => (item=opsadmin .ssh/authorized_keys 0600)
+
+TASK [users : Keep only the bootstrap key for the automation account] **********
+Monday 16 November 2026  19:53:26 +0000 (0:00:00.706)       0:00:13.077 ******* 
+ok: [router01]
+
+TASK [users : Allow the admin group to use sudo (validated before it is installed)] ***
+Monday 16 November 2026  19:53:26 +0000 (0:00:00.392)       0:00:13.469 ******* 
+ok: [router01]
+
+TASK [users : Remove leftover accounts] ****************************************
+Monday 16 November 2026  19:53:27 +0000 (0:00:00.557)       0:00:14.026 ******* 
+ok: [router01] => (item=labtest)
+ok: [router01] => (item=ubuntu)
+
+TASK [ssh_hardening : Load OS family variables] ********************************
+Monday 16 November 2026  19:53:27 +0000 (0:00:00.596)       0:00:14.623 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Make sure sshd reads the drop-in directory first] ********
+Monday 16 November 2026  19:53:27 +0000 (0:00:00.057)       0:00:14.681 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Deploy the hardened sshd drop-in] ************************
+Monday 16 November 2026  19:53:28 +0000 (0:00:00.378)       0:00:15.059 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Login banner] ********************************************
+Monday 16 November 2026  19:53:28 +0000 (0:00:00.664)       0:00:15.723 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Restrict permissions on the main sshd_config] ************
+Monday 16 November 2026  19:53:29 +0000 (0:00:00.581)       0:00:16.304 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Validate the full sshd configuration before any reload] ***
+Monday 16 November 2026  19:53:29 +0000 (0:00:00.277)       0:00:16.582 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  19:53:29 +0000 (0:00:00.292)       0:00:16.874 ******* 
+
+TASK [hardening : Load OS family variables] ************************************
+Monday 16 November 2026  19:53:29 +0000 (0:00:00.029)       0:00:16.903 ******* 
+ok: [router01]
+
+TASK [hardening : Remove legacy clear-text clients and services] ***************
+Monday 16 November 2026  19:53:30 +0000 (0:00:00.061)       0:00:16.965 ******* 
+ok: [router01]
+
+TASK [hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems)] ***
+Monday 16 November 2026  19:53:31 +0000 (0:00:01.155)       0:00:18.121 ******* 
+skipping: [router01]
+
+TASK [hardening : Install fail2ban] ********************************************
+Monday 16 November 2026  19:53:31 +0000 (0:00:00.030)       0:00:18.152 ******* 
+ok: [router01]
+
+TASK [hardening : Configure the fail2ban sshd jail (journald backend, nftables bans)] ***
+Monday 16 November 2026  19:53:33 +0000 (0:00:01.894)       0:00:20.046 ******* 
+ok: [router01]
+
+TASK [hardening : Start fail2ban] **********************************************
+Monday 16 November 2026  19:53:33 +0000 (0:00:00.606)       0:00:20.653 ******* 
+ok: [router01]
+
+TASK [hardening : Make sure /etc/sysctl.d exists (missing in the Rocky container image)] ***
+Monday 16 November 2026  19:53:34 +0000 (0:00:00.414)       0:00:21.067 ******* 
+ok: [router01]
+
+TASK [hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container)] ***
+Monday 16 November 2026  19:53:34 +0000 (0:00:00.273)       0:00:21.341 ******* 
+ok: [router01] => (item={'key': 'net.ipv4.ip_forward', 'value': 1})
+ok: [router01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+ok: [router01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+ok: [router01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+ok: [router01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+ok: [router01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+ok: [router01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+
+TASK [hardening : Enforce ownership and mode of sensitive files] ***************
+Monday 16 November 2026  19:53:37 +0000 (0:00:02.963)       0:00:24.304 ******* 
+ok: [router01] => (item=/etc/passwd 0644)
+ok: [router01] => (item=/etc/group 0644)
+ok: [router01] => (item=/etc/shadow 0640)
+ok: [router01] => (item=/etc/gshadow 0640)
+ok: [router01] => (item=/etc/sudoers 0440)
+
+TASK [hardening : Default umask 027 for new login sessions] ********************
+Monday 16 November 2026  19:53:38 +0000 (0:00:01.244)       0:00:25.549 ******* 
+ok: [router01]
+
+PLAY [Baseline for every lab node] *********************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:53:39 +0000 (0:00:00.565)       0:00:26.115 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [common : Load OS family variables] ***************************************
+Monday 16 November 2026  19:53:40 +0000 (0:00:00.851)       0:00:26.967 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [common : Refresh the apt cache (Debian family)] **************************
+Monday 16 November 2026  19:53:40 +0000 (0:00:00.102)       0:00:27.069 ******* 
+skipping: [rocky01]
+ok: [debian01]
+ok: [ubuntu01]
+
+TASK [common : Tune dnf mirror selection (RHEL family)] ************************
+Monday 16 November 2026  19:53:41 +0000 (0:00:01.828)       0:00:28.898 ******* 
+skipping: [debian01] => (item={'key': 'fastestmirror', 'value': 'True'}) 
+skipping: [debian01] => (item={'key': 'max_parallel_downloads', 'value': '10'}) 
+skipping: [debian01] => (item={'key': 'timeout', 'value': '15'}) 
+skipping: [debian01] => (item={'key': 'minrate', 'value': '20k'}) 
+skipping: [debian01]
+skipping: [ubuntu01] => (item={'key': 'fastestmirror', 'value': 'True'}) 
+skipping: [ubuntu01] => (item={'key': 'max_parallel_downloads', 'value': '10'}) 
+skipping: [ubuntu01] => (item={'key': 'timeout', 'value': '15'}) 
+skipping: [ubuntu01] => (item={'key': 'minrate', 'value': '20k'}) 
+skipping: [ubuntu01]
+ok: [rocky01] => (item={'key': 'fastestmirror', 'value': 'True'})
+ok: [rocky01] => (item={'key': 'max_parallel_downloads', 'value': '10'})
+ok: [rocky01] => (item={'key': 'timeout', 'value': '15'})
+ok: [rocky01] => (item={'key': 'minrate', 'value': '20k'})
+
+TASK [common : Install base and troubleshooting packages] **********************
+Monday 16 November 2026  19:53:43 +0000 (0:00:01.286)       0:00:30.185 ******* 
+ok: [rocky01]
+ok: [debian01]
+ok: [ubuntu01]
+
+TASK [common : Show which resolver and default route this host uses] ***********
+Monday 16 November 2026  19:53:46 +0000 (0:00:03.406)       0:00:33.591 ******* 
+ok: [debian01] => 
+    msg: debian01 (Debian 12.15) default gw 10.88.20.254 dns 10.88.20.254
+ok: [rocky01] => 
+    msg: rocky01 (Rocky 9.9) default gw 10.88.20.254 dns 10.88.20.254
+ok: [ubuntu01] => 
+    msg: ubuntu01 (Ubuntu 24.04) default gw 10.88.20.254 dns 10.88.20.254
+
+TASK [users : Ensure the admin group exists] ***********************************
+Monday 16 November 2026  19:53:46 +0000 (0:00:00.152)       0:00:33.744 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [users : Create admin users (key-only, no password)] **********************
+Monday 16 November 2026  19:53:47 +0000 (0:00:00.390)       0:00:34.134 ******* 
+ok: [debian01] => (item=opsadmin)
+ok: [rocky01] => (item=opsadmin)
+ok: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Restrict admin home directories] *********************************
+Monday 16 November 2026  19:53:47 +0000 (0:00:00.438)       0:00:34.572 ******* 
+ok: [debian01] => (item=opsadmin)
+ok: [rocky01] => (item=opsadmin)
+ok: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Install admin SSH public keys (only these keys are allowed)] *****
+Monday 16 November 2026  19:53:48 +0000 (0:00:00.411)       0:00:34.984 ******* 
+ok: [debian01] => (item=opsadmin)
+ok: [rocky01] => (item=opsadmin)
+ok: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Enforce safe modes on admin users' SSH directories and key files] ***
+Monday 16 November 2026  19:53:48 +0000 (0:00:00.521)       0:00:35.506 ******* 
+ok: [debian01] => (item=opsadmin .ssh 0700)
+ok: [rocky01] => (item=opsadmin .ssh 0700)
+ok: [ubuntu01] => (item=opsadmin .ssh 0700)
+ok: [debian01] => (item=opsadmin .ssh/authorized_keys 0600)
+ok: [rocky01] => (item=opsadmin .ssh/authorized_keys 0600)
+ok: [ubuntu01] => (item=opsadmin .ssh/authorized_keys 0600)
+
+TASK [users : Keep only the bootstrap key for the automation account] **********
+Monday 16 November 2026  19:53:49 +0000 (0:00:00.760)       0:00:36.266 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [users : Allow the admin group to use sudo (validated before it is installed)] ***
+Monday 16 November 2026  19:53:49 +0000 (0:00:00.471)       0:00:36.738 ******* 
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+TASK [users : Remove leftover accounts] ****************************************
+Monday 16 November 2026  19:53:50 +0000 (0:00:00.848)       0:00:37.586 ******* 
+ok: [debian01] => (item=labtest)
+ok: [rocky01] => (item=labtest)
+ok: [ubuntu01] => (item=labtest)
+ok: [debian01] => (item=ubuntu)
+ok: [rocky01] => (item=ubuntu)
+ok: [ubuntu01] => (item=ubuntu)
+
+TASK [ssh_hardening : Load OS family variables] ********************************
+Monday 16 November 2026  19:53:51 +0000 (0:00:00.867)       0:00:38.453 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Make sure sshd reads the drop-in directory first] ********
+Monday 16 November 2026  19:53:51 +0000 (0:00:00.103)       0:00:38.557 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Deploy the hardened sshd drop-in] ************************
+Monday 16 November 2026  19:53:51 +0000 (0:00:00.379)       0:00:38.936 ******* 
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+TASK [ssh_hardening : Login banner] ********************************************
+Monday 16 November 2026  19:53:52 +0000 (0:00:00.834)       0:00:39.770 ******* 
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+TASK [ssh_hardening : Restrict permissions on the main sshd_config] ************
+Monday 16 November 2026  19:53:53 +0000 (0:00:00.773)       0:00:40.544 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Validate the full sshd configuration before any reload] ***
+Monday 16 November 2026  19:53:53 +0000 (0:00:00.378)       0:00:40.923 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  19:53:54 +0000 (0:00:00.416)       0:00:41.340 ******* 
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  19:53:54 +0000 (0:00:00.009)       0:00:41.349 ******* 
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  19:53:54 +0000 (0:00:00.009)       0:00:41.359 ******* 
+
+TASK [hardening : Load OS family variables] ************************************
+Monday 16 November 2026  19:53:54 +0000 (0:00:00.068)       0:00:41.427 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [hardening : Remove legacy clear-text clients and services] ***************
+Monday 16 November 2026  19:53:54 +0000 (0:00:00.105)       0:00:41.533 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems)] ***
+Monday 16 November 2026  19:53:56 +0000 (0:00:02.096)       0:00:43.629 ******* 
+skipping: [debian01]
+skipping: [ubuntu01]
+ok: [rocky01]
+
+TASK [hardening : Install fail2ban] ********************************************
+Monday 16 November 2026  19:53:57 +0000 (0:00:01.297)       0:00:44.926 ******* 
+ok: [rocky01]
+ok: [debian01]
+ok: [ubuntu01]
+
+TASK [hardening : Configure the fail2ban sshd jail (journald backend, nftables bans)] ***
+Monday 16 November 2026  19:54:01 +0000 (0:00:03.185)       0:00:48.111 ******* 
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+TASK [hardening : Start fail2ban] **********************************************
+Monday 16 November 2026  19:54:02 +0000 (0:00:00.832)       0:00:48.944 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [hardening : Make sure /etc/sysctl.d exists (missing in the Rocky container image)] ***
+Monday 16 November 2026  19:54:02 +0000 (0:00:00.545)       0:00:49.490 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container)] ***
+Monday 16 November 2026  19:54:02 +0000 (0:00:00.368)       0:00:49.858 ******* 
+ok: [debian01] => (item={'key': 'net.ipv4.ip_forward', 'value': 0})
+ok: [rocky01] => (item={'key': 'net.ipv4.ip_forward', 'value': 0})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.ip_forward', 'value': 0})
+ok: [debian01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+ok: [rocky01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+ok: [debian01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+ok: [rocky01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+ok: [debian01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+ok: [rocky01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+ok: [debian01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+ok: [rocky01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+ok: [debian01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+ok: [rocky01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+ok: [debian01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+ok: [rocky01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+
+TASK [hardening : Enforce ownership and mode of sensitive files] ***************
+Monday 16 November 2026  19:54:05 +0000 (0:00:02.261)       0:00:52.120 ******* 
+ok: [debian01] => (item=/etc/passwd 0644)
+ok: [rocky01] => (item=/etc/passwd 0644)
+ok: [ubuntu01] => (item=/etc/passwd 0644)
+ok: [debian01] => (item=/etc/group 0644)
+ok: [rocky01] => (item=/etc/group 0644)
+ok: [ubuntu01] => (item=/etc/group 0644)
+ok: [debian01] => (item=/etc/shadow 0640)
+ok: [rocky01] => (item=/etc/shadow 0000)
+ok: [ubuntu01] => (item=/etc/shadow 0640)
+ok: [debian01] => (item=/etc/gshadow 0640)
+ok: [rocky01] => (item=/etc/gshadow 0000)
+ok: [ubuntu01] => (item=/etc/gshadow 0640)
+ok: [debian01] => (item=/etc/sudoers 0440)
+ok: [rocky01] => (item=/etc/sudoers 0440)
+ok: [ubuntu01] => (item=/etc/sudoers 0440)
+
+TASK [hardening : Default umask 027 for new login sessions] ********************
+Monday 16 November 2026  19:54:07 +0000 (0:00:01.873)       0:00:53.993 ******* 
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+TASK [firewall : Show the firewall backend and rules for this host] ************
+Monday 16 November 2026  19:54:07 +0000 (0:00:00.830)       0:00:54.824 ******* 
+ok: [debian01] => 
+    msg: 'nftables: [''ssh from mgmt'', ''http (published by the router)'', ''https (published
+        by the router)'', ''haproxy stats from mgmt'', ''sftp for partners (router dnat
+        2222)'', ''nfs v4 from app subnet'']'
+ok: [rocky01] => 
+    msg: 'firewalld: [''ssh from mgmt'', ''http from haproxy'', ''http from mgmt (health
+        checks)'']'
+ok: [ubuntu01] => 
+    msg: 'ufw: [''ssh from mgmt'', ''http from haproxy'', ''http from mgmt (health checks)'']'
+
+TASK [firewall : Configure the host firewall] **********************************
+Monday 16 November 2026  19:54:07 +0000 (0:00:00.102)       0:00:54.927 ******* 
+included: /lab/ansible/roles/firewall/tasks/nftables.yml for debian01
+included: /lab/ansible/roles/firewall/tasks/firewalld.yml for rocky01
+included: /lab/ansible/roles/firewall/tasks/ufw.yml for ubuntu01
+
+TASK [firewall : Install nftables] *********************************************
+Monday 16 November 2026  19:54:08 +0000 (0:00:00.155)       0:00:55.082 ******* 
+ok: [debian01]
+
+TASK [firewall : Deploy the nftables ruleset (syntax-checked with nft -c before install)] ***
+Monday 16 November 2026  19:54:10 +0000 (0:00:01.903)       0:00:56.986 ******* 
+ok: [debian01]
+
+TASK [firewall : Enable nftables at boot and load the rules] *******************
+Monday 16 November 2026  19:54:10 +0000 (0:00:00.591)       0:00:57.577 ******* 
+ok: [debian01]
+
+TASK [firewall : Install firewalld] ********************************************
+Monday 16 November 2026  19:54:11 +0000 (0:00:00.404)       0:00:57.982 ******* 
+ok: [rocky01]
+
+TASK [firewall : Start firewalld] **********************************************
+Monday 16 November 2026  19:54:12 +0000 (0:00:01.277)       0:00:59.259 ******* 
+ok: [rocky01]
+
+TASK [firewall : Allow each port only from its source subnet (rich rules)] *****
+Monday 16 November 2026  19:54:12 +0000 (0:00:00.459)       0:00:59.718 ******* 
+ok: [rocky01] => (item=ssh from mgmt)
+ok: [rocky01] => (item=http from haproxy)
+ok: [rocky01] => (item=http from mgmt (health checks))
+
+TASK [firewall : Remove default services that are open to any source] **********
+Monday 16 November 2026  19:54:14 +0000 (0:00:01.434)       0:01:01.153 ******* 
+ok: [rocky01] => (item=ssh)
+ok: [rocky01] => (item=cockpit)
+ok: [rocky01] => (item=dhcpv6-client)
+
+TASK [firewall : Install ufw] **************************************************
+Monday 16 November 2026  19:54:15 +0000 (0:00:01.218)       0:01:02.372 ******* 
+ok: [ubuntu01]
+
+TASK [firewall : Keep ufw's own sysctl file in line with the hardening role] ***
+Monday 16 November 2026  19:54:18 +0000 (0:00:03.225)       0:01:05.597 ******* 
+ok: [ubuntu01] => (item=all)
+ok: [ubuntu01] => (item=default)
+
+TASK [firewall : Allow each port only from its source subnet] ******************
+Monday 16 November 2026  19:54:19 +0000 (0:00:00.575)       0:01:06.173 ******* 
+ok: [ubuntu01] => (item=ssh from mgmt)
+ok: [ubuntu01] => (item=http from haproxy)
+ok: [ubuntu01] => (item=http from mgmt (health checks))
+
+TASK [firewall : Default deny inbound] *****************************************
+Monday 16 November 2026  19:54:21 +0000 (0:00:02.188)       0:01:08.361 ******* 
+ok: [ubuntu01]
+
+TASK [firewall : Default allow outbound] ***************************************
+Monday 16 November 2026  19:54:21 +0000 (0:00:00.485)       0:01:08.847 ******* 
+ok: [ubuntu01]
+
+TASK [firewall : Enable ufw] ***************************************************
+Monday 16 November 2026  19:54:22 +0000 (0:00:00.475)       0:01:09.322 ******* 
+ok: [ubuntu01]
+
+PLAY [Web backend - Apache] ****************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:54:23 +0000 (0:00:01.041)       0:01:10.364 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Load OS family variables (httpd on RHEL, apache2 on Debian)] ***
+Monday 16 November 2026  19:54:24 +0000 (0:00:00.806)       0:01:11.170 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Install Apache] *********************************************
+Monday 16 November 2026  19:54:24 +0000 (0:00:00.058)       0:01:11.228 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Remove the distribution welcome page] ***********************
+Monday 16 November 2026  19:54:25 +0000 (0:00:01.224)       0:01:12.453 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Create the document root] ***********************************
+Monday 16 November 2026  19:54:25 +0000 (0:00:00.301)       0:01:12.754 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Deploy the landing page and health file] ********************
+Monday 16 November 2026  19:54:26 +0000 (0:00:00.510)       0:01:13.265 ******* 
+ok: [rocky01] => (item={'src': 'index.html.j2', 'dest': 'index.html'})
+ok: [rocky01] => (item={'src': 'healthz.j2', 'dest': 'healthz'})
+
+TASK [web_apache : Deploy a small CGI endpoint that behaves like a slow application] ***
+Monday 16 November 2026  19:54:27 +0000 (0:00:01.384)       0:01:14.649 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Deploy the virtual host (access log with %D = time taken in microseconds)] ***
+Monday 16 November 2026  19:54:28 +0000 (0:00:00.747)       0:01:15.397 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Check the Apache configuration] *****************************
+Monday 16 November 2026  19:54:29 +0000 (0:00:00.709)       0:01:16.106 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Start Apache] ***********************************************
+Monday 16 November 2026  19:54:29 +0000 (0:00:00.345)       0:01:16.452 ******* 
+ok: [rocky01]
+
+PLAY [Web backend - Nginx] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:54:29 +0000 (0:00:00.443)       0:01:16.896 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Install nginx] ***********************************************
+Monday 16 November 2026  19:54:30 +0000 (0:00:00.743)       0:01:17.639 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Remove the distribution default site] ************************
+Monday 16 November 2026  19:54:33 +0000 (0:00:02.812)       0:01:20.451 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Create the document root] ************************************
+Monday 16 November 2026  19:54:33 +0000 (0:00:00.298)       0:01:20.750 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Deploy the landing page (shows which backend answered)] ******
+Monday 16 November 2026  19:54:34 +0000 (0:00:00.327)       0:01:21.078 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Deploy the site (access log with request time for log_analyzer.py)] ***
+Monday 16 November 2026  19:54:34 +0000 (0:00:00.653)       0:01:21.731 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Check the nginx configuration] *******************************
+Monday 16 November 2026  19:54:35 +0000 (0:00:00.673)       0:01:22.405 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Start nginx] *************************************************
+Monday 16 November 2026  19:54:35 +0000 (0:00:00.313)       0:01:22.719 ******* 
+ok: [ubuntu01]
+
+PLAY [Load balancer] ***********************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:54:36 +0000 (0:00:00.734)       0:01:23.453 ******* 
+ok: [debian01]
+
+TASK [haproxy : Install HAProxy, rsyslog (writes /var/log/haproxy.log) and socat (runtime API)] ***
+Monday 16 November 2026  19:54:37 +0000 (0:00:00.701)       0:01:24.155 ******* 
+ok: [debian01]
+
+TASK [haproxy : Disable rsyslog kernel log input inside the container] *********
+Monday 16 November 2026  19:54:39 +0000 (0:00:01.983)       0:01:26.138 ******* 
+ok: [debian01]
+
+TASK [haproxy : Start rsyslog] *************************************************
+Monday 16 November 2026  19:54:39 +0000 (0:00:00.271)       0:01:26.410 ******* 
+ok: [debian01]
+
+TASK [haproxy : Create the certificate directory] ******************************
+Monday 16 November 2026  19:54:39 +0000 (0:00:00.394)       0:01:26.804 ******* 
+ok: [debian01]
+
+TASK [haproxy : Create a self-signed certificate for www.lab.internal (once)] ***
+Monday 16 November 2026  19:54:40 +0000 (0:00:00.265)       0:01:27.069 ******* 
+ok: [debian01]
+
+TASK [haproxy : Read the key and certificate] **********************************
+Monday 16 November 2026  19:54:40 +0000 (0:00:00.258)       0:01:27.328 ******* 
+ok: [debian01] => (item=(censored due to no_log))
+ok: [debian01] => (item=(censored due to no_log))
+
+TASK [haproxy : Build the PEM bundle HAProxy expects (certificate + key)] ******
+Monday 16 November 2026  19:54:40 +0000 (0:00:00.600)       0:01:27.928 ******* 
+ok: [debian01]
+
+TASK [haproxy : Copy the certificate to the control node (trust anchor for health_check.py)] ***
+Monday 16 November 2026  19:54:41 +0000 (0:00:00.577)       0:01:28.505 ******* 
+ok: [debian01]
+
+TASK [haproxy : Deploy haproxy.cfg (checked with haproxy -c before install)] ***
+Monday 16 November 2026  19:54:41 +0000 (0:00:00.266)       0:01:28.772 ******* 
+ok: [debian01]
+
+TASK [haproxy : Start HAProxy] *************************************************
+Monday 16 November 2026  19:54:42 +0000 (0:00:00.573)       0:01:29.346 ******* 
+ok: [debian01]
+
+PLAY [SFTP with chroot] ********************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:54:42 +0000 (0:00:00.435)       0:01:29.781 ******* 
+ok: [debian01]
+
+TASK [sftp : Create the SFTP-only group] ***************************************
+Monday 16 November 2026  19:54:43 +0000 (0:00:00.704)       0:01:30.486 ******* 
+ok: [debian01]
+
+TASK [sftp : Create SFTP users (no shell, no password)] ************************
+Monday 16 November 2026  19:54:43 +0000 (0:00:00.265)       0:01:30.751 ******* 
+ok: [debian01] => (item=partner1)
+
+TASK [sftp : Create root-owned chroot directories] *****************************
+Monday 16 November 2026  19:54:44 +0000 (0:00:00.332)       0:01:31.084 ******* 
+ok: [debian01] => (item=/srv/sftp)
+ok: [debian01] => (item=/srv/sftp/partner1)
+
+TASK [sftp : Create each user's writable upload directory] *********************
+Monday 16 November 2026  19:54:44 +0000 (0:00:00.516)       0:01:31.600 ******* 
+ok: [debian01] => (item=partner1)
+
+TASK [sftp : Keep SFTP users' keys outside the chroot] *************************
+Monday 16 November 2026  19:54:44 +0000 (0:00:00.274)       0:01:31.874 ******* 
+ok: [debian01]
+
+TASK [sftp : Install SFTP users' public keys] **********************************
+Monday 16 November 2026  19:54:45 +0000 (0:00:00.267)       0:01:32.142 ******* 
+ok: [debian01] => (item=partner1)
+
+TASK [sftp : Use the in-process SFTP server (works inside a chroot without binaries)] ***
+Monday 16 November 2026  19:54:45 +0000 (0:00:00.427)       0:01:32.569 ******* 
+ok: [debian01]
+
+TASK [sftp : Chroot the SFTP group and allow nothing but SFTP] *****************
+Monday 16 November 2026  19:54:46 +0000 (0:00:00.381)       0:01:32.951 ******* 
+ok: [debian01]
+
+PLAY [NFS server] **************************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:54:46 +0000 (0:00:00.616)       0:01:33.568 ******* 
+ok: [debian01]
+
+TASK [nfs_server : Check that the host kernel offers nfsd] *********************
+Monday 16 November 2026  19:54:47 +0000 (0:00:00.738)       0:01:34.306 ******* 
+ok: [debian01]
+
+TASK [nfs_server : Stop here when nfsd is not available (documented limitation)] ***
+Monday 16 November 2026  19:54:47 +0000 (0:00:00.278)       0:01:34.584 ******* 
+skipping: [debian01]
+
+TASK [nfs_server : Install the NFS server] *************************************
+Monday 16 November 2026  19:54:47 +0000 (0:00:00.023)       0:01:34.608 ******* 
+ok: [debian01]
+
+TASK [nfs_server : Serve NFSv4 only (one TCP port, no rpcbind/mountd needed by clients)] ***
+Monday 16 November 2026  19:54:49 +0000 (0:00:02.071)       0:01:36.679 ******* 
+ok: [debian01]
+
+TASK [nfs_server : Create the shared directory] ********************************
+Monday 16 November 2026  19:54:50 +0000 (0:00:00.589)       0:01:37.269 ******* 
+ok: [debian01]
+
+TASK [nfs_server : Export it to the app subnet] ********************************
+Monday 16 November 2026  19:54:50 +0000 (0:00:00.288)       0:01:37.558 ******* 
+ok: [debian01]
+
+TASK [nfs_server : Start the NFS server] ***************************************
+Monday 16 November 2026  19:54:51 +0000 (0:00:00.573)       0:01:38.132 ******* 
+ok: [debian01]
+
+PLAY [NFS clients] *************************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:54:51 +0000 (0:00:00.445)       0:01:38.578 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [nfs_client : Load OS family variables] ***********************************
+Monday 16 November 2026  19:54:52 +0000 (0:00:00.827)       0:01:39.405 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [nfs_client : Skip when the NFS server was not configured] ****************
+Monday 16 November 2026  19:54:52 +0000 (0:00:00.078)       0:01:39.484 ******* 
+skipping: [rocky01]
+
+TASK [nfs_client : Skip when the NFS server was not configured] ****************
+Monday 16 November 2026  19:54:52 +0000 (0:00:00.034)       0:01:39.518 ******* 
+skipping: [ubuntu01]
+
+TASK [nfs_client : Install the NFS client] *************************************
+Monday 16 November 2026  19:54:52 +0000 (0:00:00.035)       0:01:39.554 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [nfs_client : Mount the shared directory (NFSv4.2) and persist it in fstab] ***
+Monday 16 November 2026  19:54:55 +0000 (0:00:03.171)       0:01:42.725 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+PLAY RECAP *********************************************************************
+debian01                   : ok=62   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+rocky01                    : ok=51   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+router01                   : ok=39   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+ubuntu01                   : ok=50   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 16 November 2026  19:54:56 +0000 (0:00:00.697)       0:01:43.423 ******* 
+=============================================================================== 
+common : Install base and troubleshooting packages ---------------------- 3.41s
+firewall : Install ufw -------------------------------------------------- 3.23s
+hardening : Install fail2ban -------------------------------------------- 3.19s
+nfs_client : Install the NFS client ------------------------------------- 3.17s
+hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container) --- 2.96s
+web_nginx : Install nginx ----------------------------------------------- 2.81s
+hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container) --- 2.26s
+router : Install router packages ---------------------------------------- 2.20s
+firewall : Allow each port only from its source subnet ------------------ 2.19s
+hardening : Remove legacy clear-text clients and services --------------- 2.10s
+nfs_server : Install the NFS server ------------------------------------- 2.07s
+haproxy : Install HAProxy, rsyslog (writes /var/log/haproxy.log) and socat (runtime API) --- 1.98s
+firewall : Install nftables --------------------------------------------- 1.90s
+hardening : Install fail2ban -------------------------------------------- 1.89s
+hardening : Enforce ownership and mode of sensitive files --------------- 1.87s
+common : Install base and troubleshooting packages ---------------------- 1.86s
+common : Refresh the apt cache (Debian family) -------------------------- 1.83s
+firewall : Allow each port only from its source subnet (rich rules) ----- 1.43s
+web_apache : Deploy the landing page and health file -------------------- 1.38s
+hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems) --- 1.30s
+IDEMPOTENCY OK: changed=0 and failed=0 on every host
+
+PLAY [SSH and account policy on every machine] *********************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:54:58 +0000 (0:00:00.061)       0:00:00.061 ******* 
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+ok: [router01]
+
+TASK [Read the effective sshd settings] ****************************************
+Monday 16 November 2026  19:54:59 +0000 (0:00:01.333)       0:00:01.395 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Password and root logins are off, keys only] *****************************
+Monday 16 November 2026  19:54:59 +0000 (0:00:00.478)       0:00:01.873 ******* 
+ok: [router01] => 
+    changed: false
+    msg: sshd policy OK
+ok: [debian01] => 
+    changed: false
+    msg: sshd policy OK
+ok: [rocky01] => 
+    changed: false
+    msg: sshd policy OK
+ok: [ubuntu01] => 
+    changed: false
+    msg: sshd policy OK
+
+TASK [Leftover account is gone] ************************************************
+Monday 16 November 2026  19:55:00 +0000 (0:00:00.103)       0:00:01.976 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [The fail2ban sshd jail is running] ***************************************
+Monday 16 November 2026  19:55:00 +0000 (0:00:00.402)       0:00:02.379 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+PLAY [Host firewalls on the lab nodes] *****************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:55:00 +0000 (0:00:00.521)       0:00:02.900 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Read the firewall state with the distribution's own tool] ****************
+Monday 16 November 2026  19:55:01 +0000 (0:00:00.840)       0:00:03.741 ******* 
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+TASK [Default deny inbound, SSH only from mgmt] ********************************
+Monday 16 November 2026  19:55:02 +0000 (0:00:00.580)       0:00:04.321 ******* 
+ok: [debian01] => (item=policy drop;)
+ok: [debian01] => (item=ip saddr 10.88.10.0/24 tcp dport 22)
+ok: [rocky01] => (item=target: default)
+ok: [rocky01] => (item=rule family="ipv4" source address="10.88.10.0/24" port port="22" protocol="tcp" accept)
+ok: [ubuntu01] => (item=Status: active)
+ok: [ubuntu01] => (item=Default: deny (incoming))
+ok: [ubuntu01] => (item=22/tcp)
+ok: [ubuntu01] => (item=ALLOW IN    10.88.10.0/24)
+
+TASK [No firewalld service is open to every source (Rocky)] ********************
+Monday 16 November 2026  19:55:02 +0000 (0:00:00.104)       0:00:04.426 ******* 
+skipping: [debian01]
+skipping: [ubuntu01]
+ok: [rocky01]
+
+PLAY [Router] ******************************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:55:03 +0000 (0:00:00.547)       0:00:04.973 ******* 
+ok: [router01]
+
+TASK [IPv4 forwarding is on] ***************************************************
+Monday 16 November 2026  19:55:03 +0000 (0:00:00.732)       0:00:05.706 ******* 
+ok: [router01]
+
+TASK [Forward policy is drop and NAT is loaded] ********************************
+Monday 16 November 2026  19:55:04 +0000 (0:00:00.261)       0:00:05.967 ******* 
+ok: [router01]
+
+PLAY [Web backends answer locally] *********************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:55:04 +0000 (0:00:00.278)       0:00:06.246 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [GET /healthz on localhost] ***********************************************
+Monday 16 November 2026  19:55:05 +0000 (0:00:00.790)       0:00:07.036 ******* 
+ok: [ubuntu01]
+ok: [rocky01]
+
+PLAY [Load balancer sees both backends] ****************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:55:05 +0000 (0:00:00.645)       0:00:07.682 ******* 
+ok: [debian01]
+
+TASK [Ask HAProxy for server states over the runtime API] **********************
+Monday 16 November 2026  19:55:06 +0000 (0:00:00.876)       0:00:08.558 ******* 
+ok: [debian01]
+
+TASK [Every web_pool server is UP] *********************************************
+Monday 16 November 2026  19:55:06 +0000 (0:00:00.262)       0:00:08.820 ******* 
+ok: [debian01] => (item=rocky01) => 
+    ansible_loop_var: item
+    changed: false
+    item: rocky01
+    msg: rocky01 UP
+ok: [debian01] => (item=ubuntu01) => 
+    ansible_loop_var: item
+    changed: false
+    item: ubuntu01
+    msg: ubuntu01 UP
+
+PLAY [NFS share works end to end] **********************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:55:06 +0000 (0:00:00.069)       0:00:08.889 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Check whether the NFS server could run (needs nfsd from the host kernel)] ***
+Monday 16 November 2026  19:55:07 +0000 (0:00:00.821)       0:00:09.711 ******* 
+ok: [ubuntu01 -> debian01(10.88.20.10)]
+ok: [rocky01 -> debian01(10.88.20.10)]
+
+TASK [Skip the NFS checks when the kernel has no nfsd] *************************
+Monday 16 November 2026  19:55:08 +0000 (0:00:00.395)       0:00:10.106 ******* 
+skipping: [rocky01]
+
+TASK [Skip the NFS checks when the kernel has no nfsd] *************************
+Monday 16 November 2026  19:55:08 +0000 (0:00:00.021)       0:00:10.128 ******* 
+skipping: [ubuntu01]
+
+TASK [Mount is present] ********************************************************
+Monday 16 November 2026  19:55:08 +0000 (0:00:00.020)       0:00:10.148 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Show mount] **************************************************************
+Monday 16 November 2026  19:55:08 +0000 (0:00:00.362)       0:00:10.511 ******* 
+ok: [rocky01] => 
+    msg: nfs.lab.internal:/shared nfs4   rw,noatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=ENETDOWN:ENETUNREACH,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.88.20.11,local_lock=none,addr=10.88.20.10
+ok: [ubuntu01] => 
+    msg: nfs.lab.internal:/shared nfs4   rw,noatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=ENETDOWN:ENETUNREACH,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.88.20.12,local_lock=none,addr=10.88.20.10
+
+TASK [Write a marker file through the mount (as root, so root_squash maps it to nobody)] ***
+Monday 16 November 2026  19:55:08 +0000 (0:00:00.050)       0:00:10.562 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+PLAY [NFS server sees the clients' files] **************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:55:08 +0000 (0:00:00.332)       0:00:10.894 ******* 
+ok: [debian01]
+
+TASK [Check whether the NFS server could run (needs nfsd from the host kernel)] ***
+Monday 16 November 2026  19:55:09 +0000 (0:00:00.672)       0:00:11.567 ******* 
+ok: [debian01]
+
+TASK [Skip the NFS checks when the kernel has no nfsd] *************************
+Monday 16 November 2026  19:55:09 +0000 (0:00:00.259)       0:00:11.826 ******* 
+skipping: [debian01]
+
+TASK [List the export] *********************************************************
+Monday 16 November 2026  19:55:09 +0000 (0:00:00.018)       0:00:11.844 ******* 
+ok: [debian01]
+
+TASK [One marker per client, owned by nobody (root_squash works)] **************
+Monday 16 November 2026  19:55:10 +0000 (0:00:00.248)       0:00:12.093 ******* 
+ok: [debian01] => (item=rocky01) => 
+    ansible_loop_var: item
+    changed: false
+    item: rocky01
+    msg: rocky01 wrote through NFS, mapped to nobody
+ok: [debian01] => (item=ubuntu01) => 
+    ansible_loop_var: item
+    changed: false
+    item: ubuntu01
+    msg: ubuntu01 wrote through NFS, mapped to nobody
+
+PLAY RECAP *********************************************************************
+debian01                   : ok=15   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+rocky01                    : ok=16   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+router01                   : ok=8    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+ubuntu01                   : ok=15   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 16 November 2026  19:55:10 +0000 (0:00:00.041)       0:00:12.135 ******* 
+=============================================================================== 
+Gathering Facts --------------------------------------------------------- 1.33s
+Gathering Facts --------------------------------------------------------- 0.88s
+Gathering Facts --------------------------------------------------------- 0.84s
+Gathering Facts --------------------------------------------------------- 0.82s
+Gathering Facts --------------------------------------------------------- 0.79s
+Gathering Facts --------------------------------------------------------- 0.73s
+Gathering Facts --------------------------------------------------------- 0.67s
+GET /healthz on localhost ----------------------------------------------- 0.65s
+Read the firewall state with the distribution's own tool ---------------- 0.58s
+No firewalld service is open to every source (Rocky) -------------------- 0.55s
+The fail2ban sshd jail is running --------------------------------------- 0.52s
+Read the effective sshd settings ---------------------------------------- 0.48s
+Leftover account is gone ------------------------------------------------ 0.40s
+Check whether the NFS server could run (needs nfsd from the host kernel) --- 0.40s
+Mount is present -------------------------------------------------------- 0.36s
+Write a marker file through the mount (as root, so root_squash maps it to nobody) --- 0.33s
+Forward policy is drop and NAT is loaded -------------------------------- 0.28s
+Ask HAProxy for server states over the runtime API ---------------------- 0.26s
+IPv4 forwarding is on --------------------------------------------------- 0.26s
+Check whether the NFS server could run (needs nfsd from the host kernel) --- 0.26s
+== health checks from the control node (mgmt)
+PASS  haproxy frontend         http     22.1 ms  HTTP 200 (want 200), 'served-by' found: <p>served-by: rocky01 (Apache httpd on Rocky 9.9)</p>
+PASS  haproxy stats            http     24.1 ms  HTTP 200 (want 200), 'web_pool' found
+PASS  haproxy https            http     30.9 ms  HTTP 200 (want 200), 'served-by' found
+PASS  tls certificate          tls      29.8 ms  TLSv1.3, name ok for www.lab.internal, expires Dec 18 19:52:35 2027 GMT (397 days left, min 30)
+PASS  apache rocky01 /healthz  http     19.6 ms  HTTP 200 (want 200), 'ok' found
+PASS  nginx ubuntu01 /healthz  http     18.0 ms  HTTP 200 (want 200), 'ok' found
+PASS  ssh router01             tcp       7.7 ms  open; expected open
+PASS  ssh debian01             tcp       6.4 ms  open; expected open
+PASS  ssh rocky01              tcp      15.1 ms  open; expected open
+PASS  ssh ubuntu01             tcp      11.6 ms  open; expected open
+PASS  dns rocky01              dns       3.3 ms  A 10.88.20.11 (want 10.88.20.11)
+PASS  dns ubuntu01             dns       2.4 ms  A 10.88.20.12 (want 10.88.20.12)
+PASS  dns lb (CNAME)           dns       3.6 ms  A 10.88.20.10 (want 10.88.20.10)
+PASS  dns forwarding           dns      29.3 ms  A 151.101.66.132,151.101.2.132,151.101.194.132,151.101.130.132
+PASS  egress https allowed     tcp      57.3 ms  open; expected open
+PASS  egress ssh blocked       tcp    2003.6 ms  closed (timeout, likely dropped by a firewall); expected closed
+PASS  nfs not open to mgmt     tcp    2003.5 ms  closed (timeout, likely dropped by a firewall); expected closed
+
+17/17 checks passed
+== health checks from the client (edge)
+PASS  published http (dnat :80)    http     17.5 ms  HTTP 200 (want 200), 'served-by' found: <p>served-by: rocky01 (Apache httpd on Rocky 9.9)</p>
+PASS  published https (dnat :443)  tcp      15.9 ms  open; expected open
+PASS  published sftp (dnat :2222)  tcp      15.7 ms  open; expected open
+PASS  router ssh not exposed       tcp    2018.4 ms  closed (timeout, likely dropped by a firewall); expected closed
+PASS  haproxy stats not exposed    tcp    2015.9 ms  closed (timeout, likely dropped by a firewall); expected closed
+PASS  no direct path to app ssh    tcp    2015.5 ms  closed (timeout, likely dropped by a firewall); expected closed
+PASS  no direct path to mgmt       tcp    2015.5 ms  closed (timeout, likely dropped by a firewall); expected closed
+
+7/7 checks passed
+[exit 0]
+
+$ docker compose exec control ansible-playbook playbooks/audit.yml
+    msg: 'debian01: 10 PASS, 0 FAIL, 0 WARN'
+    msg: 'rocky01: 9 PASS, 0 FAIL, 1 WARN'
+    msg: 'router01: 10 PASS, 0 FAIL, 0 WARN'
+    msg: 'ubuntu01: 9 PASS, 0 FAIL, 1 WARN'
+PLAY RECAP *********************************************************************
+debian01                   : ok=10   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+localhost                  : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+rocky01                    : ok=10   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+router01                   : ok=10   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+ubuntu01                   : ok=10   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+$ scripts/lab.sh traffic 300 && scripts/lab.sh logs
+sent 300 requests
+== HAProxy (debian01)
+requests: 304  (unparsed lines: 18)
+formats:  {'haproxy': 304}
+status:   2xx=240  4xx=60  5xx=4
+codes:    200=240  404=60  500=4
+5xx rate: 1.32%
+latency:  p50=0.0 ms  p95=420.0 ms  p99=423.0 ms  max=427.0 ms  (samples=304)
+top errors:
+     30  404  /missing-page
+     30  404  /admin
+      4  500  /cgi-bin/report
+clients with many 4xx (possible scan):
+     60  10.88.1.10  (2 distinct paths)
+per server:
+    107  web_pool/rocky01
+    106  web_pool/ubuntu01
+     90  app_pool/rocky01
+      1  stats/<STATS>
+== Apache (rocky01)
+requests: 197  (unparsed lines: 0)
+formats:  {'apache': 197}
+status:   2xx=163  4xx=30  5xx=4
+codes:    200=163  404=30  500=4
+5xx rate: 2.03%
+latency:  p50=0.4 ms  p95=420.1 ms  p99=425.7 ms  max=425.9 ms  (samples=197)
+top errors:
+     15  404  /admin
+     15  404  /missing-page
+      4  500  /cgi-bin/report
+clients with many 4xx (possible scan):
+     30  10.88.1.10  (2 distinct paths)
+== Nginx (ubuntu01)
+requests: 106  (unparsed lines: 0)
+formats:  {'nginx': 106}
+status:   2xx=76  4xx=30
+codes:    200=76  404=30
+5xx rate: 0.00%
+latency:  p50=0.0 ms  p95=0.0 ms  p99=0.0 ms  max=0.0 ms  (samples=106)
+top errors:
+     15  404  /missing-page
+     15  404  /admin
+clients with many 4xx (possible scan):
+     30  10.88.1.10  (2 distinct paths)
+
+$ scripts/lab.sh lint
+<unknown>:1: SyntaxWarning: invalid decimal literal
+
+Passed: 0 failure(s), 0 warning(s) in 76 files processed of 77 encountered. Profile 'production' was required, and it passed.
+........................                                                 [100%]
+24 passed in 0.89s
+[exit 0]
+
+$ time scripts/lab.sh down   (NFS clients are unmounted and stopped before the server)
+ Volume infra-ops-lab_nfsdata Removing 
+ Volume infra-ops-lab_keys Removing 
+ Volume infra-ops-lab_bootstrap Removed 
+ Volume infra-ops-lab_partner Removed 
+ Volume infra-ops-lab_nfsdata Removed 
+ Volume infra-ops-lab_keys Removed 
+ Network infra-ops-lab_app Removed 
+ Network infra-ops-lab_uplink Removed 
+ Network infra-ops-lab_edge Removed 
+ Image infra-ops-lab/client:local Removed 
+ Network infra-ops-lab_mgmt Removed 
+ Image infra-ops-lab/rocky9:local Removed 
+ Image infra-ops-lab/ubuntu2404:local Removed 
+ Image infra-ops-lab/control:local Removed 
+ Image infra-ops-lab/debian12:local Removed 
+[exit 0] down took 8 s

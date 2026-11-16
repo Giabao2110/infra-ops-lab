@@ -1,0 +1,232 @@
+# raw-15: Jenkinsfile on a throwaway local Jenkins (JCasC + Job DSL) (2026-11-17 02:46:39 +0700)
+# commit under test: 5f4249b jenkins-local.sh: use NUL instead of /dev/null for curl.exe under Git Bash
+$ scripts/jenkins-local.sh
+waiting for Jenkins...
+{"_class":"hudson.model.Hudson","mode":"NORMAL","nodeDescription":"the Jenkins controller's built-in node"}
+Jenkins version: 2.580.2
+build queued (HTTP 201)
+{"_class":"org.jenkinsci.plugins.workflow.job.WorkflowRun","building":false,"duration":15605,"number":1,"result":"SUCCESS"}
+----- console -----
+Started by user admin
+Checking out git file:///repo into /var/jenkins_home/workspace/infra-ops-lab@script/d1233c257a6ab87316a7b011fdaa0d4e880e6da889af118f5f01580e2ddac0f1 to read Jenkinsfile
+The recommended git tool is: NONE
+No credentials specified
+Cloning the remote Git repository
+Cloning repository file:///repo
+ > git init /var/jenkins_home/workspace/infra-ops-lab@script/d1233c257a6ab87316a7b011fdaa0d4e880e6da889af118f5f01580e2ddac0f1 # timeout=10
+Fetching upstream changes from file:///repo
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git config remote.origin.url file:///repo # timeout=10
+ > git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 5f4249bdf8bed52f960b397ccfaa932e48708616 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 5f4249bdf8bed52f960b397ccfaa932e48708616 # timeout=10
+Commit message: "jenkins-local.sh: use NUL instead of /dev/null for curl.exe under Git Bash"
+First time build. Skipping changelog.
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/infra-ops-lab
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: NONE
+No credentials specified
+Cloning the remote Git repository
+Cloning repository file:///repo
+ > git init /var/jenkins_home/workspace/infra-ops-lab # timeout=10
+Fetching upstream changes from file:///repo
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git config remote.origin.url file:///repo # timeout=10
+ > git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 5f4249bdf8bed52f960b397ccfaa932e48708616 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 5f4249bdf8bed52f960b397ccfaa932e48708616 # timeout=10
+Commit message: "jenkins-local.sh: use NUL instead of /dev/null for curl.exe under Git Bash"
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 15 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/infra-ops-lab/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url file:///repo # timeout=10
+Fetching upstream changes from file:///repo
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 5f4249bdf8bed52f960b397ccfaa932e48708616 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 5f4249bdf8bed52f960b397ccfaa932e48708616 # timeout=10
+Commit message: "jenkins-local.sh: use NUL instead of /dev/null for curl.exe under Git Bash"
+[Pipeline] sh
++ git log -1 --format=commit %h %s
+commit 5f4249b jenkins-local.sh: use NUL instead of /dev/null for curl.exe under Git Bash
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (YAML lint)
+[Pipeline] sh
++ /opt/ci/bin/yamllint -s .
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Ansible syntax check)
+[Pipeline] dir
+Running in /var/jenkins_home/workspace/infra-ops-lab/ansible
+[Pipeline] {
+[Pipeline] sh
++ ANSIBLE_CONFIG=ansible.cfg /opt/ci/bin/ansible-playbook --syntax-check playbooks/site.yml playbooks/verify.yml playbooks/audit.yml
+
+playbook: playbooks/site.yml
+
+playbook: playbooks/verify.yml
+
+playbook: playbooks/audit.yml
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Unit tests)
+[Pipeline] sh
++ mkdir -p reports
++ /opt/ci/bin/python -m pytest -v --junitxml=reports/pytest.xml tests
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /opt/ci/bin/python
+cachedir: .pytest_cache
+rootdir: /var/jenkins_home/workspace/infra-ops-lab
+collecting ... collected 24 items
+
+tests/test_health_check.py::test_tcp_open PASSED                         [  4%]
+tests/test_health_check.py::test_tcp_expected_closed_passes_when_nothing_listens PASSED [  8%]
+tests/test_health_check.py::test_tcp_open_expected_but_closed_fails PASSED [ 12%]
+tests/test_health_check.py::test_http_status_and_contains PASSED         [ 16%]
+tests/test_health_check.py::test_http_connection_refused_is_a_failure_not_a_crash PASSED [ 20%]
+tests/test_health_check.py::test_dns_query_layout PASSED                 [ 25%]
+tests/test_health_check.py::test_dns_parse_answers_and_rcode PASSED      [ 29%]
+tests/test_health_check.py::test_dns_check_against_a_fake_server PASSED  [ 33%]
+tests/test_health_check.py::test_cli_exit_code_and_json PASSED           [ 37%]
+tests/test_health_check.py::test_repo_target_files_are_valid PASSED      [ 41%]
+tests/test_health_check.py::test_days_left_from_cert_notafter PASSED     [ 45%]
+tests/test_health_check.py::test_tls_check_reports_handshake_failure PASSED [ 50%]
+tests/test_log_analyzer.py::test_parse_nginx_line_converts_seconds_to_ms PASSED [ 54%]
+tests/test_log_analyzer.py::test_parse_apache_line_converts_microseconds_to_ms PASSED [ 58%]
+tests/test_log_analyzer.py::test_parse_haproxy_rfc3339_and_bsd_timestamps PASSED [ 62%]
+tests/test_log_analyzer.py::test_haproxy_event_lines_are_not_requests PASSED [ 66%]
+tests/test_log_analyzer.py::test_percentile_nearest_rank PASSED          [ 70%]
+tests/test_log_analyzer.py::test_report_counts_status_errors_and_latency PASSED [ 75%]
+tests/test_log_analyzer.py::test_mixed_files_and_unparsed_lines PASSED   [ 79%]
+tests/test_log_analyzer.py::test_gzip_input PASSED                       [ 83%]
+tests/test_log_analyzer.py::test_cli_json_output PASSED                  [ 87%]
+tests/test_log_analyzer.py::test_cli_thresholds_exit_2 PASSED            [ 91%]
+tests/test_log_analyzer.py::test_cli_missing_file_exit_1 PASSED          [ 95%]
+tests/test_log_analyzer.py::test_scan_suspects_by_4xx_per_client PASSED  [100%]
+
+- generated xml file: /var/jenkins_home/workspace/infra-ops-lab/reports/pytest.xml -
+============================== 24 passed in 0.62s ==============================
+Post stage
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Bandit)
+[Pipeline] sh
++ /opt/ci/bin/bandit -r tools -ll
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.13.5
+Run started:2026-11-16 19:47:22.083772+00:00
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 405
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 1
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 1
+Files skipped (0):
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Smoke test the analyzer)
+[Pipeline] sh
++ /opt/ci/bin/python tools/log_analyzer.py tests/fixtures/apache_access.log tests/fixtures/haproxy.log tests/fixtures/nginx_access.log
+requests: 14  (unparsed lines: 2)
+formats:  {'apache': 4, 'haproxy': 4, 'nginx': 6}
+status:   2xx=7  4xx=3  5xx=4
+codes:    200=7  404=3  500=2  502=1  503=1
+5xx rate: 28.57%
+latency:  p50=1.0 ms  p95=403.0 ms  p99=403.0 ms  max=403.0 ms  (samples=14)
+top errors:
+      2  500  /cgi-bin/report
+      2  404  /missing
+      1  503  /
+      1  404  /admin
+      1  502  /upload
+per server:
+      2  web_pool/rocky01
+      1  web_pool/ubuntu01
+      1  web_pool/<NOSRV>
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Package)
+[Pipeline] sh
++ tar czf reports/infra-ops-lab-tools.tgz tools health
++ cd reports
++ sha256sum infra-ops-lab-tools.tgz
++ cat SHA256SUMS
+808e3596c2f59a14374313a9f2dc80749a93d5ddcce6ed515d725e7357f177a8  infra-ops-lab-tools.tgz
+[Pipeline] archiveArtifacts
+Archiving artifacts
+Recording fingerprints
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
+----- tests -----
+{"_class":"hudson.tasks.junit.TestResult","failCount":0,"passCount":24,"skipCount":0}
+[exit 0]

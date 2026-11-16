@@ -8,8 +8,11 @@ mở. Đọc kèm `docs/evidence/` để nhớ con số thật.
 > phải production. Kinh nghiệm thật trên server là ở Bubobot (Ubuntu, GitHub
 > Actions, GitLab CI). Lab dùng để tập những thứ JD hỏi mà Bảo chưa làm ở công
 > ty: Ansible, RHEL family, HAProxy, firewall nhiều lớp, SFTP, NFS, fail2ban.
-> Repo được làm cùng trợ lý AI; Bảo chạy lại từng bước và đọc log. Khi bị hỏi
-> sâu, nói thật phần nào đã chạy và phần nào chỉ đọc tài liệu.
+> Repo được làm cùng trợ lý AI (Claude): AI soạn phần lớn code và chạy lệnh trên
+> laptop của Bảo, log trong `docs/evidence` là output thật. **Trước khi phỏng vấn,
+> Bảo nên tự chạy lại `scripts/lab.sh all` ít nhất một lần và tự làm lại 1–2 bài
+> troubleshooting**, để nói "em đã chạy" là đúng. Khi bị hỏi sâu, nói thật phần
+> nào đã chạy và phần nào chỉ đọc tài liệu.
 
 ---
 
@@ -216,6 +219,17 @@ hơn và hay dùng trong SLO.
   và job integration: dựng lab trên runner GitHub, chạy site.yml hai lần (lần hai
   phải `changed=0`), verify, audit, phân tích log.
 - Kết quả CI chỉ ghi vào README sau khi push và thấy chạy xanh.
+- **Jenkins** (`Jenkinsfile`, `jenkins/`, `scripts/jenkins-local.sh`): Jenkins
+  2.580.2 chạy tạm trong container, cấu hình hoàn toàn bằng code (plugins.txt,
+  JCasC `casc.yaml`, Job DSL tạo job pipeline). Pipeline: checkout → yamllint →
+  `ansible-playbook --syntax-check` → pytest (báo cáo JUnit) → bandit → chạy thử
+  log_analyzer → đóng gói + SHA-256 + archive. Kết quả `raw-15`: SUCCESS, 24 test.
+  - *Câu hỏi (Kyanon):* "Declarative và scripted pipeline khác gì?" Declarative có
+    cấu trúc cố định (`pipeline { stages { stage { steps } } }`, `post`), dễ đọc
+    và kiểm tra; scripted là Groovy tự do, linh hoạt hơn nhưng khó bảo trì.
+  - Hai lỗi nhỏ khi viết script trên Windows: `curl.exe` của Git Bash không mở
+    được `/tmp/...` và `/dev/null`; gọi API bằng mật khẩu cần CSRF crumb gắn với
+    session, nên script tạo API token rồi dùng token.
 
 ## 10. Bài troubleshooting (`docs/troubleshooting/`)
 
