@@ -1,0 +1,16 @@
+---
+hardening_absent_packages:
+  - telnet
+  - inetutils-telnet
+  - ftp
+  - rsh-client
+  - talk
+hardening_fail2ban_packages:
+  - fail2ban
+  - python3-systemd
+hardening_file_modes:
+  - {path: /etc/passwd, mode: "0644"}
+  - {path: /etc/group, mode: "0644"}
+  - {path: /etc/shadow, mode: "0640", group: shadow}
+  - {path: /etc/gshadow, mode: "0640", group: shadow}
+  - {path: /etc/sudoers, mode: "0440"}

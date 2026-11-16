@@ -1,0 +1,98 @@
+---
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: yamllint + ansible-lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install linters (same pins as the control node)
+        run: |
+          pip install -r images/control/requirements.txt
+          ansible-galaxy collection install -r ansible/requirements.yml
+      - name: yamllint
+        run: yamllint -s .
+      - name: ansible-lint (production profile)
+        working-directory: ansible
+        run: ansible-lint
+
+  python:
+    name: pytest + bandit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest bandit
+      - name: Unit tests for log_analyzer.py and health_check.py
+        run: python -m pytest -v tests
+      - name: Bandit (SAST) on the Python tools
+        run: bandit -r tools -ll
+
+  dockerfiles:
+    name: hadolint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint every Dockerfile
+        run: |
+          for f in images/*/Dockerfile; do
+            echo "== $f"
+            docker run --rm -i -v "$PWD/.hadolint.yaml:/.config/hadolint.yaml:ro" \
+              hadolint/hadolint:v2.12.0 hadolint - < "$f"
+          done
+
+  integration:
+    name: build lab, run site.yml twice, verify
+    runs-on: ubuntu-24.04
+    needs: [lint, python]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load nfsd on the runner kernel (the NFS roles skip themselves if this fails)
+        run: sudo modprobe nfsd || echo "nfsd not available"
+      - name: Start the lab
+        run: scripts/lab.sh up
+      - name: First run
+        run: scripts/lab.sh provision
+      - name: Second run must report changed=0
+        run: scripts/lab.sh idempotent
+      - name: Compliance playbook and health checks
+        run: scripts/lab.sh verify
+      - name: Audit report
+        run: |
+          docker compose exec -T control ansible-playbook playbooks/audit.yml -e audit_report=/lab/.work/audit-ci.md
+          cat .work/audit-ci.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Traffic and log analysis
+        run: |
+          scripts/lab.sh traffic 200
+          scripts/lab.sh logs
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker compose ps
+          for h in router01 debian01 rocky01 ubuntu01; do
+            echo "== $h"; docker compose exec -T $h systemctl --failed --no-pager || true
+          done
+          docker compose exec -T router01 nft list ruleset || true
+      - name: Tear down
+        if: always()
+        run: docker compose down -v --remove-orphans

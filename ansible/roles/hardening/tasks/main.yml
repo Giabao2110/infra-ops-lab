@@ -1,0 +1,70 @@
+---
+- name: Load OS family variables
+  ansible.builtin.include_vars: "{{ ansible_facts.os_family }}.yml"
+
+- name: Remove legacy clear-text clients and services
+  ansible.builtin.package:
+    name: "{{ hardening_absent_packages }}"
+    state: absent
+
+- name: Enable EPEL (fail2ban is packaged there on RHEL-family systems)
+  ansible.builtin.dnf:
+    name: epel-release
+    state: present
+  when: ansible_facts.os_family == 'RedHat'
+
+- name: Install fail2ban
+  ansible.builtin.package:
+    name: "{{ hardening_fail2ban_packages }}"
+    state: present
+
+- name: Configure the fail2ban sshd jail (journald backend, nftables bans)
+  ansible.builtin.template:
+    src: jail-lab.local.j2
+    dest: /etc/fail2ban/jail.d/lab.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart fail2ban
+
+- name: Start fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+    enabled: true
+
+- name: Make sure /etc/sysctl.d exists (missing in the Rocky container image)
+  ansible.builtin.file:
+    path: /etc/sysctl.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Kernel network hardening (only per-namespace net.* keys, safe in a container)
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/60-lab-hardening.conf
+    reload: true
+  loop: "{{ hardening_sysctl | dict2items }}"
+
+- name: Enforce ownership and mode of sensitive files
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: root
+    group: "{{ item.group | default('root') }}"
+    mode: "{{ item.mode }}"
+  loop: "{{ hardening_file_modes }}"
+  loop_control:
+    label: "{{ item.path }} {{ item.mode }}"
+
+- name: Default umask 027 for new login sessions
+  ansible.builtin.copy:
+    dest: /etc/profile.d/99-lab-umask.sh
+    content: |
+      # Managed by Ansible (hardening role)
+      umask 027
+    owner: root
+    group: root
+    mode: "0644"

@@ -1,0 +1,4 @@
+---
+firewall_rules_extra:
+  - {port: 80, proto: tcp, source: "{{ lab_lb_ip }}/32", comment: http from haproxy}
+  - {port: 80, proto: tcp, source: "{{ lab_net_mgmt }}", comment: http from mgmt (health checks)}

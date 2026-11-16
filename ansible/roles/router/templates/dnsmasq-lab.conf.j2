@@ -1,0 +1,21 @@
+# {{ ansible_managed }}
+# DNS for the lab: answers *.{{ lab_domain }} itself, forwards everything else.
+listen-address={{ lab_router_mgmt_ip }},{{ lab_router_app_ip }}
+bind-interfaces
+no-resolv
+no-hosts
+server=1.1.1.1
+server=8.8.8.8
+domain={{ lab_domain }}
+local=/{{ lab_domain }}/
+domain-needed
+bogus-priv
+cache-size=1000
+log-queries
+
+{% for name, ip in lab_dns_records.items() %}
+host-record={{ name }}.{{ lab_domain }},{{ name }},{{ ip }}
+{% endfor %}
+{% for alias, target in lab_dns_aliases.items() %}
+cname={{ alias }}.{{ lab_domain }},{{ target }}.{{ lab_domain }}
+{% endfor %}

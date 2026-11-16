@@ -1,0 +1,40 @@
+---
+# Lab addressing (must match compose.yaml)
+lab_domain: lab.internal
+lab_net_uplink: 10.88.0.0/24
+lab_net_edge: 10.88.1.0/24
+lab_net_mgmt: 10.88.10.0/24
+lab_net_app: 10.88.20.0/24
+lab_router_uplink_ip: 10.88.0.2
+lab_router_edge_ip: 10.88.1.254
+lab_router_mgmt_ip: 10.88.10.254
+lab_router_app_ip: 10.88.20.254
+lab_lb_ip: 10.88.20.10
+
+# A records served by dnsmasq on router01 (name -> IPv4)
+lab_dns_records:
+  router01: 10.88.20.254
+  control: 10.88.10.10
+  debian01: 10.88.20.10
+  rocky01: 10.88.20.11
+  ubuntu01: 10.88.20.12
+lab_dns_aliases:
+  lb: debian01
+  www: debian01
+  sftp: debian01
+  nfs: debian01
+
+# Accounts (users role). Public keys are generated on the control node at start-up.
+lab_admin_group: ops
+lab_admin_users:
+  - name: opsadmin
+    comment: Lab operator
+    pubkey_file: /keys/ops_ed25519.pub
+lab_users_absent:
+  - labtest
+  - ubuntu   # default account of the Ubuntu image, not used here
+
+# Groups allowed to log in over SSH (AllowGroups in sshd)
+ssh_allow_groups:
+  - ansible
+  - "{{ lab_admin_group }}"

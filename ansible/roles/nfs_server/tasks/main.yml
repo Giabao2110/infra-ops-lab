@@ -1,0 +1,55 @@
+---
+# The kernel NFS server needs nfsd support from the (shared) Docker host kernel.
+- name: Check that the host kernel offers nfsd
+  ansible.builtin.stat:
+    path: /proc/fs/nfsd
+  register: nfs_server_nfsd_dir
+
+- name: Stop here when nfsd is not available (documented limitation)
+  ansible.builtin.meta: end_host
+  when: not nfs_server_nfsd_dir.stat.exists
+
+- name: Install the NFS server
+  ansible.builtin.apt:
+    name: nfs-kernel-server
+    state: present
+
+- name: Serve NFSv4 only (one TCP port, no rpcbind/mountd needed by clients)
+  ansible.builtin.copy:
+    dest: /etc/nfs.conf.d/lab.conf
+    content: |
+      # Managed by Ansible (nfs_server role)
+      [nfsd]
+      vers3=n
+      vers4.0=n
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart nfs server
+
+- name: Create the shared directory
+  ansible.builtin.file:
+    path: "{{ nfs_server_root }}/{{ nfs_server_share_name }}"
+    state: directory
+    owner: nobody
+    group: nogroup
+    mode: "0777"
+
+- name: Export it to the app subnet
+  ansible.builtin.copy:
+    dest: /etc/exports
+    content: |
+      # Managed by Ansible (nfs_server role)
+      # fsid=0 makes {{ nfs_server_root }} the NFSv4 root, so clients mount "server:/{{ nfs_server_share_name }}"
+      {{ nfs_server_root }} {{ nfs_server_export_clients }}({{ nfs_server_export_options }},fsid=0,crossmnt)
+      {{ nfs_server_root }}/{{ nfs_server_share_name }} {{ nfs_server_export_clients }}({{ nfs_server_export_options }})
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Re-export NFS shares
+
+- name: Start the NFS server
+  ansible.builtin.service:
+    name: nfs-server
+    state: started
+    enabled: true

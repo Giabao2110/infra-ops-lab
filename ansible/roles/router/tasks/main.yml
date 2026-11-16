@@ -1,0 +1,74 @@
+---
+- name: Install router packages
+  ansible.builtin.apt:
+    name:
+      - nftables
+      - dnsmasq
+      - conntrack
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Turn on IPv4 forwarding (persistent)
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: "1"
+    sysctl_file: /etc/sysctl.d/60-router.conf
+    reload: true
+
+# Docker does not keep interface names stable (eth0/eth1/eth2 change between
+# runs), so find the uplink by its IP address instead of hard-coding a name.
+- name: Find the uplink and edge interface names
+  ansible.builtin.set_fact:
+    router_ifaces: >-
+      {{ router_ifaces | default({}) | combine({ansible_facts[item].ipv4.address: item}) }}
+  loop: "{{ ansible_facts.interfaces | reject('equalto', 'lo') | list }}"
+  when: ansible_facts[item].ipv4.address is defined
+
+- name: Remember them
+  ansible.builtin.set_fact:
+    router_if_uplink: "{{ router_ifaces[lab_router_uplink_ip] }}"
+    router_if_edge: "{{ router_ifaces[lab_router_edge_ip] }}"
+
+- name: The default route must leave through the uplink, not a LAN bridge
+  ansible.builtin.assert:
+    that: ansible_facts.default_ipv4.interface == router_if_uplink
+    fail_msg: >-
+      default route uses {{ ansible_facts.default_ipv4.interface | default('none') }}
+      but the uplink is {{ router_if_uplink }}; NAT and egress rules would never match
+    quiet: true
+
+- name: Deploy the router ruleset (filter + NAT), syntax-checked first
+  ansible.builtin.template:
+    src: nftables-router.conf.j2
+    dest: /etc/nftables.conf
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/nft -c -f %s
+  notify: Reload nftables
+
+- name: Enable nftables at boot and load the rules
+  ansible.builtin.service:
+    name: nftables
+    state: started
+    enabled: true
+
+- name: Configure dnsmasq as the lab resolver (lab.internal + upstream forwarding)
+  ansible.builtin.template:
+    src: dnsmasq-lab.conf.j2
+    dest: /etc/dnsmasq.d/lab.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/dnsmasq --test --conf-file=%s
+  notify: Restart dnsmasq
+
+- name: Start dnsmasq
+  ansible.builtin.service:
+    name: dnsmasq
+    state: started
+    enabled: true
+
+- name: Apply router changes before the nodes need them
+  ansible.builtin.meta: flush_handlers

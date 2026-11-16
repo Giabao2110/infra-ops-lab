@@ -1,0 +1,119 @@
+{
+  "_comment": "Run from the control node (mgmt 10.88.10.0/24). Traffic to 10.88.20.0/24 crosses router01.",
+  "checks": [
+    {
+      "name": "haproxy frontend",
+      "type": "http",
+      "url": "http://10.88.20.10/",
+      "contains": "served-by",
+      "show_line": true
+    },
+    {
+      "name": "haproxy stats",
+      "type": "http",
+      "url": "http://10.88.20.10:8404/stats",
+      "contains": "web_pool"
+    },
+    {
+      "name": "haproxy https",
+      "type": "http",
+      "url": "https://www.lab.internal/",
+      "cafile": "/keys/lab-https.crt",
+      "contains": "served-by"
+    },
+    {
+      "name": "tls certificate",
+      "type": "tls",
+      "host": "10.88.20.10",
+      "port": 443,
+      "server_name": "www.lab.internal",
+      "cafile": "/keys/lab-https.crt",
+      "min_days": 30
+    },
+    {
+      "name": "apache rocky01 /healthz",
+      "type": "http",
+      "url": "http://10.88.20.11/healthz",
+      "contains": "ok"
+    },
+    {
+      "name": "nginx ubuntu01 /healthz",
+      "type": "http",
+      "url": "http://10.88.20.12/healthz",
+      "contains": "ok"
+    },
+    {
+      "name": "ssh router01",
+      "type": "tcp",
+      "host": "10.88.10.254",
+      "port": 22
+    },
+    {
+      "name": "ssh debian01",
+      "type": "tcp",
+      "host": "10.88.20.10",
+      "port": 22
+    },
+    {
+      "name": "ssh rocky01",
+      "type": "tcp",
+      "host": "10.88.20.11",
+      "port": 22
+    },
+    {
+      "name": "ssh ubuntu01",
+      "type": "tcp",
+      "host": "10.88.20.12",
+      "port": 22
+    },
+    {
+      "name": "dns rocky01",
+      "type": "dns",
+      "server": "10.88.10.254",
+      "qname": "rocky01.lab.internal",
+      "expect_ip": "10.88.20.11"
+    },
+    {
+      "name": "dns ubuntu01",
+      "type": "dns",
+      "server": "10.88.10.254",
+      "qname": "ubuntu01.lab.internal",
+      "expect_ip": "10.88.20.12"
+    },
+    {
+      "name": "dns lb (CNAME)",
+      "type": "dns",
+      "server": "10.88.10.254",
+      "qname": "lb.lab.internal",
+      "expect_ip": "10.88.20.10"
+    },
+    {
+      "name": "dns forwarding",
+      "type": "dns",
+      "server": "10.88.10.254",
+      "qname": "deb.debian.org"
+    },
+    {
+      "name": "egress https allowed",
+      "type": "tcp",
+      "host": "1.1.1.1",
+      "port": 443
+    },
+    {
+      "name": "egress ssh blocked",
+      "type": "tcp",
+      "host": "1.1.1.1",
+      "port": 22,
+      "expect": "closed",
+      "timeout": 2
+    },
+    {
+      "name": "nfs not open to mgmt",
+      "type": "tcp",
+      "host": "10.88.20.10",
+      "port": 2049,
+      "expect": "closed",
+      "timeout": 2
+    }
+  ]
+}

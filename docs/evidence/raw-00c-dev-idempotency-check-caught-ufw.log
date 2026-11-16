@@ -1,0 +1,27 @@
+# Found while building the lab: the idempotency check failed on ubuntu01 (excerpt of the second site.yml run)
+# Run on 2026-11-17 against freshly built containers; full first run is replaced by raw-03 of the clean rerun.
+
+177:TASK [hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container)] ***
+178-Monday 16 November 2026  18:42:50 +0000 (0:00:00.277)       0:00:21.577 ******* 
+183:ok: [router01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+395:ok: [rocky01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+396:changed: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+403:ok: [debian01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+
+PLAY RECAP *********************************************************************
+debian01                   : ok=61   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+rocky01                    : ok=50   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+router01                   : ok=38   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+ubuntu01                   : ok=48   changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
+
+IDEMPOTENCY FAILED: second run changed something (see recap above)
+[exit 1]
+
+$ docker compose exec ubuntu01 grep log_martians /etc/ufw/sysctl.conf
+net/ipv4/conf/all/log_martians=0
+net/ipv4/conf/default/log_martians=0
+
+# Cause: ufw re-applies /etc/ufw/sysctl.conf when it is enabled or reloaded. The firewall role (ufw) runs after the
+# hardening role, so on the first run log_martians went 0 -> 1 (hardening) -> 0 (ufw enable). The second run set it
+# to 1 again and reported changed. Fix: roles/firewall/tasks/ufw.yml sets log_martians=1 in /etc/ufw/sysctl.conf too.

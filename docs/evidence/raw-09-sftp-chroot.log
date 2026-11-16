@@ -1,0 +1,48 @@
+# raw-09: SFTP partner access through the router (DNAT edge:2222 -> debian01:22), chroot (2026-11-17 01:53:49 +0700)
+
+$ dc client sh -c printf 'invoice-2026-11-17,1250000,VND\n' > /tmp/invoice.csv
+[exit 0]
+
+$ dc client sh -c printf 'pwd\nls -la /\nput /tmp/invoice.csv upload/invoice.csv\nls -l upload\ncd /etc\nbye\n' | sftp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -i /partner/partner_ed25519 -P 2222 -b - partner1@10.88.1.254
+sftp> pwd
+Remote working directory: /
+sftp> ls -la /
+drwxr-xr-x    ? 0        0            4096 Nov 16 18:48 /.
+drwxr-xr-x    ? 0        0            4096 Nov 16 18:48 /..
+drwxr-x---    ? 1003     1004         4096 Nov 16 18:48 /upload
+sftp> put /tmp/invoice.csv upload/invoice.csv
+sftp> ls -l upload
+-rw-r--r--    ? 1003     1004           31 Nov 16 18:53 upload/invoice.csv
+sftp> cd /etc
+stat remote: No such file or directory
+[exit 1]
+
+## a shell is refused for the SFTP-only account
+
+$ dc client sh -c ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -o BatchMode=yes -i /partner/partner_ed25519 -p 2222 partner1@10.88.1.254 id
+This service allows sftp connections only.
+[exit 1]
+
+## what the server stored (inside the chroot) and logged (real client IP 10.88.1.10 kept through DNAT)
+
+$ dc debian01 sh -c ls -ln /srv/sftp /srv/sftp/partner1 /srv/sftp/partner1/upload; journalctl -u ssh --no-pager -n 40 | grep -E "partner1|internal-sftp|sftp-server|session opened|open \"|close \"" | tail -8
+/srv/sftp:
+total 4
+drwxr-xr-x 3 0 0 4096 Nov 16 18:48 partner1
+
+/srv/sftp/partner1:
+total 4
+drwxr-x--- 2 1003 1004 4096 Nov 16 18:53 upload
+
+/srv/sftp/partner1/upload:
+total 4
+-rw-r--r-- 1 1003 1004 31 Nov 16 18:53 invoice.csv
+Nov 16 18:53:51 debian01 sshd[4424]: pam_unix(sshd:session): session closed for user partner1
+Nov 16 18:53:51 debian01 sshd[4432]: Accepted key ED25519 SHA256:lxvsBvjmJaXq0ON03A+KJAjedHM3QW2uBbEbZiZdKcY found at /etc/ssh/authorized_keys/partner1:1
+Nov 16 18:53:51 debian01 sshd[4432]: Postponed publickey for partner1 from 10.88.1.10 port 56052 ssh2 [preauth]
+Nov 16 18:53:51 debian01 sshd[4432]: Accepted key ED25519 SHA256:lxvsBvjmJaXq0ON03A+KJAjedHM3QW2uBbEbZiZdKcY found at /etc/ssh/authorized_keys/partner1:1
+Nov 16 18:53:51 debian01 sshd[4432]: Accepted publickey for partner1 from 10.88.1.10 port 56052 ssh2: ED25519 SHA256:lxvsBvjmJaXq0ON03A+KJAjedHM3QW2uBbEbZiZdKcY
+Nov 16 18:53:51 debian01 sshd[4432]: pam_unix(sshd:session): session opened for user partner1(uid=1003) by (uid=0)
+Nov 16 18:53:51 debian01 sshd[4438]: Changed root directory to "/srv/sftp/partner1"
+Nov 16 18:53:51 debian01 sshd[4432]: pam_unix(sshd:session): session closed for user partner1
+[exit 0]

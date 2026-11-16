@@ -1,0 +1,60 @@
+---
+- name: Load OS family variables (httpd on RHEL, apache2 on Debian)
+  ansible.builtin.include_vars: "{{ ansible_facts.os_family }}.yml"
+
+- name: Install Apache
+  ansible.builtin.package:
+    name: "{{ web_apache_package }}"
+    state: present
+
+- name: Remove the distribution welcome page
+  ansible.builtin.file:
+    path: "{{ web_apache_welcome_conf }}"
+    state: absent
+  notify: Restart apache
+
+- name: Create the document root
+  ansible.builtin.file:
+    path: /var/www/lab
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy the landing page and health file
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "/var/www/lab/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - {src: index.html.j2, dest: index.html}
+    - {src: healthz.j2, dest: healthz}
+
+- name: Deploy a small CGI endpoint that behaves like a slow application
+  ansible.builtin.copy:
+    src: report.py
+    dest: "{{ web_apache_cgi_dir }}/report"
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy the virtual host (access log with %D = time taken in microseconds)
+  ansible.builtin.template:
+    src: lab.conf.j2
+    dest: "{{ web_apache_conf_dir }}/lab.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart apache
+
+- name: Check the Apache configuration
+  ansible.builtin.command: "{{ web_apache_ctl }} -t"
+  changed_when: false
+
+- name: Start Apache
+  ansible.builtin.service:
+    name: "{{ web_apache_service }}"
+    state: started
+    enabled: true

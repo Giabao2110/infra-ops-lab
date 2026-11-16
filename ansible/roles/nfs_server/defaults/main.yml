@@ -1,0 +1,7 @@
+---
+# NFSv4 pseudo-root (fsid=0). It must be a real filesystem: the container root is
+# overlayfs, which nfsd refuses, so compose.yaml mounts a named volume here.
+nfs_server_root: /srv/nfs
+nfs_server_share_name: shared
+nfs_server_export_clients: "{{ lab_net_app }}"
+nfs_server_export_options: rw,sync,no_subtree_check,root_squash

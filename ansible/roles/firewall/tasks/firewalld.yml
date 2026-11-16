@@ -1,0 +1,35 @@
+---
+- name: Install firewalld
+  ansible.builtin.package:
+    name: firewalld
+    state: present
+
+- name: Start firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: started
+    enabled: true
+
+# Add the source-restricted rules first, then remove the open services,
+# so the SSH session running this play is never cut off.
+- name: Allow each port only from its source subnet (rich rules)
+  ansible.posix.firewalld:
+    zone: public
+    rich_rule: >-
+      rule family="ipv4" source address="{{ item.source }}"
+      port port="{{ item.port }}" protocol="{{ item.proto }}" accept
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ firewall_rules }}"
+  loop_control:
+    label: "{{ item.comment }}"
+
+- name: Remove default services that are open to any source
+  ansible.posix.firewalld:
+    zone: public
+    service: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: disabled
+  loop: "{{ firewall_firewalld_remove_services }}"

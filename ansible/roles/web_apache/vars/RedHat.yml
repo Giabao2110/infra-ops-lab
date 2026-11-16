@@ -1,0 +1,8 @@
+---
+web_apache_package: httpd
+web_apache_service: httpd
+web_apache_ctl: /usr/sbin/apachectl
+web_apache_conf_dir: /etc/httpd/conf.d
+web_apache_welcome_conf: /etc/httpd/conf.d/welcome.conf
+web_apache_cgi_dir: /var/www/cgi-bin
+web_apache_log_dir: /var/log/httpd

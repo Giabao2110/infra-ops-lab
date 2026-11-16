@@ -1,0 +1,64 @@
+# {{ ansible_managed }}
+global
+    log /dev/log local0
+    chroot /var/lib/haproxy
+    stats socket /run/haproxy/admin.sock mode 660 level admin
+    stats timeout 30s
+    user haproxy
+    group haproxy
+    daemon
+
+defaults
+    log     global
+    mode    http
+    option  httplog
+    option  dontlognull
+    option  forwardfor
+    timeout connect 3s
+    timeout client  30s
+    timeout server  30s
+
+# Backends are addressed by DNS name, so a wrong record on the router shows up
+# here at run time (see docs/troubleshooting/03-haproxy-backend-down-dns.md).
+resolvers labdns
+    nameserver router {{ lab_router_app_ip }}:53
+    resolve_retries 3
+    timeout resolve 1s
+    timeout retry   1s
+    hold valid      10s
+    hold obsolete   10s
+
+frontend web
+    bind :80
+    bind :443 ssl crt /etc/haproxy/certs/lab.pem alpn h2,http/1.1
+    http-response set-header Strict-Transport-Security "max-age=300" if { ssl_fc }
+    # The application endpoint exists only on the Apache backend. Without this,
+    # round robin sent half of /cgi-bin/ to nginx (404), found with log_analyzer.py.
+    acl is_app path_beg /cgi-bin/
+    use_backend app_pool if is_app
+    default_backend web_pool
+
+backend app_pool
+    balance roundrobin
+    option httpchk GET /healthz
+    http-check expect status 200
+    default-server inter 2s fall 3 rise 2
+{% for host in groups['web_apache'] | sort %}
+    server {{ host }} {{ host }}.{{ lab_domain }}:80 check resolvers labdns init-addr last,libc,none
+{% endfor %}
+
+backend web_pool
+    balance roundrobin
+    option httpchk GET /healthz
+    http-check expect status 200
+    default-server inter 2s fall 3 rise 2
+{% for host in groups['webservers'] | sort %}
+    server {{ host }} {{ host }}.{{ lab_domain }}:80 check resolvers labdns init-addr last,libc,none
+{% endfor %}
+
+listen stats
+    bind :8404
+    stats enable
+    stats uri /stats
+    stats refresh 5s
+    stats show-legends

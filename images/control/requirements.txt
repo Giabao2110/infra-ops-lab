@@ -1,0 +1,4 @@
+ansible-core>=2.18,<2.21
+ansible-lint
+yamllint
+pytest

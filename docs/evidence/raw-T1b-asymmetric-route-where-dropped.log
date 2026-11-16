@@ -1,0 +1,25 @@
+# T1 part B follow-up: where exactly is the asymmetric connection dropped? (2026-11-17 02:34:56 +0700)
+# (tcpdump was installed into the running control container with apt for this capture; it is now in images/control/Dockerfile.)
+# (tcpdump was installed into the running control container with apt for this capture; it is now in images/control/Dockerfile.)
+
+$ docker compose exec router01 conntrack -S   (before)
+invalid total: 44
+
+$ docker compose exec control tcpdump -ni eth0 "tcp port 22 and host 10.88.20.12"   (control receives the SYN-ACK directly)
+listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+19:35:13.704496 b2:82:44:c0:2f:3a > 76:db:ca:40:ed:98, ethertype IPv4 (0x0800), length 109: 10.88.10.10.45426 > 10.88.20.12.22: Flags [P.], seq 99855786:99855829, ack 4157889631, win 63, options [nop,nop,TS val 3751061545 ecr 1136774437], length 43: SSH: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+19:35:15.752856 22:50:a9:b4:ed:6a > b2:82:44:c0:2f:3a, ethertype IPv4 (0x0800), length 74: 10.88.20.12.22 > 10.88.10.10.45426: Flags [S.], seq 4157889630, ack 99855786, win 65160, options [mss 1460,sackOK,TS val 1136789890 ecr 3751048140,nop,wscale 10], length 0
+19:35:15.752894 b2:82:44:c0:2f:3a > 76:db:ca:40:ed:98, ethertype IPv4 (0x0800), length 66: 10.88.10.10.45426 > 10.88.20.12.22: Flags [.], ack 1, win 63, options [nop,nop,TS val 3751063593 ecr 1136774437], length 0
+
+3 packets captured
+3 packets received by filter
+0 packets dropped by kernel
+
+$ ssh output on control:
+Connection timed out during banner exchange
+Connection to 10.88.20.12 port 22 timed out
+
+$ docker compose exec router01 conntrack -S   (after)
+invalid total: 57
+
+(route restored: default via 10.88.20.254)

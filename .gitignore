@@ -1,0 +1,6 @@
+.work/
+__pycache__/
+.pytest_cache/
+*.retry
+ansible/.ansible/
+.ansible/

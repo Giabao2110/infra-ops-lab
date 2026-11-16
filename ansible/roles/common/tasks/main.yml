@@ -1,0 +1,34 @@
+---
+- name: Load OS family variables
+  ansible.builtin.include_vars: "{{ ansible_facts.os_family }}.yml"
+
+- name: Refresh the apt cache (Debian family)
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_facts.os_family == 'Debian'
+
+# Found while building the lab: dnf picked an EPEL mirror sending < 1 KB/s and
+# the play sat on one task for 10 minutes. Prefer close mirrors and give up on
+# slow ones sooner.
+- name: Tune dnf mirror selection (RHEL family)
+  community.general.ini_file:
+    path: /etc/dnf/dnf.conf
+    section: main
+    option: "{{ item.key }}"
+    value: "{{ item.value }}"
+    mode: "0644"
+  loop: "{{ common_dnf_options | dict2items }}"
+  when: ansible_facts.os_family == 'RedHat'
+
+- name: Install base and troubleshooting packages
+  ansible.builtin.package:
+    name: "{{ common_packages }}"
+    state: present
+
+- name: Show which resolver and default route this host uses
+  ansible.builtin.debug:
+    msg: >-
+      {{ inventory_hostname }} ({{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }})
+      default gw {{ ansible_facts.default_ipv4.gateway | default('none') }}
+      dns {{ ansible_facts.dns.nameservers | default([]) | join(',') }}

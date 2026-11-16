@@ -1,0 +1,32 @@
+# {{ ansible_managed }}
+ServerTokens Prod
+ServerSignature Off
+TraceEnable Off
+
+# Requests arrive from HAProxy; mod_remoteip takes the client address from
+# X-Forwarded-For when (and only when) the request comes from the load balancer.
+RemoteIPHeader X-Forwarded-For
+RemoteIPInternalProxy {{ lab_lb_ip }}
+
+# combined format with %a (client IP after mod_remoteip) + %D (time in microseconds)
+LogFormat "%a %l %u %t \"%r\" %>s %b \"%{Referer}i\" \"%{User-Agent}i\" %D" labtime
+SetEnvIf Request_URI "^/healthz$" dontlog
+
+<VirtualHost *:80>
+    ServerName {{ inventory_hostname }}.{{ lab_domain }}
+    DocumentRoot /var/www/lab
+    <Directory /var/www/lab>
+        Options -Indexes
+        AllowOverride None
+        Require all granted
+    </Directory>
+
+    ScriptAlias /cgi-bin/ "{{ web_apache_cgi_dir }}/"
+    <Directory "{{ web_apache_cgi_dir }}">
+        Options +ExecCGI
+        Require all granted
+    </Directory>
+
+    ErrorLog "{{ web_apache_log_dir }}/lab_error.log"
+    CustomLog "{{ web_apache_log_dir }}/lab_access.log" labtime env=!dontlog
+</VirtualHost>

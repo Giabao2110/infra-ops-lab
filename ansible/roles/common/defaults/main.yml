@@ -1,0 +1,6 @@
+---
+common_dnf_options:
+  fastestmirror: "True"
+  max_parallel_downloads: "10"
+  timeout: "15"
+  minrate: "20k"

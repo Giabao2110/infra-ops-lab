@@ -1,0 +1,9 @@
+---
+# Lab images are rebuilt from current distribution repositories on purpose;
+# pinning every package version would only make them fail as mirrors move.
+ignored:
+  - DL3008   # apt-get install without pinned versions
+  - DL3018   # apk add without pinned versions
+  - DL3041   # dnf install without pinned versions
+  - DL3013   # pip install without pinned versions (requirements.txt holds ranges)
+  - DL3042   # pip --no-cache-dir is used; rule misfires on venv pip

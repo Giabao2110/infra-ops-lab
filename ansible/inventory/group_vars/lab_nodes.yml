@@ -1,0 +1,6 @@
+---
+# Host firewall: default deny inbound, then these allow rules.
+# Each rule: port, proto, source (CIDR). Group/host vars add to firewall_rules_extra.
+firewall_rules_base:
+  - {port: 22, proto: tcp, source: "{{ lab_net_mgmt }}", comment: ssh from mgmt}
+firewall_rules_extra: []

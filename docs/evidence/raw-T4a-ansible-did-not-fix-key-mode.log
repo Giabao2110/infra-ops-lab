@@ -1,0 +1,318 @@
+# T4: wrong permissions on authorized_keys lock the operator out (2026-11-17 02:26:47 +0700)
+# Kept on purpose: re-running the playbook reported changed=0 and left authorized_keys at 0666, because
+# ansible.posix.authorized_key does not reset the mode of an existing file whose content is right. (The ssh lines say
+# "Host key verification failed" because this first script forgot the known_hosts options; see raw-T4 for the clean run.)
+# Fix: roles/users now enforces 0700/0600 with the file module. Clean re-run of the drill: raw-T4.
+
+## BREAK: a well-meant chmod on ubuntu01
+
+$ dc ubuntu01 chmod 0666 /home/opsadmin/.ssh/authorized_keys
+[exit 0]
+
+## SYMPTOM
+
+$ dc control sh -c ssh -o BatchMode=yes -o ConnectTimeout=3 -i /keys/ops_ed25519 opsadmin@10.88.20.12 hostname; echo rc=$?
+Host key verification failed.
+rc=255
+[exit 0]
+
+## DIAGNOSE: the client offers the right key, the server refuses it
+
+$ dc control sh -c ssh -v -o BatchMode=yes -o ConnectTimeout=3 -i /keys/ops_ed25519 opsadmin@10.88.20.12 hostname 2>&1 | grep -E "Offering public key|Authentications that can continue|Permission denied" | head -4
+[exit 0]
+
+$ dc ubuntu01 sh -c journalctl -u ssh --no-pager -n 30 | grep -iE "bad ownership|authentication refused" | tail -2
+[exit 0]
+
+$ dc ubuntu01 sh -c ls -ld /home/opsadmin /home/opsadmin/.ssh; ls -l /home/opsadmin/.ssh/authorized_keys
+drwxr-x--- 4 opsadmin opsadmin 4096 Nov 16 18:53 /home/opsadmin
+drwx------ 2 opsadmin opsadmin 4096 Nov 16 18:46 /home/opsadmin/.ssh
+-rw-rw-rw- 1 opsadmin opsadmin 99 Nov 16 18:46 /home/opsadmin/.ssh/authorized_keys
+[exit 0]
+
+## FIX: re-run the playbook for ubuntu01 (authorized_key enforces 0600)
+
+$ dc control ansible-playbook playbooks/site.yml --limit ubuntu01
+
+PLAY [Wait until every machine has finished booting] ***************************
+
+TASK [Wait for SSH] ************************************************************
+Monday 16 November 2026  19:26:53 +0000 (0:00:00.095)       0:00:00.095 ******* 
+ok: [ubuntu01]
+
+TASK [Wait for systemd to finish start-up] *************************************
+Monday 16 November 2026  19:26:54 +0000 (0:00:00.651)       0:00:00.746 ******* 
+ok: [ubuntu01]
+
+PLAY [Router - forwarding, firewall, NAT, DNS] *********************************
+skipping: no hosts matched
+
+PLAY [Baseline for every lab node] *********************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:26:54 +0000 (0:00:00.458)       0:00:01.204 ******* 
+ok: [ubuntu01]
+
+TASK [common : Load OS family variables] ***************************************
+Monday 16 November 2026  19:26:55 +0000 (0:00:01.031)       0:00:02.236 ******* 
+ok: [ubuntu01]
+
+TASK [common : Refresh the apt cache (Debian family)] **************************
+Monday 16 November 2026  19:26:55 +0000 (0:00:00.065)       0:00:02.301 ******* 
+ok: [ubuntu01]
+
+TASK [common : Tune dnf mirror selection (RHEL family)] ************************
+Monday 16 November 2026  19:26:57 +0000 (0:00:01.979)       0:00:04.280 ******* 
+skipping: [ubuntu01] => (item={'key': 'fastestmirror', 'value': 'True'}) 
+skipping: [ubuntu01] => (item={'key': 'max_parallel_downloads', 'value': '10'}) 
+skipping: [ubuntu01] => (item={'key': 'timeout', 'value': '15'}) 
+skipping: [ubuntu01] => (item={'key': 'minrate', 'value': '20k'}) 
+skipping: [ubuntu01]
+
+TASK [common : Install base and troubleshooting packages] **********************
+Monday 16 November 2026  19:26:57 +0000 (0:00:00.067)       0:00:04.348 ******* 
+ok: [ubuntu01]
+
+TASK [common : Show which resolver and default route this host uses] ***********
+Monday 16 November 2026  19:27:00 +0000 (0:00:02.922)       0:00:07.271 ******* 
+ok: [ubuntu01] => 
+    msg: ubuntu01 (Ubuntu 24.04) default gw 10.88.20.254 dns 10.88.20.254
+
+TASK [users : Ensure the admin group exists] ***********************************
+Monday 16 November 2026  19:27:00 +0000 (0:00:00.067)       0:00:07.338 ******* 
+ok: [ubuntu01]
+
+TASK [users : Create admin users (key-only, no password)] **********************
+Monday 16 November 2026  19:27:01 +0000 (0:00:00.422)       0:00:07.760 ******* 
+ok: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Restrict admin home directories] *********************************
+Monday 16 November 2026  19:27:01 +0000 (0:00:00.527)       0:00:08.288 ******* 
+ok: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Install admin SSH public keys (only these keys are allowed)] *****
+Monday 16 November 2026  19:27:02 +0000 (0:00:00.431)       0:00:08.720 ******* 
+ok: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Keep only the bootstrap key for the automation account] **********
+Monday 16 November 2026  19:27:02 +0000 (0:00:00.478)       0:00:09.198 ******* 
+ok: [ubuntu01]
+
+TASK [users : Allow the admin group to use sudo (validated before it is installed)] ***
+Monday 16 November 2026  19:27:03 +0000 (0:00:00.340)       0:00:09.539 ******* 
+ok: [ubuntu01]
+
+TASK [users : Remove leftover accounts] ****************************************
+Monday 16 November 2026  19:27:03 +0000 (0:00:00.749)       0:00:10.288 ******* 
+ok: [ubuntu01] => (item=labtest)
+ok: [ubuntu01] => (item=ubuntu)
+
+TASK [ssh_hardening : Load OS family variables] ********************************
+Monday 16 November 2026  19:27:04 +0000 (0:00:00.671)       0:00:10.959 ******* 
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Make sure sshd reads the drop-in directory first] ********
+Monday 16 November 2026  19:27:04 +0000 (0:00:00.057)       0:00:11.017 ******* 
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Deploy the hardened sshd drop-in] ************************
+Monday 16 November 2026  19:27:04 +0000 (0:00:00.419)       0:00:11.437 ******* 
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Login banner] ********************************************
+Monday 16 November 2026  19:27:05 +0000 (0:00:00.662)       0:00:12.100 ******* 
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Restrict permissions on the main sshd_config] ************
+Monday 16 November 2026  19:27:06 +0000 (0:00:00.625)       0:00:12.725 ******* 
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Validate the full sshd configuration before any reload] ***
+Monday 16 November 2026  19:27:06 +0000 (0:00:00.456)       0:00:13.181 ******* 
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  19:27:07 +0000 (0:00:00.306)       0:00:13.487 ******* 
+
+TASK [hardening : Load OS family variables] ************************************
+Monday 16 November 2026  19:27:07 +0000 (0:00:00.023)       0:00:13.511 ******* 
+ok: [ubuntu01]
+
+TASK [hardening : Remove legacy clear-text clients and services] ***************
+Monday 16 November 2026  19:27:07 +0000 (0:00:00.057)       0:00:13.568 ******* 
+ok: [ubuntu01]
+
+TASK [hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems)] ***
+Monday 16 November 2026  19:27:08 +0000 (0:00:01.749)       0:00:15.317 ******* 
+skipping: [ubuntu01]
+
+TASK [hardening : Install fail2ban] ********************************************
+Monday 16 November 2026  19:27:08 +0000 (0:00:00.030)       0:00:15.348 ******* 
+ok: [ubuntu01]
+
+TASK [hardening : Configure the fail2ban sshd jail (journald backend, nftables bans)] ***
+Monday 16 November 2026  19:27:11 +0000 (0:00:02.963)       0:00:18.312 ******* 
+ok: [ubuntu01]
+
+TASK [hardening : Start fail2ban] **********************************************
+Monday 16 November 2026  19:27:12 +0000 (0:00:00.643)       0:00:18.955 ******* 
+ok: [ubuntu01]
+
+TASK [hardening : Make sure /etc/sysctl.d exists (missing in the Rocky container image)] ***
+Monday 16 November 2026  19:27:13 +0000 (0:00:00.707)       0:00:19.662 ******* 
+ok: [ubuntu01]
+
+TASK [hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container)] ***
+Monday 16 November 2026  19:27:13 +0000 (0:00:00.294)       0:00:19.957 ******* 
+ok: [ubuntu01] => (item={'key': 'net.ipv4.ip_forward', 'value': 0})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+ok: [ubuntu01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+
+TASK [hardening : Enforce ownership and mode of sensitive files] ***************
+Monday 16 November 2026  19:27:17 +0000 (0:00:04.289)       0:00:24.246 ******* 
+ok: [ubuntu01] => (item=/etc/passwd 0644)
+ok: [ubuntu01] => (item=/etc/group 0644)
+ok: [ubuntu01] => (item=/etc/shadow 0640)
+ok: [ubuntu01] => (item=/etc/gshadow 0640)
+ok: [ubuntu01] => (item=/etc/sudoers 0440)
+
+TASK [hardening : Default umask 027 for new login sessions] ********************
+Monday 16 November 2026  19:27:19 +0000 (0:00:01.497)       0:00:25.743 ******* 
+ok: [ubuntu01]
+
+TASK [firewall : Show the firewall backend and rules for this host] ************
+Monday 16 November 2026  19:27:19 +0000 (0:00:00.653)       0:00:26.397 ******* 
+ok: [ubuntu01] => 
+    msg: 'ufw: [''ssh from mgmt'', ''http from haproxy'', ''http from mgmt (health checks)'']'
+
+TASK [firewall : Configure the host firewall] **********************************
+Monday 16 November 2026  19:27:20 +0000 (0:00:00.056)       0:00:26.454 ******* 
+included: /lab/ansible/roles/firewall/tasks/ufw.yml for ubuntu01
+
+TASK [firewall : Install ufw] **************************************************
+Monday 16 November 2026  19:27:20 +0000 (0:00:00.067)       0:00:26.522 ******* 
+ok: [ubuntu01]
+
+TASK [firewall : Keep ufw's own sysctl file in line with the hardening role] ***
+Monday 16 November 2026  19:27:23 +0000 (0:00:02.985)       0:00:29.507 ******* 
+ok: [ubuntu01] => (item=all)
+ok: [ubuntu01] => (item=default)
+
+TASK [firewall : Allow each port only from its source subnet] ******************
+Monday 16 November 2026  19:27:23 +0000 (0:00:00.572)       0:00:30.080 ******* 
+ok: [ubuntu01] => (item=ssh from mgmt)
+ok: [ubuntu01] => (item=http from haproxy)
+ok: [ubuntu01] => (item=http from mgmt (health checks))
+
+TASK [firewall : Default deny inbound] *****************************************
+Monday 16 November 2026  19:27:27 +0000 (0:00:03.427)       0:00:33.507 ******* 
+ok: [ubuntu01]
+
+TASK [firewall : Default allow outbound] ***************************************
+Monday 16 November 2026  19:27:27 +0000 (0:00:00.473)       0:00:33.981 ******* 
+ok: [ubuntu01]
+
+TASK [firewall : Enable ufw] ***************************************************
+Monday 16 November 2026  19:27:29 +0000 (0:00:01.475)       0:00:35.456 ******* 
+ok: [ubuntu01]
+
+PLAY [Web backend - Apache] ****************************************************
+skipping: no hosts matched
+
+PLAY [Web backend - Nginx] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:27:30 +0000 (0:00:01.067)       0:00:36.524 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Install nginx] ***********************************************
+Monday 16 November 2026  19:27:30 +0000 (0:00:00.763)       0:00:37.287 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Remove the distribution default site] ************************
+Monday 16 November 2026  19:27:33 +0000 (0:00:02.909)       0:00:40.197 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Create the document root] ************************************
+Monday 16 November 2026  19:27:34 +0000 (0:00:00.295)       0:00:40.492 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Deploy the landing page (shows which backend answered)] ******
+Monday 16 November 2026  19:27:34 +0000 (0:00:00.301)       0:00:40.794 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Deploy the site (access log with request time for log_analyzer.py)] ***
+Monday 16 November 2026  19:27:35 +0000 (0:00:00.662)       0:00:41.456 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Check the nginx configuration] *******************************
+Monday 16 November 2026  19:27:35 +0000 (0:00:00.632)       0:00:42.089 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Start nginx] *************************************************
+Monday 16 November 2026  19:27:35 +0000 (0:00:00.298)       0:00:42.387 ******* 
+ok: [ubuntu01]
+
+PLAY [Load balancer] ***********************************************************
+skipping: no hosts matched
+
+PLAY [SFTP with chroot] ********************************************************
+skipping: no hosts matched
+
+PLAY [NFS server] **************************************************************
+skipping: no hosts matched
+
+PLAY [NFS clients] *************************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:27:36 +0000 (0:00:00.591)       0:00:42.978 ******* 
+ok: [ubuntu01]
+
+TASK [nfs_client : Load OS family variables] ***********************************
+Monday 16 November 2026  19:27:37 +0000 (0:00:00.816)       0:00:43.795 ******* 
+ok: [ubuntu01]
+
+TASK [nfs_client : Skip when the NFS server was not configured] ****************
+Monday 16 November 2026  19:27:37 +0000 (0:00:00.055)       0:00:43.851 ******* 
+
+PLAY RECAP *********************************************************************
+ubuntu01                   : ok=47   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 16 November 2026  19:27:37 +0000 (0:00:00.081)       0:00:43.932 ******* 
+=============================================================================== 
+hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container) --- 4.29s
+firewall : Allow each port only from its source subnet ------------------ 3.43s
+firewall : Install ufw -------------------------------------------------- 2.99s
+hardening : Install fail2ban -------------------------------------------- 2.96s
+common : Install base and troubleshooting packages ---------------------- 2.92s
+web_nginx : Install nginx ----------------------------------------------- 2.91s
+common : Refresh the apt cache (Debian family) -------------------------- 1.98s
+hardening : Remove legacy clear-text clients and services --------------- 1.75s
+hardening : Enforce ownership and mode of sensitive files --------------- 1.50s
+firewall : Default allow outbound --------------------------------------- 1.48s
+firewall : Enable ufw --------------------------------------------------- 1.07s
+Gathering Facts --------------------------------------------------------- 1.03s
+Gathering Facts --------------------------------------------------------- 0.82s
+Gathering Facts --------------------------------------------------------- 0.76s
+users : Allow the admin group to use sudo (validated before it is installed) --- 0.75s
+hardening : Start fail2ban ---------------------------------------------- 0.71s
+users : Remove leftover accounts ---------------------------------------- 0.67s
+ssh_hardening : Deploy the hardened sshd drop-in ------------------------ 0.66s
+web_nginx : Deploy the landing page (shows which backend answered) ------ 0.66s
+hardening : Default umask 027 for new login sessions -------------------- 0.65s
+[exit 0]
+
+$ dc ubuntu01 ls -l /home/opsadmin/.ssh/authorized_keys
+-rw-rw-rw- 1 opsadmin opsadmin 99 Nov 16 18:46 /home/opsadmin/.ssh/authorized_keys
+[exit 0]
+
+$ dc control sh -c ssh -o BatchMode=yes -o ConnectTimeout=3 -i /keys/ops_ed25519 opsadmin@10.88.20.12 hostname; echo rc=$?
+Host key verification failed.
+rc=255
+[exit 0]

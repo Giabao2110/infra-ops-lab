@@ -1,0 +1,161 @@
+---
+# infra-ops-lab: containers used as small "VMs" on three subnets.
+#
+#   uplink 10.88.0.0/24   (Docker NAT to the Internet)  router01 only
+#   edge   10.88.1.0/24   (no Docker NAT)               client ("outside" users), router01
+#   mgmt   10.88.10.0/24  (no Docker NAT)               control, router01
+#   app    10.88.20.0/24  (no Docker NAT)               debian01, rocky01, ubuntu01, router01
+#
+# edge, mgmt and app have Docker's IP masquerade turned off and every host there gets
+# its default route set to router01 at boot, so the only way out is through
+# router01 (ip_forward + nftables + masquerade, configured by Ansible).
+# They are not "internal: true" networks: with those, traffic routed by router01
+# into the app subnet never arrived (with br_netfilter on the Docker host,
+# Docker's isolation rules for internal networks most likely dropped packets
+# whose source is outside the subnet, which is what routed traffic looks like).
+# The client is not on the uplink network: Docker's masquerade rule for a NAT'd
+# network would also rewrite the client's forwarded packets (see
+# docs/evidence/raw-00b-dev-dnat-masqueraded-by-docker.log).
+name: infra-ops-lab
+
+x-systemd-node: &systemd-node
+  # systemd as PID 1 needs a writable cgroup tree; privileged also gives
+  # NET_ADMIN for nftables/firewalld/ufw/fail2ban. Lab only, see README.
+  privileged: true
+  cgroup: host
+  tmpfs:
+    - /run
+    - /run/lock
+    - /tmp
+  volumes:
+    - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    - bootstrap:/bootstrap:ro
+  stop_signal: SIGRTMIN+3
+  depends_on:
+    control:
+      condition: service_healthy
+  restart: "no"
+
+services:
+  control:
+    build:
+      context: .
+      dockerfile: images/control/Dockerfile
+    image: infra-ops-lab/control:local
+    hostname: control
+    cap_add: [NET_ADMIN]
+    environment:
+      LAB_GATEWAY: 10.88.10.254
+      LAB_DNS: 10.88.10.254
+    volumes:
+      - .:/lab
+      - keys:/keys
+      - bootstrap:/bootstrap
+      - partner:/partner
+    networks:
+      mgmt: {ipv4_address: 10.88.10.10}
+    healthcheck:
+      test: ["CMD", "test", "-f", "/bootstrap/ansible_ed25519.pub"]
+      interval: 2s
+      retries: 30
+
+  router01:
+    <<: *systemd-node
+    build:
+      context: .
+      dockerfile: images/node-debian12/Dockerfile
+    image: infra-ops-lab/debian12:local
+    hostname: router01
+    environment:
+      # Docker would pick any attached network's gateway as the default route;
+      # the router must use the uplink gateway.
+      LAB_GATEWAY: 10.88.0.1
+      LAB_DNS: 1.1.1.1
+    networks:
+      uplink: {ipv4_address: 10.88.0.2}
+      edge: {ipv4_address: 10.88.1.254}
+      mgmt: {ipv4_address: 10.88.10.254}
+      app: {ipv4_address: 10.88.20.254}
+
+  debian01:
+    <<: *systemd-node
+    image: infra-ops-lab/debian12:local
+    hostname: debian01
+    environment:
+      LAB_GATEWAY: 10.88.20.254
+      LAB_DNS: 10.88.20.254
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - bootstrap:/bootstrap:ro
+      # the kernel NFS server cannot export overlayfs (the container root);
+      # a named volume lives on the Docker VM's ext4 and can be exported
+      - nfsdata:/srv/nfs
+    networks:
+      app: {ipv4_address: 10.88.20.10}
+
+  rocky01:
+    <<: *systemd-node
+    build:
+      context: .
+      dockerfile: images/node-rocky9/Dockerfile
+    image: infra-ops-lab/rocky9:local
+    hostname: rocky01
+    environment:
+      LAB_GATEWAY: 10.88.20.254
+      LAB_DNS: 10.88.20.254
+    networks:
+      app: {ipv4_address: 10.88.20.11}
+
+  ubuntu01:
+    <<: *systemd-node
+    build:
+      context: .
+      dockerfile: images/node-ubuntu2404/Dockerfile
+    image: infra-ops-lab/ubuntu2404:local
+    hostname: ubuntu01
+    environment:
+      LAB_GATEWAY: 10.88.20.254
+      LAB_DNS: 10.88.20.254
+    networks:
+      app: {ipv4_address: 10.88.20.12}
+
+  client:
+    build:
+      context: .
+      dockerfile: images/client/Dockerfile
+    image: infra-ops-lab/client:local
+    hostname: client
+    volumes:
+      - .:/lab:ro
+      - partner:/partner:ro
+    networks:
+      edge: {ipv4_address: 10.88.1.10}
+    depends_on:
+      control:
+        condition: service_healthy
+
+networks:
+  uplink:
+    ipam:
+      config: [{subnet: 10.88.0.0/24}]
+  edge:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.88.1.0/24}]
+  mgmt:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.88.10.0/24}]
+  app:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.88.20.0/24}]
+
+volumes:
+  keys:
+  bootstrap:
+  partner:
+  nfsdata:

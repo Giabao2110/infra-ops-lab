@@ -1,0 +1,158 @@
+---
+# Security baseline audit. Read-only and never fails: it collects facts on
+# every host and writes a PASS/FAIL/WARN table to audit_report (Markdown).
+# Run it before and after site.yml to see what the roles changed.
+#
+#   ansible-playbook playbooks/audit.yml -e audit_report=/lab/.work/audit.md
+- name: Collect baseline facts
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    audit_allowed_login_users: [root, ansible, opsadmin]
+    audit_legacy_packages: [telnet, rsh-client, rsh, ftp, talk, xinetd]
+  tasks:
+    - name: Effective sshd settings
+      ansible.builtin.command: /usr/sbin/sshd -T
+      register: audit_sshd
+      changed_when: false
+      failed_when: false
+
+    # grep without -q: with pipefail, 'grep -q' exits at the first match and the
+    # writer gets SIGPIPE (rc 141), which looked like a failed check.
+    - name: Host firewall state (distribution tool)
+      ansible.builtin.shell: >-
+        set -o pipefail &&
+        {% if ansible_facts.distribution == 'Ubuntu' %}ufw status | grep 'Status: active' >/dev/null
+        {% elif ansible_facts.os_family == 'RedHat' %}firewall-cmd --state
+        {% else %}nft list ruleset 2>/dev/null | grep 'hook input priority filter; policy drop;' >/dev/null{% endif %}
+      args:
+        executable: /bin/bash
+      register: audit_fw
+      changed_when: false
+      failed_when: false
+
+    - name: Is fail2ban running
+      ansible.builtin.command: systemctl is-active fail2ban  # noqa: command-instead-of-module
+      register: audit_f2b
+      changed_when: false
+      failed_when: false
+
+    - name: Accounts with a login shell
+      ansible.builtin.shell: >-
+        set -o pipefail &&
+        getent passwd | awk -F: '$7 !~ /(nologin|false|sync|halt|shutdown)$/ {print $1}'
+      args:
+        executable: /bin/bash
+      register: audit_login_users
+      changed_when: false
+
+    - name: Pending package updates (count)
+      ansible.builtin.shell: >-
+        set -o pipefail &&
+        {% if ansible_facts.os_family == 'Debian' %}
+        if ls /var/lib/apt/lists/*_Packages* >/dev/null 2>&1;
+        then apt-get -s -o Debug::NoLocking=1 upgrade | grep -c '^Inst' || true; else echo nocache; fi
+        {% else %}
+        if ls /var/cache/dnf/*/repodata >/dev/null 2>&1;
+        then dnf -q --cacheonly check-update 2>/dev/null | grep -c '^[a-zA-Z0-9]' || true; else echo nocache; fi
+        {% endif %}
+      args:
+        executable: /bin/bash
+      register: audit_updates
+      changed_when: false
+      failed_when: false
+
+    - name: Installed packages
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Mode of /etc/shadow
+      ansible.builtin.stat:
+        path: /etc/shadow
+      register: audit_shadow
+
+    - name: IPv4 forwarding
+      ansible.builtin.command: sysctl -n net.ipv4.ip_forward
+      register: audit_fwd
+      changed_when: false
+
+    - name: Evaluate the controls
+      vars:
+        sshd: "{{ audit_sshd.stdout_lines | default([]) }}"
+        extra_users: "{{ audit_login_users.stdout_lines | difference(audit_allowed_login_users) }}"
+        legacy: "{{ audit_legacy_packages | select('in', ansible_facts.packages | default({})) | list }}"
+        is_router: "{{ inventory_hostname in groups['routers'] }}"
+        shadow_ok: >-
+          {{ audit_shadow.stat.mode in (['0000'] if ansible_facts.os_family == 'RedHat' else ['0640', '0600', '0000']) }}
+        updates: "{{ audit_updates.stdout | default('nocache') | trim }}"
+      ansible.builtin.set_fact:
+        audit_rows:
+          - id: SSH-01
+            control: SSH password authentication disabled
+            status: "{{ 'PASS' if 'passwordauthentication no' in sshd else 'FAIL' }}"
+            detail: "{{ sshd | select('match', '^passwordauthentication ') | first | default('n/a') }}"
+          - id: SSH-02
+            control: SSH root login disabled
+            status: "{{ 'PASS' if 'permitrootlogin no' in sshd else 'FAIL' }}"
+            detail: "{{ sshd | select('match', '^permitrootlogin ') | first | default('n/a') }}"
+          - id: SSH-03
+            control: SSH MaxAuthTries <= 3
+            status: >-
+              {{ 'PASS' if (sshd | select('match', '^maxauthtries ') | first
+                 | default('maxauthtries 99')).split()[1] | int <= 3 else 'FAIL' }}
+            detail: "{{ sshd | select('match', '^maxauthtries ') | first | default('n/a') }}"
+          - id: NET-01
+            control: Host firewall active with default deny
+            status: "{{ 'PASS' if audit_fw.rc == 0 else 'FAIL' }}"
+            detail: >-
+              {{ 'firewalld' if ansible_facts.os_family == 'RedHat'
+                 else ('ufw' if ansible_facts.distribution == 'Ubuntu' else 'nftables') }}
+          - id: NET-02
+            control: IP forwarding only on routers
+            status: "{{ 'PASS' if (audit_fwd.stdout == '1') == is_router else 'FAIL' }}"
+            detail: "ip_forward={{ audit_fwd.stdout }}{{ ' (router)' if is_router else '' }}"
+          - id: AUTH-01
+            control: Brute-force protection (fail2ban) running
+            status: "{{ 'PASS' if audit_f2b.stdout == 'active' else 'FAIL' }}"
+            detail: "{{ audit_f2b.stdout | default('n/a') }}"
+          - id: ACCT-01
+            control: No unexpected accounts with a login shell
+            status: "{{ 'PASS' if extra_users | length == 0 else 'FAIL' }}"
+            detail: "{{ extra_users | join(', ') if extra_users else 'only ' ~ (audit_login_users.stdout_lines | join(', ')) }}"
+          - id: FILE-01
+            control: /etc/shadow not world/group readable beyond distro default
+            status: "{{ 'PASS' if shadow_ok else 'FAIL' }}"
+            detail: "mode {{ audit_shadow.stat.mode }}"
+          - id: PKG-01
+            control: No legacy clear-text clients installed
+            status: "{{ 'PASS' if legacy | length == 0 else 'FAIL' }}"
+            detail: "{{ legacy | join(', ') if legacy else 'none' }}"
+          - id: PKG-02
+            control: Pending package updates
+            status: "{{ 'PASS' if updates == '0' else 'WARN' }}"
+            detail: >-
+              {{ 'package cache empty, not checked' if updates == 'nocache'
+                 else updates ~ ' pending (from the local package cache)' }}
+
+- name: Write the report on the control node
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    audit_report: /lab/.work/audit-report.md
+  tasks:
+    - name: Render the PASS/FAIL table
+      ansible.builtin.template:
+        src: audit-report.md.j2
+        dest: "{{ audit_report }}"
+        mode: "0644"
+
+    - name: Summary per host
+      ansible.builtin.debug:
+        msg: >-
+          {{ item }}:
+          {{ hostvars[item].audit_rows | selectattr('status', 'equalto', 'PASS') | list | length }} PASS,
+          {{ hostvars[item].audit_rows | selectattr('status', 'equalto', 'FAIL') | list | length }} FAIL,
+          {{ hostvars[item].audit_rows | selectattr('status', 'equalto', 'WARN') | list | length }} WARN
+      loop: "{{ groups['all'] | sort }}"

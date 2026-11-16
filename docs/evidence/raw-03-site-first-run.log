@@ -1,0 +1,826 @@
+# raw-03: site.yml, first run on fresh containers (2026-11-17 01:45:36 +0700)
+$ docker compose exec control ansible-playbook playbooks/site.yml
+
+PLAY [Wait until every machine has finished booting] ***************************
+
+TASK [Wait for SSH] ************************************************************
+Monday 16 November 2026  18:45:39 +0000 (0:00:00.064)       0:00:00.064 ******* 
+ok: [rocky01]
+ok: [router01]
+ok: [debian01]
+ok: [ubuntu01]
+
+TASK [Wait for systemd to finish start-up] *************************************
+Monday 16 November 2026  18:45:40 +0000 (0:00:00.754)       0:00:00.818 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+PLAY [Router - forwarding, firewall, NAT, DNS] *********************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:45:40 +0000 (0:00:00.520)       0:00:01.338 ******* 
+ok: [router01]
+
+TASK [router : Install router packages] ****************************************
+Monday 16 November 2026  18:45:41 +0000 (0:00:00.942)       0:00:02.280 ******* 
+changed: [router01]
+
+TASK [router : Turn on IPv4 forwarding (persistent)] ***************************
+Monday 16 November 2026  18:45:49 +0000 (0:00:07.882)       0:00:10.162 ******* 
+changed: [router01]
+
+TASK [router : Find the uplink and edge interface names] ***********************
+Monday 16 November 2026  18:45:50 +0000 (0:00:00.385)       0:00:10.548 ******* 
+ok: [router01] => (item=eth0)
+ok: [router01] => (item=eth3)
+ok: [router01] => (item=eth1)
+ok: [router01] => (item=eth2)
+
+TASK [router : Remember them] **************************************************
+Monday 16 November 2026  18:45:50 +0000 (0:00:00.092)       0:00:10.641 ******* 
+ok: [router01]
+
+TASK [router : The default route must leave through the uplink, not a LAN bridge] ***
+Monday 16 November 2026  18:45:50 +0000 (0:00:00.045)       0:00:10.686 ******* 
+ok: [router01]
+
+TASK [router : Deploy the router ruleset (filter + NAT), syntax-checked first] ***
+Monday 16 November 2026  18:45:50 +0000 (0:00:00.051)       0:00:10.738 ******* 
+changed: [router01]
+
+TASK [router : Enable nftables at boot and load the rules] *********************
+Monday 16 November 2026  18:45:51 +0000 (0:00:00.837)       0:00:11.575 ******* 
+changed: [router01]
+
+TASK [router : Configure dnsmasq as the lab resolver (lab.internal + upstream forwarding)] ***
+Monday 16 November 2026  18:45:51 +0000 (0:00:00.836)       0:00:12.411 ******* 
+changed: [router01]
+
+TASK [router : Start dnsmasq] **************************************************
+Monday 16 November 2026  18:45:52 +0000 (0:00:00.587)       0:00:12.998 ******* 
+changed: [router01]
+
+TASK [router : Apply router changes before the nodes need them] ****************
+Monday 16 November 2026  18:45:52 +0000 (0:00:00.462)       0:00:13.461 ******* 
+
+RUNNING HANDLER [router : Reload nftables] *************************************
+Monday 16 November 2026  18:45:52 +0000 (0:00:00.010)       0:00:13.472 ******* 
+changed: [router01]
+
+RUNNING HANDLER [router : Restart dnsmasq] *************************************
+Monday 16 November 2026  18:45:53 +0000 (0:00:00.421)       0:00:13.893 ******* 
+changed: [router01]
+
+TASK [common : Load OS family variables] ***************************************
+Monday 16 November 2026  18:45:53 +0000 (0:00:00.466)       0:00:14.359 ******* 
+ok: [router01]
+
+TASK [common : Refresh the apt cache (Debian family)] **************************
+Monday 16 November 2026  18:45:53 +0000 (0:00:00.061)       0:00:14.420 ******* 
+ok: [router01]
+
+TASK [common : Tune dnf mirror selection (RHEL family)] ************************
+Monday 16 November 2026  18:45:55 +0000 (0:00:01.385)       0:00:15.805 ******* 
+skipping: [router01] => (item={'key': 'fastestmirror', 'value': 'True'}) 
+skipping: [router01] => (item={'key': 'max_parallel_downloads', 'value': '10'}) 
+skipping: [router01] => (item={'key': 'timeout', 'value': '15'}) 
+skipping: [router01] => (item={'key': 'minrate', 'value': '20k'}) 
+skipping: [router01]
+
+TASK [common : Install base and troubleshooting packages] **********************
+Monday 16 November 2026  18:45:55 +0000 (0:00:00.072)       0:00:15.878 ******* 
+changed: [router01]
+
+TASK [common : Show which resolver and default route this host uses] ***********
+Monday 16 November 2026  18:46:03 +0000 (0:00:08.503)       0:00:24.381 ******* 
+ok: [router01] => 
+    msg: router01 (Debian 12.15) default gw 10.88.0.1 dns 1.1.1.1
+
+TASK [users : Ensure the admin group exists] ***********************************
+Monday 16 November 2026  18:46:03 +0000 (0:00:00.075)       0:00:24.457 ******* 
+changed: [router01]
+
+TASK [users : Create admin users (key-only, no password)] **********************
+Monday 16 November 2026  18:46:04 +0000 (0:00:00.425)       0:00:24.882 ******* 
+changed: [router01] => (item=opsadmin)
+
+TASK [users : Restrict admin home directories] *********************************
+Monday 16 November 2026  18:46:05 +0000 (0:00:00.857)       0:00:25.740 ******* 
+changed: [router01] => (item=opsadmin)
+
+TASK [users : Install admin SSH public keys (only these keys are allowed)] *****
+Monday 16 November 2026  18:46:05 +0000 (0:00:00.405)       0:00:26.145 ******* 
+changed: [router01] => (item=opsadmin)
+
+TASK [users : Keep only the bootstrap key for the automation account] **********
+Monday 16 November 2026  18:46:06 +0000 (0:00:00.465)       0:00:26.611 ******* 
+ok: [router01]
+
+TASK [users : Allow the admin group to use sudo (validated before it is installed)] ***
+Monday 16 November 2026  18:46:06 +0000 (0:00:00.295)       0:00:26.907 ******* 
+changed: [router01]
+
+TASK [users : Remove leftover accounts] ****************************************
+Monday 16 November 2026  18:46:06 +0000 (0:00:00.589)       0:00:27.496 ******* 
+changed: [router01] => (item=labtest)
+ok: [router01] => (item=ubuntu)
+
+TASK [ssh_hardening : Load OS family variables] ********************************
+Monday 16 November 2026  18:46:07 +0000 (0:00:00.686)       0:00:28.183 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Make sure sshd reads the drop-in directory first] ********
+Monday 16 November 2026  18:46:07 +0000 (0:00:00.056)       0:00:28.239 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Deploy the hardened sshd drop-in] ************************
+Monday 16 November 2026  18:46:08 +0000 (0:00:00.371)       0:00:28.610 ******* 
+changed: [router01]
+
+TASK [ssh_hardening : Login banner] ********************************************
+Monday 16 November 2026  18:46:08 +0000 (0:00:00.622)       0:00:29.233 ******* 
+changed: [router01]
+
+TASK [ssh_hardening : Restrict permissions on the main sshd_config] ************
+Monday 16 November 2026  18:46:09 +0000 (0:00:00.556)       0:00:29.789 ******* 
+changed: [router01]
+
+TASK [ssh_hardening : Validate the full sshd configuration before any reload] ***
+Monday 16 November 2026  18:46:09 +0000 (0:00:00.269)       0:00:30.059 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  18:46:09 +0000 (0:00:00.262)       0:00:30.321 ******* 
+
+RUNNING HANDLER [ssh_hardening : Reload sshd] **********************************
+Monday 16 November 2026  18:46:09 +0000 (0:00:00.010)       0:00:30.331 ******* 
+changed: [router01]
+
+TASK [hardening : Load OS family variables] ************************************
+Monday 16 November 2026  18:46:10 +0000 (0:00:00.453)       0:00:30.785 ******* 
+ok: [router01]
+
+TASK [hardening : Remove legacy clear-text clients and services] ***************
+Monday 16 November 2026  18:46:10 +0000 (0:00:00.061)       0:00:30.846 ******* 
+ok: [router01]
+
+TASK [hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems)] ***
+Monday 16 November 2026  18:46:11 +0000 (0:00:01.130)       0:00:31.976 ******* 
+skipping: [router01]
+
+TASK [hardening : Install fail2ban] ********************************************
+Monday 16 November 2026  18:46:11 +0000 (0:00:00.031)       0:00:32.008 ******* 
+changed: [router01]
+
+TASK [hardening : Configure the fail2ban sshd jail (journald backend, nftables bans)] ***
+Monday 16 November 2026  18:46:17 +0000 (0:00:06.504)       0:00:38.513 ******* 
+changed: [router01]
+
+TASK [hardening : Start fail2ban] **********************************************
+Monday 16 November 2026  18:46:18 +0000 (0:00:00.610)       0:00:39.123 ******* 
+changed: [router01]
+
+TASK [hardening : Make sure /etc/sysctl.d exists (missing in the Rocky container image)] ***
+Monday 16 November 2026  18:46:19 +0000 (0:00:00.424)       0:00:39.548 ******* 
+ok: [router01]
+
+TASK [hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container)] ***
+Monday 16 November 2026  18:46:19 +0000 (0:00:00.270)       0:00:39.818 ******* 
+changed: [router01] => (item={'key': 'net.ipv4.ip_forward', 'value': 1})
+changed: [router01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+changed: [router01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+changed: [router01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+changed: [router01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+changed: [router01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+changed: [router01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+
+TASK [hardening : Enforce ownership and mode of sensitive files] ***************
+Monday 16 November 2026  18:46:21 +0000 (0:00:01.739)       0:00:41.558 ******* 
+ok: [router01] => (item=/etc/passwd 0644)
+ok: [router01] => (item=/etc/group 0644)
+ok: [router01] => (item=/etc/shadow 0640)
+ok: [router01] => (item=/etc/gshadow 0640)
+ok: [router01] => (item=/etc/sudoers 0440)
+
+TASK [hardening : Default umask 027 for new login sessions] ********************
+Monday 16 November 2026  18:46:22 +0000 (0:00:01.187)       0:00:42.745 ******* 
+changed: [router01]
+
+RUNNING HANDLER [hardening : Restart fail2ban] *********************************
+Monday 16 November 2026  18:46:22 +0000 (0:00:00.576)       0:00:43.322 ******* 
+changed: [router01]
+
+PLAY [Baseline for every lab node] *********************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:46:23 +0000 (0:00:00.657)       0:00:43.979 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [common : Load OS family variables] ***************************************
+Monday 16 November 2026  18:46:24 +0000 (0:00:00.836)       0:00:44.816 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [common : Refresh the apt cache (Debian family)] **************************
+Monday 16 November 2026  18:46:24 +0000 (0:00:00.190)       0:00:45.006 ******* 
+skipping: [rocky01]
+changed: [debian01]
+changed: [ubuntu01]
+
+TASK [common : Tune dnf mirror selection (RHEL family)] ************************
+Monday 16 November 2026  18:46:32 +0000 (0:00:08.466)       0:00:53.472 ******* 
+skipping: [debian01] => (item={'key': 'fastestmirror', 'value': 'True'}) 
+skipping: [debian01] => (item={'key': 'max_parallel_downloads', 'value': '10'}) 
+skipping: [debian01] => (item={'key': 'timeout', 'value': '15'}) 
+skipping: [debian01] => (item={'key': 'minrate', 'value': '20k'}) 
+[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+skipping: [debian01]
+skipping: [ubuntu01] => (item={'key': 'fastestmirror', 'value': 'True'}) 
+skipping: [ubuntu01] => (item={'key': 'max_parallel_downloads', 'value': '10'}) 
+skipping: [ubuntu01] => (item={'key': 'timeout', 'value': '15'}) 
+skipping: [ubuntu01] => (item={'key': 'minrate', 'value': '20k'}) 
+skipping: [ubuntu01]
+changed: [rocky01] => (item={'key': 'fastestmirror', 'value': 'True'})
+changed: [rocky01] => (item={'key': 'max_parallel_downloads', 'value': '10'})
+changed: [rocky01] => (item={'key': 'timeout', 'value': '15'})
+changed: [rocky01] => (item={'key': 'minrate', 'value': '20k'})
+
+TASK [common : Install base and troubleshooting packages] **********************
+Monday 16 November 2026  18:46:34 +0000 (0:00:01.258)       0:00:54.731 ******* 
+changed: [debian01]
+changed: [rocky01]
+changed: [ubuntu01]
+
+TASK [common : Show which resolver and default route this host uses] ***********
+Monday 16 November 2026  18:46:50 +0000 (0:00:16.573)       0:01:11.304 ******* 
+ok: [debian01] => 
+    msg: debian01 (Debian 12.15) default gw 10.88.20.254 dns 10.88.20.254
+ok: [rocky01] => 
+    msg: rocky01 (Rocky 9.9) default gw 10.88.20.254 dns 10.88.20.254
+ok: [ubuntu01] => 
+    msg: ubuntu01 (Ubuntu 24.04) default gw 10.88.20.254 dns 10.88.20.254
+
+TASK [users : Ensure the admin group exists] ***********************************
+Monday 16 November 2026  18:46:50 +0000 (0:00:00.141)       0:01:11.445 ******* 
+changed: [debian01]
+changed: [rocky01]
+changed: [ubuntu01]
+
+TASK [users : Create admin users (key-only, no password)] **********************
+Monday 16 November 2026  18:46:51 +0000 (0:00:00.413)       0:01:11.858 ******* 
+changed: [debian01] => (item=opsadmin)
+changed: [rocky01] => (item=opsadmin)
+changed: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Restrict admin home directories] *********************************
+Monday 16 November 2026  18:46:51 +0000 (0:00:00.637)       0:01:12.495 ******* 
+changed: [debian01] => (item=opsadmin)
+changed: [rocky01] => (item=opsadmin)
+ok: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Install admin SSH public keys (only these keys are allowed)] *****
+Monday 16 November 2026  18:46:52 +0000 (0:00:00.395)       0:01:12.891 ******* 
+changed: [debian01] => (item=opsadmin)
+changed: [rocky01] => (item=opsadmin)
+changed: [ubuntu01] => (item=opsadmin)
+
+TASK [users : Keep only the bootstrap key for the automation account] **********
+Monday 16 November 2026  18:46:52 +0000 (0:00:00.408)       0:01:13.299 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [users : Allow the admin group to use sudo (validated before it is installed)] ***
+Monday 16 November 2026  18:46:53 +0000 (0:00:00.408)       0:01:13.708 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [users : Remove leftover accounts] ****************************************
+Monday 16 November 2026  18:46:54 +0000 (0:00:00.861)       0:01:14.570 ******* 
+changed: [debian01] => (item=labtest)
+changed: [rocky01] => (item=labtest)
+changed: [ubuntu01] => (item=labtest)
+ok: [debian01] => (item=ubuntu)
+ok: [rocky01] => (item=ubuntu)
+changed: [ubuntu01] => (item=ubuntu)
+
+TASK [ssh_hardening : Load OS family variables] ********************************
+Monday 16 November 2026  18:46:55 +0000 (0:00:01.250)       0:01:15.820 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Make sure sshd reads the drop-in directory first] ********
+Monday 16 November 2026  18:46:55 +0000 (0:00:00.099)       0:01:15.919 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Deploy the hardened sshd drop-in] ************************
+Monday 16 November 2026  18:46:55 +0000 (0:00:00.397)       0:01:16.317 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [ssh_hardening : Login banner] ********************************************
+Monday 16 November 2026  18:46:56 +0000 (0:00:00.925)       0:01:17.242 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [ssh_hardening : Restrict permissions on the main sshd_config] ************
+Monday 16 November 2026  18:46:57 +0000 (0:00:00.902)       0:01:18.144 ******* 
+changed: [debian01]
+ok: [rocky01]
+changed: [ubuntu01]
+
+TASK [ssh_hardening : Validate the full sshd configuration before any reload] ***
+Monday 16 November 2026  18:46:58 +0000 (0:00:00.482)       0:01:18.627 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  18:46:58 +0000 (0:00:00.396)       0:01:19.024 ******* 
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  18:46:58 +0000 (0:00:00.009)       0:01:19.033 ******* 
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  18:46:58 +0000 (0:00:00.009)       0:01:19.043 ******* 
+
+RUNNING HANDLER [ssh_hardening : Reload sshd] **********************************
+Monday 16 November 2026  18:46:58 +0000 (0:00:00.008)       0:01:19.052 ******* 
+changed: [debian01]
+changed: [rocky01]
+changed: [ubuntu01]
+
+TASK [hardening : Load OS family variables] ************************************
+Monday 16 November 2026  18:46:59 +0000 (0:00:00.653)       0:01:19.705 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [hardening : Remove legacy clear-text clients and services] ***************
+Monday 16 November 2026  18:46:59 +0000 (0:00:00.103)       0:01:19.809 ******* 
+ok: [rocky01]
+ok: [debian01]
+ok: [ubuntu01]
+
+TASK [hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems)] ***
+Monday 16 November 2026  18:47:01 +0000 (0:00:01.781)       0:01:21.590 ******* 
+skipping: [debian01]
+skipping: [ubuntu01]
+changed: [rocky01]
+
+TASK [hardening : Install fail2ban] ********************************************
+Monday 16 November 2026  18:47:03 +0000 (0:00:02.898)       0:01:24.489 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [hardening : Configure the fail2ban sshd jail (journald backend, nftables bans)] ***
+Monday 16 November 2026  18:47:22 +0000 (0:00:18.259)       0:01:42.748 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [hardening : Start fail2ban] **********************************************
+Monday 16 November 2026  18:47:23 +0000 (0:00:00.848)       0:01:43.597 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [hardening : Make sure /etc/sysctl.d exists (missing in the Rocky container image)] ***
+Monday 16 November 2026  18:47:23 +0000 (0:00:00.591)       0:01:44.188 ******* 
+ok: [debian01]
+changed: [rocky01]
+ok: [ubuntu01]
+
+TASK [hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container)] ***
+Monday 16 November 2026  18:47:24 +0000 (0:00:00.398)       0:01:44.587 ******* 
+changed: [rocky01] => (item={'key': 'net.ipv4.ip_forward', 'value': 0})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.ip_forward', 'value': 0})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+changed: [debian01] => (item={'key': 'net.ipv4.ip_forward', 'value': 0})
+changed: [debian01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+changed: [debian01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+changed: [rocky01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+changed: [debian01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+changed: [rocky01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+changed: [debian01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+changed: [rocky01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+changed: [debian01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+changed: [rocky01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+changed: [debian01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+changed: [rocky01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+changed: [rocky01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+changed: [ubuntu01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+
+TASK [hardening : Enforce ownership and mode of sensitive files] ***************
+Monday 16 November 2026  18:47:28 +0000 (0:00:04.429)       0:01:49.017 ******* 
+ok: [debian01] => (item=/etc/passwd 0644)
+ok: [rocky01] => (item=/etc/passwd 0644)
+ok: [ubuntu01] => (item=/etc/passwd 0644)
+ok: [debian01] => (item=/etc/group 0644)
+ok: [rocky01] => (item=/etc/group 0644)
+ok: [ubuntu01] => (item=/etc/group 0644)
+ok: [debian01] => (item=/etc/shadow 0640)
+ok: [rocky01] => (item=/etc/shadow 0000)
+ok: [ubuntu01] => (item=/etc/shadow 0640)
+ok: [debian01] => (item=/etc/gshadow 0640)
+ok: [rocky01] => (item=/etc/gshadow 0000)
+ok: [ubuntu01] => (item=/etc/gshadow 0640)
+ok: [debian01] => (item=/etc/sudoers 0440)
+ok: [rocky01] => (item=/etc/sudoers 0440)
+ok: [ubuntu01] => (item=/etc/sudoers 0440)
+
+TASK [hardening : Default umask 027 for new login sessions] ********************
+Monday 16 November 2026  18:47:30 +0000 (0:00:01.579)       0:01:50.596 ******* 
+changed: [debian01]
+changed: [ubuntu01]
+changed: [rocky01]
+
+TASK [firewall : Show the firewall backend and rules for this host] ************
+Monday 16 November 2026  18:47:30 +0000 (0:00:00.856)       0:01:51.453 ******* 
+ok: [debian01] => 
+    msg: 'nftables: [''ssh from mgmt'', ''http (published by the router)'', ''https (published
+        by the router)'', ''haproxy stats from mgmt'', ''sftp for partners (router dnat
+        2222)'', ''nfs v4 from app subnet'']'
+ok: [rocky01] => 
+    msg: 'firewalld: [''ssh from mgmt'', ''http from haproxy'', ''http from mgmt (health
+        checks)'']'
+ok: [ubuntu01] => 
+    msg: 'ufw: [''ssh from mgmt'', ''http from haproxy'', ''http from mgmt (health checks)'']'
+
+TASK [firewall : Configure the host firewall] **********************************
+Monday 16 November 2026  18:47:31 +0000 (0:00:00.099)       0:01:51.552 ******* 
+included: /lab/ansible/roles/firewall/tasks/nftables.yml for debian01
+included: /lab/ansible/roles/firewall/tasks/firewalld.yml for rocky01
+included: /lab/ansible/roles/firewall/tasks/ufw.yml for ubuntu01
+
+TASK [firewall : Install nftables] *********************************************
+Monday 16 November 2026  18:47:31 +0000 (0:00:00.166)       0:01:51.718 ******* 
+ok: [debian01]
+
+TASK [firewall : Deploy the nftables ruleset (syntax-checked with nft -c before install)] ***
+Monday 16 November 2026  18:47:32 +0000 (0:00:01.775)       0:01:53.494 ******* 
+changed: [debian01]
+
+TASK [firewall : Enable nftables at boot and load the rules] *******************
+Monday 16 November 2026  18:47:33 +0000 (0:00:00.619)       0:01:54.114 ******* 
+changed: [debian01]
+
+TASK [firewall : Install firewalld] ********************************************
+Monday 16 November 2026  18:47:34 +0000 (0:00:00.560)       0:01:54.674 ******* 
+changed: [rocky01]
+
+TASK [firewall : Start firewalld] **********************************************
+Monday 16 November 2026  18:47:40 +0000 (0:00:06.183)       0:02:00.858 ******* 
+changed: [rocky01]
+
+TASK [firewall : Allow each port only from its source subnet (rich rules)] *****
+Monday 16 November 2026  18:47:41 +0000 (0:00:00.802)       0:02:01.661 ******* 
+changed: [rocky01] => (item=ssh from mgmt)
+changed: [rocky01] => (item=http from haproxy)
+changed: [rocky01] => (item=http from mgmt (health checks))
+
+TASK [firewall : Remove default services that are open to any source] **********
+Monday 16 November 2026  18:47:42 +0000 (0:00:01.642)       0:02:03.303 ******* 
+changed: [rocky01] => (item=ssh)
+changed: [rocky01] => (item=cockpit)
+changed: [rocky01] => (item=dhcpv6-client)
+
+TASK [firewall : Install ufw] **************************************************
+Monday 16 November 2026  18:47:44 +0000 (0:00:01.355)       0:02:04.659 ******* 
+changed: [ubuntu01]
+
+TASK [firewall : Keep ufw's own sysctl file in line with the hardening role] ***
+Monday 16 November 2026  18:47:54 +0000 (0:00:09.974)       0:02:14.633 ******* 
+changed: [ubuntu01] => (item=all)
+changed: [ubuntu01] => (item=default)
+
+TASK [firewall : Allow each port only from its source subnet] ******************
+Monday 16 November 2026  18:47:54 +0000 (0:00:00.845)       0:02:15.478 ******* 
+changed: [ubuntu01] => (item=ssh from mgmt)
+changed: [ubuntu01] => (item=http from haproxy)
+changed: [ubuntu01] => (item=http from mgmt (health checks))
+
+TASK [firewall : Default deny inbound] *****************************************
+Monday 16 November 2026  18:47:57 +0000 (0:00:02.269)       0:02:17.747 ******* 
+ok: [ubuntu01]
+
+TASK [firewall : Default allow outbound] ***************************************
+Monday 16 November 2026  18:47:57 +0000 (0:00:00.549)       0:02:18.296 ******* 
+ok: [ubuntu01]
+
+TASK [firewall : Enable ufw] ***************************************************
+Monday 16 November 2026  18:47:58 +0000 (0:00:00.514)       0:02:18.811 ******* 
+changed: [ubuntu01]
+
+RUNNING HANDLER [hardening : Restart fail2ban] *********************************
+Monday 16 November 2026  18:47:59 +0000 (0:00:01.065)       0:02:19.876 ******* 
+changed: [ubuntu01]
+changed: [debian01]
+changed: [rocky01]
+
+RUNNING HANDLER [firewall : Reload nftables] ***********************************
+Monday 16 November 2026  18:48:00 +0000 (0:00:01.527)       0:02:21.404 ******* 
+changed: [debian01]
+
+PLAY [Web backend - Apache] ****************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:48:01 +0000 (0:00:00.464)       0:02:21.869 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Load OS family variables (httpd on RHEL, apache2 on Debian)] ***
+Monday 16 November 2026  18:48:02 +0000 (0:00:00.746)       0:02:22.616 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Install Apache] *********************************************
+Monday 16 November 2026  18:48:02 +0000 (0:00:00.059)       0:02:22.676 ******* 
+changed: [rocky01]
+
+TASK [web_apache : Remove the distribution welcome page] ***********************
+Monday 16 November 2026  18:48:09 +0000 (0:00:07.709)       0:02:30.386 ******* 
+changed: [rocky01]
+
+TASK [web_apache : Create the document root] ***********************************
+Monday 16 November 2026  18:48:10 +0000 (0:00:00.320)       0:02:30.707 ******* 
+changed: [rocky01]
+
+TASK [web_apache : Deploy the landing page and health file] ********************
+Monday 16 November 2026  18:48:10 +0000 (0:00:00.323)       0:02:31.031 ******* 
+changed: [rocky01] => (item={'src': 'index.html.j2', 'dest': 'index.html'})
+changed: [rocky01] => (item={'src': 'healthz.j2', 'dest': 'healthz'})
+
+TASK [web_apache : Deploy a small CGI endpoint that behaves like a slow application] ***
+Monday 16 November 2026  18:48:12 +0000 (0:00:01.670)       0:02:32.701 ******* 
+changed: [rocky01]
+
+TASK [web_apache : Deploy the virtual host (access log with %D = time taken in microseconds)] ***
+Monday 16 November 2026  18:48:13 +0000 (0:00:00.843)       0:02:33.545 ******* 
+changed: [rocky01]
+
+TASK [web_apache : Check the Apache configuration] *****************************
+Monday 16 November 2026  18:48:13 +0000 (0:00:00.832)       0:02:34.378 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Start Apache] ***********************************************
+Monday 16 November 2026  18:48:14 +0000 (0:00:00.360)       0:02:34.738 ******* 
+changed: [rocky01]
+
+RUNNING HANDLER [web_apache : Restart apache] **********************************
+Monday 16 November 2026  18:48:15 +0000 (0:00:00.841)       0:02:35.580 ******* 
+changed: [rocky01]
+
+PLAY [Web backend - Nginx] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:48:16 +0000 (0:00:01.549)       0:02:37.129 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Install nginx] ***********************************************
+Monday 16 November 2026  18:48:17 +0000 (0:00:00.768)       0:02:37.898 ******* 
+changed: [ubuntu01]
+
+TASK [web_nginx : Remove the distribution default site] ************************
+Monday 16 November 2026  18:48:25 +0000 (0:00:08.095)       0:02:45.993 ******* 
+changed: [ubuntu01]
+
+TASK [web_nginx : Create the document root] ************************************
+Monday 16 November 2026  18:48:25 +0000 (0:00:00.289)       0:02:46.283 ******* 
+changed: [ubuntu01]
+
+TASK [web_nginx : Deploy the landing page (shows which backend answered)] ******
+Monday 16 November 2026  18:48:26 +0000 (0:00:00.303)       0:02:46.586 ******* 
+changed: [ubuntu01]
+
+TASK [web_nginx : Deploy the site (access log with request time for log_analyzer.py)] ***
+Monday 16 November 2026  18:48:26 +0000 (0:00:00.650)       0:02:47.237 ******* 
+changed: [ubuntu01]
+
+TASK [web_nginx : Check the nginx configuration] *******************************
+Monday 16 November 2026  18:48:27 +0000 (0:00:00.678)       0:02:47.915 ******* 
+ok: [ubuntu01]
+
+TASK [web_nginx : Start nginx] *************************************************
+Monday 16 November 2026  18:48:27 +0000 (0:00:00.298)       0:02:48.214 ******* 
+changed: [ubuntu01]
+
+RUNNING HANDLER [web_nginx : Reload nginx] *************************************
+Monday 16 November 2026  18:48:28 +0000 (0:00:00.498)       0:02:48.713 ******* 
+changed: [ubuntu01]
+
+PLAY [Load balancer] ***********************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:48:28 +0000 (0:00:00.482)       0:02:49.195 ******* 
+ok: [debian01]
+
+TASK [haproxy : Install HAProxy, rsyslog (writes /var/log/haproxy.log) and socat (runtime API)] ***
+Monday 16 November 2026  18:48:29 +0000 (0:00:00.676)       0:02:49.872 ******* 
+changed: [debian01]
+
+TASK [haproxy : Disable rsyslog kernel log input inside the container] *********
+Monday 16 November 2026  18:48:35 +0000 (0:00:06.320)       0:02:56.192 ******* 
+changed: [debian01]
+
+TASK [haproxy : Start rsyslog] *************************************************
+Monday 16 November 2026  18:48:35 +0000 (0:00:00.267)       0:02:56.459 ******* 
+changed: [debian01]
+
+TASK [haproxy : Create the certificate directory] ******************************
+Monday 16 November 2026  18:48:36 +0000 (0:00:00.423)       0:02:56.882 ******* 
+changed: [debian01]
+
+TASK [haproxy : Create a self-signed certificate for www.lab.internal (once)] ***
+Monday 16 November 2026  18:48:36 +0000 (0:00:00.268)       0:02:57.151 ******* 
+changed: [debian01]
+
+TASK [haproxy : Read the key and certificate] **********************************
+Monday 16 November 2026  18:48:37 +0000 (0:00:00.407)       0:02:57.558 ******* 
+ok: [debian01] => (item=(censored due to no_log))
+ok: [debian01] => (item=(censored due to no_log))
+
+TASK [haproxy : Build the PEM bundle HAProxy expects (certificate + key)] ******
+Monday 16 November 2026  18:48:37 +0000 (0:00:00.582)       0:02:58.140 ******* 
+changed: [debian01]
+
+TASK [haproxy : Copy the certificate to the control node (trust anchor for health_check.py)] ***
+Monday 16 November 2026  18:48:38 +0000 (0:00:00.553)       0:02:58.694 ******* 
+changed: [debian01]
+
+TASK [haproxy : Deploy haproxy.cfg (checked with haproxy -c before install)] ***
+Monday 16 November 2026  18:48:38 +0000 (0:00:00.250)       0:02:58.945 ******* 
+changed: [debian01]
+
+TASK [haproxy : Start HAProxy] *************************************************
+Monday 16 November 2026  18:48:39 +0000 (0:00:00.665)       0:02:59.611 ******* 
+changed: [debian01]
+
+RUNNING HANDLER [haproxy : Restart rsyslog] ************************************
+Monday 16 November 2026  18:48:39 +0000 (0:00:00.541)       0:03:00.152 ******* 
+changed: [debian01]
+
+RUNNING HANDLER [haproxy : Reload haproxy] *************************************
+Monday 16 November 2026  18:48:40 +0000 (0:00:00.412)       0:03:00.564 ******* 
+changed: [debian01]
+
+PLAY [SFTP with chroot] ********************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:48:40 +0000 (0:00:00.628)       0:03:01.193 ******* 
+ok: [debian01]
+
+TASK [sftp : Create the SFTP-only group] ***************************************
+Monday 16 November 2026  18:48:41 +0000 (0:00:00.707)       0:03:01.900 ******* 
+changed: [debian01]
+
+TASK [sftp : Create SFTP users (no shell, no password)] ************************
+Monday 16 November 2026  18:48:41 +0000 (0:00:00.297)       0:03:02.198 ******* 
+changed: [debian01] => (item=partner1)
+
+TASK [sftp : Create root-owned chroot directories] *****************************
+Monday 16 November 2026  18:48:42 +0000 (0:00:00.386)       0:03:02.584 ******* 
+changed: [debian01] => (item=/srv/sftp)
+changed: [debian01] => (item=/srv/sftp/partner1)
+
+TASK [sftp : Create each user's writable upload directory] *********************
+Monday 16 November 2026  18:48:42 +0000 (0:00:00.479)       0:03:03.064 ******* 
+changed: [debian01] => (item=partner1)
+
+TASK [sftp : Keep SFTP users' keys outside the chroot] *************************
+Monday 16 November 2026  18:48:42 +0000 (0:00:00.268)       0:03:03.333 ******* 
+changed: [debian01]
+
+TASK [sftp : Install SFTP users' public keys] **********************************
+Monday 16 November 2026  18:48:43 +0000 (0:00:00.259)       0:03:03.593 ******* 
+changed: [debian01] => (item=partner1)
+
+TASK [sftp : Use the in-process SFTP server (works inside a chroot without binaries)] ***
+Monday 16 November 2026  18:48:43 +0000 (0:00:00.294)       0:03:03.887 ******* 
+changed: [debian01]
+
+TASK [sftp : Chroot the SFTP group and allow nothing but SFTP] *****************
+Monday 16 November 2026  18:48:43 +0000 (0:00:00.267)       0:03:04.155 ******* 
+changed: [debian01]
+
+RUNNING HANDLER [sftp : Reload sshd for sftp] **********************************
+Monday 16 November 2026  18:48:44 +0000 (0:00:00.403)       0:03:04.558 ******* 
+changed: [debian01]
+
+PLAY [NFS server] **************************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:48:44 +0000 (0:00:00.418)       0:03:04.976 ******* 
+ok: [debian01]
+
+TASK [nfs_server : Check that the host kernel offers nfsd] *********************
+Monday 16 November 2026  18:48:45 +0000 (0:00:00.867)       0:03:05.844 ******* 
+ok: [debian01]
+
+TASK [nfs_server : Stop here when nfsd is not available (documented limitation)] ***
+Monday 16 November 2026  18:48:45 +0000 (0:00:00.259)       0:03:06.103 ******* 
+skipping: [debian01]
+
+TASK [nfs_server : Install the NFS server] *************************************
+Monday 16 November 2026  18:48:45 +0000 (0:00:00.022)       0:03:06.126 ******* 
+changed: [debian01]
+
+TASK [nfs_server : Serve NFSv4 only (one TCP port, no rpcbind/mountd needed by clients)] ***
+Monday 16 November 2026  18:48:52 +0000 (0:00:07.263)       0:03:13.389 ******* 
+changed: [debian01]
+
+TASK [nfs_server : Create the shared directory] ********************************
+Monday 16 November 2026  18:48:53 +0000 (0:00:00.564)       0:03:13.954 ******* 
+changed: [debian01]
+
+TASK [nfs_server : Export it to the app subnet] ********************************
+Monday 16 November 2026  18:48:53 +0000 (0:00:00.276)       0:03:14.230 ******* 
+changed: [debian01]
+
+TASK [nfs_server : Start the NFS server] ***************************************
+Monday 16 November 2026  18:48:54 +0000 (0:00:00.591)       0:03:14.822 ******* 
+changed: [debian01]
+
+RUNNING HANDLER [nfs_server : Restart nfs server] ******************************
+Monday 16 November 2026  18:48:55 +0000 (0:00:00.841)       0:03:15.663 ******* 
+changed: [debian01]
+
+RUNNING HANDLER [nfs_server : Re-export NFS shares] ****************************
+Monday 16 November 2026  18:48:55 +0000 (0:00:00.693)       0:03:16.357 ******* 
+changed: [debian01]
+
+PLAY [NFS clients] *************************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:48:56 +0000 (0:00:00.281)       0:03:16.639 ******* 
+ok: [ubuntu01]
+ok: [rocky01]
+
+TASK [nfs_client : Load OS family variables] ***********************************
+Monday 16 November 2026  18:48:56 +0000 (0:00:00.859)       0:03:17.499 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [nfs_client : Skip when the NFS server was not configured] ****************
+Monday 16 November 2026  18:48:57 +0000 (0:00:00.094)       0:03:17.593 ******* 
+skipping: [rocky01]
+
+TASK [nfs_client : Skip when the NFS server was not configured] ****************
+Monday 16 November 2026  18:48:57 +0000 (0:00:00.039)       0:03:17.632 ******* 
+skipping: [ubuntu01]
+
+TASK [nfs_client : Install the NFS client] *************************************
+Monday 16 November 2026  18:48:57 +0000 (0:00:00.039)       0:03:17.672 ******* 
+changed: [rocky01]
+changed: [ubuntu01]
+
+TASK [nfs_client : Mount the shared directory (NFSv4.2) and persist it in fstab] ***
+Monday 16 November 2026  18:49:07 +0000 (0:00:10.422)       0:03:28.094 ******* 
+changed: [ubuntu01]
+changed: [rocky01]
+
+PLAY RECAP *********************************************************************
+debian01                   : ok=69   changed=48   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+rocky01                    : ok=53   changed=33   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+router01                   : ok=42   changed=25   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+ubuntu01                   : ok=52   changed=30   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 16 November 2026  18:49:08 +0000 (0:00:00.566)       0:03:28.661 ******* 
+=============================================================================== 
+hardening : Install fail2ban ------------------------------------------- 18.26s
+common : Install base and troubleshooting packages --------------------- 16.57s
+nfs_client : Install the NFS client ------------------------------------ 10.42s
+firewall : Install ufw -------------------------------------------------- 9.97s
+common : Install base and troubleshooting packages ---------------------- 8.50s
+common : Refresh the apt cache (Debian family) -------------------------- 8.47s
+web_nginx : Install nginx ----------------------------------------------- 8.10s
+router : Install router packages ---------------------------------------- 7.88s
+web_apache : Install Apache --------------------------------------------- 7.71s
+nfs_server : Install the NFS server ------------------------------------- 7.26s
+hardening : Install fail2ban -------------------------------------------- 6.50s
+haproxy : Install HAProxy, rsyslog (writes /var/log/haproxy.log) and socat (runtime API) --- 6.32s
+firewall : Install firewalld -------------------------------------------- 6.18s
+hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container) --- 4.43s
+hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems) --- 2.90s
+firewall : Allow each port only from its source subnet ------------------ 2.27s
+hardening : Remove legacy clear-text clients and services --------------- 1.78s
+firewall : Install nftables --------------------------------------------- 1.78s
+hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container) --- 1.74s
+web_apache : Deploy the landing page and health file -------------------- 1.67s
+[exit 0]

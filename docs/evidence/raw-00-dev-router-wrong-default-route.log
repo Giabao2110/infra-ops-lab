@@ -1,0 +1,62 @@
+# Found while building the lab (2026-11-17 00:52 +0700): router01 default route on the wrong bridge
+# Symptom: apt on debian01/ubuntu01 failed ('Unable to locate package python3-apt'); TCP to 1.1.1.1:443 from ubuntu01 timed out.
+
+$ docker compose exec ubuntu01 python3 -c "socket.create_connection((1.1.1.1, 443), 5)"
+TimeoutError timed out
+
+$ docker compose exec router01 sh -c "ip -br -4 addr; ip route"
+lo               UNKNOWN        127.0.0.1/8 
+eth0@if60        UP             10.88.20.254/24 
+eth1@if61        UP             10.88.0.2/24 
+eth2@if62        UP             10.88.10.254/24 
+default via 10.88.20.1 dev eth0 
+10.88.0.0/24 dev eth1 proto kernel scope link src 10.88.0.2 
+10.88.10.0/24 dev eth2 proto kernel scope link src 10.88.10.254 
+10.88.20.0/24 dev eth0 proto kernel scope link src 10.88.20.254 
+
+$ docker compose exec router01 nft list chain inet router_filter forward   # egress counter 0, drop counter growing
+table inet router_filter {
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		ip saddr 10.88.10.0/24 ip daddr 10.88.20.0/24 tcp dport { 22, 80, 8404 } counter packets 0 bytes 0 accept comment "mgmt -> app: ssh, http, haproxy stats"
+		ip saddr { 10.88.10.0/24, 10.88.20.0/24 } ip protocol icmp counter packets 0 bytes 0 accept comment "ping/traceroute from inside"
+		ct status dnat ip daddr 10.88.20.10 tcp dport { 22, 80 } counter packets 0 bytes 0 accept comment "edge -> published http/sftp"
+		ip saddr { 10.88.10.0/24, 10.88.20.0/24 } oifname "eth1" tcp dport { 80, 443 } counter packets 0 bytes 0 accept comment "egress http/https"
+		ip saddr { 10.88.10.0/24, 10.88.20.0/24 } oifname "eth1" udp dport 123 counter packets 0 bytes 0 accept comment "egress ntp"
+		counter packets 487 bytes 29220 comment "forward dropped by policy"
+	}
+}
+
+$ docker compose exec router01 nft list chain ip router_nat postrouting
+table ip router_nat {
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		ip saddr { 10.88.10.0/24, 10.88.20.0/24 } oifname "eth1" counter packets 0 bytes 0 masquerade comment "inside -> uplink"
+	}
+}
+
+# Cause: mgmt/app are ordinary Docker bridges (masquerade off), so each has a gateway (.1).
+# Docker chose 10.88.20.1 (app bridge) as router01's default route. Packets to the Internet left via eth0,
+# never matched 'oifname eth1' (egress accept + masquerade), and hit the forward drop policy.
+# Before the nftables rules existed the same wrong path still 'worked' because Docker Desktop NATs anything
+# leaving its VM, which hid the problem (excerpt below, captured before any Ansible run on the same containers).
+# Fix: LAB_GATEWAY=10.88.0.1 for router01 in compose.yaml (lab-init.sh sets the route at boot) and an assert
+# in roles/router that fails the play if the default route is not on the uplink interface.
+
+## excerpt, before provisioning: ubuntu01 -> 1.1.1.1:443 "works" through the wrong path (no NAT on router01 yet)
++ ip route
+default via 10.88.20.254 dev eth0 
+10.88.20.0/24 dev eth0 proto kernel scope link src 10.88.20.12 
++ cat /etc/resolv.conf
+nameserver 10.88.20.254
+search lab.internal
+options timeout:2 attempts:2
++ timeout 5 bash -c </dev/tcp/1.1.1.1/443
++ echo reachable
+reachable
+
+## router: forwarding is on (Docker default) but there are no lab rules yet
+net.ipv4.ip_forward = 1
+(nft not installed yet)

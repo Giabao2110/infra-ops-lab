@@ -1,0 +1,16 @@
+# {{ ansible_managed }}
+[DEFAULT]
+backend = systemd
+banaction = nftables-multiport
+banaction_allports = nftables-allports
+bantime = {{ hardening_fail2ban_bantime }}
+findtime = {{ hardening_fail2ban_findtime }}
+maxretry = {{ hardening_fail2ban_maxretry }}
+ignoreip = {{ hardening_fail2ban_ignoreip | join(' ') }}
+
+[sshd]
+enabled = true
+# jail.conf sets backend per jail, so it has to be repeated here
+backend = systemd
+mode = aggressive
+port = ssh

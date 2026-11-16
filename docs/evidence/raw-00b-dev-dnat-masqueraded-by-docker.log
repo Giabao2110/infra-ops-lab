@@ -1,0 +1,32 @@
+# Found while building the lab (2026-11-17 01:08 +0700): DNAT'd traffic from the client never reached debian01
+# Design at that time: client 10.88.0.10 and router uplink 10.88.0.2 shared one Docker network (10.88.0.0/24, Docker NAT on).
+
+$ docker compose exec client curl -m 3 http://10.88.0.2/   (router DNATs :80 to 10.88.20.10)
+http=000
+
+$ router01: tcpdump -ni any "tcp port 80 and host 10.88.0.10"   (captured earlier in this session)
+18:04:54.272507 eth1  In  IP 10.88.0.10.50700 > 10.88.0.2.80: Flags [S], seq 1432230759, win 64240, options [mss 1460,sackOK,TS val 497289199 ecr 0,nop,wscale 10], length 0
+18:04:54.272524 eth0  Out IP 10.88.0.10.50700 > 10.88.20.10.80: Flags [S], seq 1432230759, win 64240, options [mss 1460,sackOK,TS val 497289199 ecr 0,nop,wscale 10], length 0
+18:04:55.293074 eth1  In  IP 10.88.0.10.50700 > 10.88.0.2.80: Flags [S], seq 1432230759, win 64240, options [mss 1460,sackOK,TS val 497290220 ecr 0,nop,wscale 10], length 0
+18:04:55.293092 eth0  Out IP 10.88.0.10.50700 > 10.88.20.10.80: Flags [S], seq 1432230759, win 64240, options [mss 1460,sackOK,TS val 497290220 ecr 0,nop,wscale 10], length 0
+
+$ debian01: tcpdump -ni any "net 10.88.0.0/24"  -> 0 packets captured
+
+$ router01: conntrack -L -p tcp --dport 80   (DNAT entry stays UNREPLIED)
+tcp      6 116 SYN_SENT src=10.88.0.10 dst=10.88.0.2 sport=41122 dport=80 [UNREPLIED] src=10.88.20.10 dst=10.88.0.10 sport=80 dport=41122 mark=0 use=1
+tcp      6 19 SYN_SENT src=10.88.0.10 dst=10.88.0.2 sport=37016 dport=80 [UNREPLIED] src=10.88.20.10 dst=10.88.0.10 sport=80 dport=37016 mark=0 use=1
+
+# Docker host (Docker Desktop VM) nat table, counters diffed around ONE client request (read-only nft list ruleset):
+132c132
+< 		oifname != "br-4ec96d875092" ip saddr 10.88.0.0/24 counter packets 170 bytes 10923 xt target "MASQUERADE"
+---
+> 		oifname != "br-4ec96d875092" ip saddr 10.88.0.0/24 counter packets 173 bytes 11103 xt target "MASQUERADE"
+
+# Cause: the Docker host has br_netfilter on, so bridged frames go through its iptables nat POSTROUTING.
+# Docker's rule for the shared network, '-s 10.88.0.0/24 ! -o br-<that network> -j MASQUERADE', is meant for
+# Internet-bound traffic, but it also matched the router's forwarded SYN (source 10.88.0.10, leaving on the app
+# bridge) and rewrote its source to the app bridge's own address. debian01 never saw the client address and its
+# reply went straight to the Docker host instead of back through router01, so the connection never completed.
+# Fix: split the network in two. 'uplink' 10.88.0.0/24 (Docker NAT on, only router01) carries Internet traffic;
+# 'edge' 10.88.1.0/24 (Docker NAT off) is where outside clients live. Router DNATs on the edge interface and
+# masquerades on the uplink interface; no Docker rule matches the forwarded packets any more.

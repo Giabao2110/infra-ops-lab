@@ -1,0 +1,84 @@
+---
+- name: Create the SFTP-only group
+  ansible.builtin.group:
+    name: "{{ sftp_group }}"
+    state: present
+
+- name: Create SFTP users (no shell, no password)
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    group: "{{ sftp_group }}"
+    home: "{{ sftp_root }}/{{ item.name }}"
+    create_home: false
+    shell: /usr/sbin/nologin
+    password: "*"
+    update_password: on_create
+  loop: "{{ sftp_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+# sshd refuses a chroot unless every directory on the path is owned by root
+# and not writable by anyone else; users get a writable subdirectory instead.
+- name: Create root-owned chroot directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ [sftp_root] + sftp_users | map(attribute='name') | map('regex_replace', '^', sftp_root ~ '/') | list }}"
+
+- name: Create each user's writable upload directory
+  ansible.builtin.file:
+    path: "{{ sftp_root }}/{{ item.name }}/upload"
+    state: directory
+    owner: "{{ item.name }}"
+    group: "{{ sftp_group }}"
+    mode: "0750"
+  loop: "{{ sftp_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Keep SFTP users' keys outside the chroot
+  ansible.builtin.file:
+    path: /etc/ssh/authorized_keys
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install SFTP users' public keys
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ lookup('ansible.builtin.file', item.pubkey_file) }}"
+    path: "/etc/ssh/authorized_keys/{{ item.name }}"
+    manage_dir: false
+    exclusive: true
+  loop: "{{ sftp_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Use the in-process SFTP server (works inside a chroot without binaries)
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?\s*Subsystem\s+sftp\s'
+    line: Subsystem sftp internal-sftp -l INFO
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload sshd for sftp
+
+# A Match block must come last: everything after it would belong to it.
+- name: Chroot the SFTP group and allow nothing but SFTP
+  ansible.builtin.blockinfile:
+    path: /etc/ssh/sshd_config
+    marker: "# {mark} ANSIBLE MANAGED: sftp chroot"
+    insertafter: EOF
+    validate: /usr/sbin/sshd -t -f %s
+    block: |
+      Match Group {{ sftp_group }}
+          ChrootDirectory {{ sftp_root }}/%u
+          ForceCommand internal-sftp -l INFO
+          AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+          AllowTcpForwarding no
+          X11Forwarding no
+          PermitTTY no
+  notify: Reload sshd for sftp

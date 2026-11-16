@@ -1,0 +1,228 @@
+# raw-05: verify.yml (read-only compliance and service checks) (2026-11-17 01:53:09 +0700)
+
+$ dc control ansible-playbook playbooks/verify.yml
+
+PLAY [SSH and account policy on every machine] *********************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:53:10 +0000 (0:00:00.060)       0:00:00.060 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+ok: [router01]
+
+TASK [Read the effective sshd settings] ****************************************
+Monday 16 November 2026  18:53:12 +0000 (0:00:01.240)       0:00:01.300 ******* 
+ok: [debian01]
+ok: [router01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Password and root logins are off, keys only] *****************************
+Monday 16 November 2026  18:53:12 +0000 (0:00:00.483)       0:00:01.784 ******* 
+ok: [router01] => 
+    changed: false
+    msg: sshd policy OK
+ok: [rocky01] => 
+    changed: false
+    msg: sshd policy OK
+ok: [ubuntu01] => 
+    changed: false
+    msg: sshd policy OK
+ok: [debian01] => 
+    changed: false
+    msg: sshd policy OK
+
+TASK [Leftover account is gone] ************************************************
+Monday 16 November 2026  18:53:12 +0000 (0:00:00.110)       0:00:01.894 ******* 
+ok: [router01]
+ok: [rocky01]
+ok: [ubuntu01]
+ok: [debian01]
+
+TASK [The fail2ban sshd jail is running] ***************************************
+Monday 16 November 2026  18:53:13 +0000 (0:00:00.392)       0:00:02.287 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+PLAY [Host firewalls on the lab nodes] *****************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:53:13 +0000 (0:00:00.478)       0:00:02.766 ******* 
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Read the firewall state with the distribution's own tool] ****************
+Monday 16 November 2026  18:53:14 +0000 (0:00:00.826)       0:00:03.592 ******* 
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+TASK [Default deny inbound, SSH only from mgmt] ********************************
+Monday 16 November 2026  18:53:15 +0000 (0:00:00.778)       0:00:04.370 ******* 
+ok: [debian01] => (item=policy drop;)
+ok: [debian01] => (item=ip saddr 10.88.10.0/24 tcp dport 22)
+ok: [rocky01] => (item=target: default)
+ok: [rocky01] => (item=rule family="ipv4" source address="10.88.10.0/24" port port="22" protocol="tcp" accept)
+ok: [ubuntu01] => (item=Status: active)
+ok: [ubuntu01] => (item=Default: deny (incoming))
+ok: [ubuntu01] => (item=22/tcp)
+ok: [ubuntu01] => (item=ALLOW IN    10.88.10.0/24)
+
+TASK [No firewalld service is open to every source (Rocky)] ********************
+Monday 16 November 2026  18:53:15 +0000 (0:00:00.101)       0:00:04.472 ******* 
+skipping: [debian01]
+skipping: [ubuntu01]
+ok: [rocky01]
+
+PLAY [Router] ******************************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:53:15 +0000 (0:00:00.567)       0:00:05.039 ******* 
+ok: [router01]
+
+TASK [IPv4 forwarding is on] ***************************************************
+Monday 16 November 2026  18:53:16 +0000 (0:00:00.739)       0:00:05.778 ******* 
+ok: [router01]
+
+TASK [Forward policy is drop and NAT is loaded] ********************************
+Monday 16 November 2026  18:53:16 +0000 (0:00:00.276)       0:00:06.055 ******* 
+ok: [router01]
+
+PLAY [Web backends answer locally] *********************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:53:17 +0000 (0:00:00.304)       0:00:06.359 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [GET /healthz on localhost] ***********************************************
+Monday 16 November 2026  18:53:18 +0000 (0:00:00.797)       0:00:07.157 ******* 
+ok: [ubuntu01]
+ok: [rocky01]
+
+PLAY [Load balancer sees both backends] ****************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:53:18 +0000 (0:00:00.658)       0:00:07.815 ******* 
+ok: [debian01]
+
+TASK [Ask HAProxy for server states over the runtime API] **********************
+Monday 16 November 2026  18:53:19 +0000 (0:00:00.705)       0:00:08.520 ******* 
+ok: [debian01]
+
+TASK [Every web_pool server is UP] *********************************************
+Monday 16 November 2026  18:53:19 +0000 (0:00:00.261)       0:00:08.782 ******* 
+ok: [debian01] => (item=rocky01) => 
+    ansible_loop_var: item
+    changed: false
+    item: rocky01
+    msg: rocky01 UP
+ok: [debian01] => (item=ubuntu01) => 
+    ansible_loop_var: item
+    changed: false
+    item: ubuntu01
+    msg: ubuntu01 UP
+
+PLAY [NFS share works end to end] **********************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:53:19 +0000 (0:00:00.066)       0:00:08.848 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Check whether the NFS server could run (needs nfsd from the host kernel)] ***
+Monday 16 November 2026  18:53:20 +0000 (0:00:00.795)       0:00:09.643 ******* 
+ok: [rocky01 -> debian01(10.88.20.10)]
+ok: [ubuntu01 -> debian01(10.88.20.10)]
+
+TASK [Skip the NFS checks when the kernel has no nfsd] *************************
+Monday 16 November 2026  18:53:20 +0000 (0:00:00.389)       0:00:10.033 ******* 
+skipping: [rocky01]
+
+TASK [Skip the NFS checks when the kernel has no nfsd] *************************
+Monday 16 November 2026  18:53:20 +0000 (0:00:00.020)       0:00:10.054 ******* 
+skipping: [ubuntu01]
+
+TASK [Mount is present] ********************************************************
+Monday 16 November 2026  18:53:20 +0000 (0:00:00.018)       0:00:10.072 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Show mount] **************************************************************
+Monday 16 November 2026  18:53:21 +0000 (0:00:00.339)       0:00:10.411 ******* 
+ok: [rocky01] => 
+    msg: nfs.lab.internal:/shared nfs4   rw,noatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=ENETDOWN:ENETUNREACH,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.88.20.11,local_lock=none,addr=10.88.20.10
+ok: [ubuntu01] => 
+    msg: nfs.lab.internal:/shared nfs4   rw,noatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=ENETDOWN:ENETUNREACH,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.88.20.12,local_lock=none,addr=10.88.20.10
+
+TASK [Write a marker file through the mount (as root, so root_squash maps it to nobody)] ***
+Monday 16 November 2026  18:53:21 +0000 (0:00:00.053)       0:00:10.465 ******* 
+ok: [rocky01]
+ok: [ubuntu01]
+
+PLAY [NFS server sees the clients' files] **************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  18:53:21 +0000 (0:00:00.345)       0:00:10.810 ******* 
+ok: [debian01]
+
+TASK [Check whether the NFS server could run (needs nfsd from the host kernel)] ***
+Monday 16 November 2026  18:53:22 +0000 (0:00:00.680)       0:00:11.491 ******* 
+ok: [debian01]
+
+TASK [Skip the NFS checks when the kernel has no nfsd] *************************
+Monday 16 November 2026  18:53:22 +0000 (0:00:00.275)       0:00:11.767 ******* 
+skipping: [debian01]
+
+TASK [List the export] *********************************************************
+Monday 16 November 2026  18:53:22 +0000 (0:00:00.022)       0:00:11.789 ******* 
+ok: [debian01]
+
+TASK [One marker per client, owned by nobody (root_squash works)] **************
+Monday 16 November 2026  18:53:22 +0000 (0:00:00.273)       0:00:12.063 ******* 
+ok: [debian01] => (item=rocky01) => 
+    ansible_loop_var: item
+    changed: false
+    item: rocky01
+    msg: rocky01 wrote through NFS, mapped to nobody
+ok: [debian01] => (item=ubuntu01) => 
+    ansible_loop_var: item
+    changed: false
+    item: ubuntu01
+    msg: ubuntu01 wrote through NFS, mapped to nobody
+
+PLAY RECAP *********************************************************************
+debian01                   : ok=15   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+rocky01                    : ok=16   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+router01                   : ok=8    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+ubuntu01                   : ok=15   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 16 November 2026  18:53:23 +0000 (0:00:00.044)       0:00:12.108 ******* 
+=============================================================================== 
+Gathering Facts --------------------------------------------------------- 1.24s
+Gathering Facts --------------------------------------------------------- 0.83s
+Gathering Facts --------------------------------------------------------- 0.80s
+Gathering Facts --------------------------------------------------------- 0.80s
+Read the firewall state with the distribution's own tool ---------------- 0.78s
+Gathering Facts --------------------------------------------------------- 0.74s
+Gathering Facts --------------------------------------------------------- 0.71s
+Gathering Facts --------------------------------------------------------- 0.68s
+GET /healthz on localhost ----------------------------------------------- 0.66s
+No firewalld service is open to every source (Rocky) -------------------- 0.57s
+Read the effective sshd settings ---------------------------------------- 0.48s
+The fail2ban sshd jail is running --------------------------------------- 0.48s
+Leftover account is gone ------------------------------------------------ 0.39s
+Check whether the NFS server could run (needs nfsd from the host kernel) --- 0.39s
+Write a marker file through the mount (as root, so root_squash maps it to nobody) --- 0.35s
+Mount is present -------------------------------------------------------- 0.34s
+Forward policy is drop and NAT is loaded -------------------------------- 0.30s
+IPv4 forwarding is on --------------------------------------------------- 0.28s
+Check whether the NFS server could run (needs nfsd from the host kernel) --- 0.28s
+List the export --------------------------------------------------------- 0.27s
+[exit 0]

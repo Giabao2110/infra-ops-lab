@@ -1,0 +1,67 @@
+#!/usr/sbin/nft -f
+# {{ ansible_managed }}
+# router01: filter between mgmt / app / edge, NAT to the uplink, and two
+# services published to the edge network. Docker's own rules in this namespace (embedded DNS) are
+# left alone because only the two router_* tables are replaced.
+
+define UPLINK_IF = "{{ router_if_uplink }}"
+define EDGE_IF = "{{ router_if_edge }}"
+define MGMT = {{ lab_net_mgmt }}
+define APP = {{ lab_net_app }}
+define LB = {{ lab_lb_ip }}
+
+table inet router_filter
+delete table inet router_filter
+table ip router_nat
+delete table ip router_nat
+
+table inet router_filter {
+    chain input {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iif "lo" accept
+        ip protocol icmp accept
+        ip saddr $MGMT tcp dport 22 counter accept comment "ssh to the router from mgmt only"
+        ip saddr { $MGMT, $APP } meta l4proto { tcp, udp } th dport 53 counter accept comment "dns (dnsmasq)"
+        counter comment "input dropped by policy"
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+
+        # mgmt may manage and monitor the app subnet
+        ip saddr $MGMT ip daddr $APP tcp dport { 22, 80, 443, 8404 } counter accept comment "mgmt -> app: ssh, http(s), haproxy stats"
+        ip saddr { $MGMT, $APP } ip protocol icmp counter accept comment "ping/traceroute from inside"
+
+        # published services from the edge (matched after DNAT)
+        iifname $EDGE_IF ct status dnat ip daddr $LB tcp dport { 22, 80, 443 } counter accept comment "edge -> published http(s)/sftp"
+
+        # egress: package mirrors and NTP only
+        ip saddr { $MGMT, $APP } oifname $UPLINK_IF tcp dport { 80, 443 } counter accept comment "egress http/https"
+        ip saddr { $MGMT, $APP } oifname $UPLINK_IF udp dport 123 counter accept comment "egress ntp"
+
+        # app must never open connections into mgmt
+        counter comment "forward dropped by policy"
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}
+
+table ip router_nat {
+    chain prerouting {
+        type nat hook prerouting priority dstnat; policy accept;
+        iifname $EDGE_IF tcp dport 80 counter dnat to $LB:80 comment "publish haproxy"
+        iifname $EDGE_IF tcp dport 443 counter dnat to $LB:443 comment "publish haproxy tls"
+        iifname $EDGE_IF tcp dport 2222 counter dnat to $LB:22 comment "publish sftp"
+    }
+
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        ip saddr { $MGMT, $APP } oifname $UPLINK_IF counter masquerade comment "inside -> uplink"
+    }
+}

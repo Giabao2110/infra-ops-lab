@@ -1,0 +1,79 @@
+---
+- name: Install HAProxy, rsyslog (writes /var/log/haproxy.log) and socat (runtime API)
+  ansible.builtin.apt:
+    name:
+      - haproxy
+      - rsyslog
+      - socat
+    state: present
+
+# rsyslog's kernel-log input would read the Docker host's kernel ring buffer
+- name: Disable rsyslog kernel log input inside the container
+  ansible.builtin.lineinfile:
+    path: /etc/rsyslog.conf
+    regexp: '^\s*#?\s*module\(load="imklog"'
+    line: '#module(load="imklog") # disabled: container (infra-ops-lab)'
+  notify: Restart rsyslog
+
+- name: Start rsyslog
+  ansible.builtin.service:
+    name: rsyslog
+    state: started
+    enabled: true
+
+- name: Create the certificate directory
+  ansible.builtin.file:
+    path: /etc/haproxy/certs
+    state: directory
+    owner: root
+    group: haproxy
+    mode: "0750"
+
+# Lab only: a self-signed certificate. A real site would use an internal CA or ACME.
+- name: Create a self-signed certificate for www.lab.internal (once)
+  ansible.builtin.command: >-
+    openssl req -x509 -newkey rsa:2048 -nodes -days {{ haproxy_cert_days }}
+    -subj "/CN=www.{{ lab_domain }}"
+    -addext "subjectAltName=DNS:www.{{ lab_domain }},DNS:lb.{{ lab_domain }}"
+    -keyout /etc/haproxy/certs/lab.key -out /etc/haproxy/certs/lab.crt
+  args:
+    creates: /etc/haproxy/certs/lab.crt
+
+- name: Read the key and certificate
+  ansible.builtin.slurp:
+    src: "/etc/haproxy/certs/{{ item }}"
+  loop: [lab.crt, lab.key]
+  register: haproxy_cert_parts
+  no_log: true
+
+- name: Build the PEM bundle HAProxy expects (certificate + key)
+  ansible.builtin.copy:
+    dest: /etc/haproxy/certs/lab.pem
+    content: "{{ haproxy_cert_parts.results | map(attribute='content') | map('b64decode') | join('') }}"
+    owner: root
+    group: haproxy
+    mode: "0640"
+  no_log: true
+  notify: Reload haproxy
+
+- name: Copy the certificate to the control node (trust anchor for health_check.py)
+  ansible.builtin.fetch:
+    src: /etc/haproxy/certs/lab.crt
+    dest: /keys/lab-https.crt
+    flat: true
+
+- name: Deploy haproxy.cfg (checked with haproxy -c before install)
+  ansible.builtin.template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/haproxy -c -f %s
+  notify: Reload haproxy
+
+- name: Start HAProxy
+  ansible.builtin.service:
+    name: haproxy
+    state: started
+    enabled: true

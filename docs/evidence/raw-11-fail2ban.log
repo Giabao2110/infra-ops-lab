@@ -1,0 +1,75 @@
+# raw-11: fail2ban bans an SSH brute force coming through the router (2026-11-17 01:53:59 +0700)
+
+$ dc debian01 fail2ban-client status sshd
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed:	1
+|  |- Total failed:	1
+|  `- Journal matches:	_SYSTEMD_UNIT=sshd.service + _COMM=sshd
+`- Actions
+   |- Currently banned:	0
+   |- Total banned:	0
+   `- Banned IP list:	
+[exit 0]
+
+## 6 login attempts for non-existent users from the edge client (via DNAT :2222)
+
+$ dc client sh -c for u in admin root test oracle guest pi; do ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -o BatchMode=yes -o PreferredAuthentications=publickey -p 2222 $u@10.88.1.254 true 2>&1 | head -1; done
+admin@10.88.1.254: Permission denied (publickey).
+ssh: connect to host 10.88.1.254 port 2222: Connection refused
+ssh: connect to host 10.88.1.254 port 2222: Connection refused
+ssh: connect to host 10.88.1.254 port 2222: Connection refused
+ssh: connect to host 10.88.1.254 port 2222: Connection refused
+[exit 0]
+
+$ dc debian01 fail2ban-client status sshd
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed:	0
+|  |- Total failed:	3
+|  `- Journal matches:	_SYSTEMD_UNIT=sshd.service + _COMM=sshd
+`- Actions
+   |- Currently banned:	1
+   |- Total banned:	1
+   `- Banned IP list:	10.88.1.10
+[exit 0]
+
+$ dc debian01 sh -c nft list table inet f2b-table
+table inet f2b-table {
+	set addr-set-sshd {
+		type ipv4_addr
+		elements = { 10.88.1.10 }
+	}
+
+	chain f2b-chain {
+		type filter hook input priority filter - 1; policy accept;
+		tcp dport 22 ip saddr @addr-set-sshd reject with icmp port-unreachable
+	}
+}
+[exit 0]
+
+## the banned client can no longer reach SFTP; the partner key does not help
+
+$ dc client sh -c ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -o ConnectTimeout=4 -o BatchMode=yes -i /partner/partner_ed25519 -p 2222 partner1@10.88.1.254 true; echo rc=$?
+ssh: connect to host 10.88.1.254 port 2222: Connection refused
+rc=255
+[exit 0]
+
+## the journal lines fail2ban matched
+
+$ dc debian01 sh -c journalctl -u ssh --no-pager -n 60 | grep -E "Invalid user|Connection closed by invalid user" | tail -6
+Nov 16 18:54:00 debian01 sshd[4466]: Invalid user admin from 10.88.1.10 port 55204
+Nov 16 18:54:00 debian01 sshd[4466]: Connection closed by invalid user admin 10.88.1.10 port 55204 [preauth]
+[exit 0]
+
+## unban (so the next checks work) and confirm
+
+$ dc debian01 fail2ban-client set sshd unbanip 10.88.1.10
+1
+[exit 0]
+
+$ dc client sh -c printf 'ls upload\nbye\n' | sftp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -i /partner/partner_ed25519 -P 2222 -b - partner1@10.88.1.254
+sftp> ls upload
+upload/invoice.csv  
+sftp> bye
+[exit 0]

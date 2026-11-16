@@ -1,0 +1,12 @@
+---
+# Pick the firewall that is native to each distribution:
+#   Rocky/RHEL -> firewalld, Ubuntu -> ufw, Debian -> plain nftables
+firewall_backend: >-
+  {{ 'ufw' if ansible_facts.distribution == 'Ubuntu'
+     else ('firewalld' if ansible_facts.os_family == 'RedHat' else 'nftables') }}
+firewall_rules: "{{ firewall_rules_base | default([]) + firewall_rules_extra | default([]) }}"
+# firewalld services that come enabled by default and are replaced by source-restricted rules
+firewall_firewalld_remove_services:
+  - ssh
+  - cockpit
+  - dhcpv6-client

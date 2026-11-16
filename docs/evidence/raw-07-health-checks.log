@@ -1,0 +1,56 @@
+# raw-07: health checks from both sides of the router (2026-11-17 01:53:34 +0700)
+
+## from the control node (mgmt 10.88.10.10)
+
+$ dc control python3 /lab/tools/health_check.py /lab/health/targets-mgmt.json
+PASS  haproxy frontend         http     14.5 ms  HTTP 200 (want 200), 'served-by' found: <p>served-by: rocky01 (Apache httpd on Rocky 9.9)</p>
+PASS  haproxy stats            http     16.6 ms  HTTP 200 (want 200), 'web_pool' found
+PASS  haproxy https            http     27.4 ms  HTTP 200 (want 200), 'served-by' found
+PASS  tls certificate          tls      24.9 ms  TLSv1.3, name ok for www.lab.internal, expires Dec 18 18:48:36 2027 GMT (397 days left, min 30)
+PASS  apache rocky01 /healthz  http     10.0 ms  HTTP 200 (want 200), 'ok' found
+PASS  nginx ubuntu01 /healthz  http     12.8 ms  HTTP 200 (want 200), 'ok' found
+PASS  ssh router01             tcp      16.7 ms  open; expected open
+PASS  ssh debian01             tcp      11.5 ms  open; expected open
+PASS  ssh rocky01              tcp       6.1 ms  open; expected open
+PASS  ssh ubuntu01             tcp       7.8 ms  open; expected open
+PASS  dns rocky01              dns       4.5 ms  A 10.88.20.11 (want 10.88.20.11)
+PASS  dns ubuntu01             dns       4.7 ms  A 10.88.20.12 (want 10.88.20.12)
+PASS  dns lb (CNAME)           dns       4.1 ms  A 10.88.20.10 (want 10.88.20.10)
+PASS  dns forwarding           dns      31.9 ms  A 151.101.2.132,151.101.194.132,151.101.130.132,151.101.66.132
+PASS  egress https allowed     tcp      51.3 ms  open; expected open
+PASS  egress ssh blocked       tcp    2003.7 ms  closed (timeout, likely dropped by a firewall); expected closed
+PASS  nfs not open to mgmt     tcp    2003.8 ms  closed (timeout, likely dropped by a firewall); expected closed
+
+17/17 checks passed
+[exit 0]
+
+## from the client (edge 10.88.1.10): only published services
+
+$ dc client python3 /lab/tools/health_check.py /lab/health/targets-edge.json
+PASS  published http (dnat :80)    http     10.3 ms  HTTP 200 (want 200), 'served-by' found: <p>served-by: rocky01 (Apache httpd on Rocky 9.9)</p>
+PASS  published https (dnat :443)  tcp       9.0 ms  open; expected open
+PASS  published sftp (dnat :2222)  tcp       8.1 ms  open; expected open
+PASS  router ssh not exposed       tcp    2009.8 ms  closed (timeout, likely dropped by a firewall); expected closed
+PASS  haproxy stats not exposed    tcp    2009.2 ms  closed (timeout, likely dropped by a firewall); expected closed
+PASS  no direct path to app ssh    tcp    2009.1 ms  closed (timeout, likely dropped by a firewall); expected closed
+PASS  no direct path to mgmt       tcp    2009.0 ms  closed (timeout, likely dropped by a firewall); expected closed
+
+7/7 checks passed
+[exit 0]
+
+## round robin through the published frontend (6 requests)
+
+$ dc client sh -c for i in 1 2 3 4 5 6; do curl -s http://10.88.1.254/ | grep -o "served-by: [a-z0-9]*"; done
+served-by: ubuntu01
+served-by: rocky01
+served-by: ubuntu01
+served-by: rocky01
+served-by: ubuntu01
+served-by: rocky01
+[exit 0]
+
+## HTTPS through the published frontend, certificate checked against the lab cert
+
+$ dc control sh -c curl -sS --cacert /keys/lab-https.crt -o /dev/null -w "https://www.lab.internal -> HTTP %{http_code}, %{ssl_verify_result} (0 = verified)\n" https://www.lab.internal/
+https://www.lab.internal -> HTTP 200, 0 (0 = verified)
+[exit 0]

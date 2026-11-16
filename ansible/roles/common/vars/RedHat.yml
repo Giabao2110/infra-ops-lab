@@ -1,0 +1,10 @@
+---
+# curl itself comes from curl-minimal in the base image (installing 'curl' conflicts)
+common_packages:
+  - bind-utils
+  - traceroute
+  - tcpdump
+  - less
+  - nftables
+  - nmap-ncat
+  - tar

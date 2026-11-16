@@ -1,0 +1,28 @@
+#!/usr/sbin/nft -f
+# {{ ansible_managed }}
+# Only the lab_filter table is replaced on reload, so tables owned by
+# fail2ban (f2b-table) are left alone.
+table inet lab_filter
+delete table inet lab_filter
+
+table inet lab_filter {
+    chain input {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iif "lo" accept
+        ip protocol icmp accept
+{% for r in firewall_rules %}
+        ip saddr {{ r.source }} {{ r.proto }} dport {{ r.port }} counter accept comment "{{ r.comment }}"
+{% endfor %}
+        counter comment "dropped by default policy"
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}

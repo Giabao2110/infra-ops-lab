@@ -1,0 +1,67 @@
+# raw-01: fresh containers BEFORE Ansible ran (2026-11-17 01:45:23 +0700)
+
+$ docker compose ps --format table {{.Name}}\t{{.Image}}\t{{.Status}}
+NAME                       IMAGE                            STATUS
+infra-ops-lab-client-1     infra-ops-lab/client:local       Up 8 seconds
+infra-ops-lab-control-1    infra-ops-lab/control:local      Up 11 seconds (healthy)
+infra-ops-lab-debian01-1   infra-ops-lab/debian12:local     Up 8 seconds
+infra-ops-lab-rocky01-1    infra-ops-lab/rocky9:local       Up 8 seconds
+infra-ops-lab-router01-1   infra-ops-lab/debian12:local     Up 8 seconds
+infra-ops-lab-ubuntu01-1   infra-ops-lab/ubuntu2404:local   Up 8 seconds
+[exit 0]
+
+## Password login to a leftover account works (distribution defaults)
+
+$ ctl sh -c sshpass -p labtest ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o PreferredAuthentications=password -o PubkeyAuthentication=no labtest@10.88.20.11 "id; hostname"
+uid=1001(labtest) gid=1001(labtest) groups=1001(labtest)
+rocky01
+[exit 0]
+
+## sshd effective settings (defaults)
+
+$ docker compose exec -T rocky01 sh -c hostname; sshd -T | grep -E "^(passwordauthentication|permitrootlogin|maxauthtries) "
+rocky01
+maxauthtries 6
+permitrootlogin without-password
+passwordauthentication yes
+[exit 0]
+
+$ docker compose exec -T debian01 sh -c hostname; sshd -T | grep -E "^(passwordauthentication|permitrootlogin|maxauthtries) "
+debian01
+maxauthtries 6
+permitrootlogin without-password
+passwordauthentication yes
+[exit 0]
+
+$ docker compose exec -T ubuntu01 sh -c hostname; sshd -T | grep -E "^(passwordauthentication|permitrootlogin|maxauthtries) "
+ubuntu01
+maxauthtries 6
+permitrootlogin without-password
+passwordauthentication yes
+[exit 0]
+
+## Docker leaves IPv4 forwarding on in every container
+
+$ docker compose exec -T rocky01 sysctl net.ipv4.ip_forward
+net.ipv4.ip_forward = 1
+[exit 0]
+
+## Default routes point at router01 (set at boot by lab-init.sh); router01 uses the uplink
+
+$ docker compose exec -T ubuntu01 ip route
+default via 10.88.20.254 dev eth0 
+10.88.20.0/24 dev eth0 proto kernel scope link src 10.88.20.12 
+[exit 0]
+
+$ docker compose exec -T router01 sh -c ip -br -4 addr; ip route
+lo               UNKNOWN        127.0.0.1/8 
+eth0@if201       UP             10.88.1.254/24 
+eth1@if204       UP             10.88.10.254/24 
+eth2@if205       UP             10.88.0.2/24 
+eth3@if206       UP             10.88.20.254/24 
+default via 10.88.0.1 dev eth2 
+10.88.0.0/24 dev eth2 proto kernel scope link src 10.88.0.2 
+10.88.1.0/24 dev eth0 proto kernel scope link src 10.88.1.254 
+10.88.10.0/24 dev eth1 proto kernel scope link src 10.88.10.254 
+10.88.20.0/24 dev eth3 proto kernel scope link src 10.88.20.254 
+[exit 0]

@@ -1,0 +1,6 @@
+---
+sftp_group: sftponly
+sftp_root: /srv/sftp
+sftp_users:
+  - name: partner1
+    pubkey_file: /keys/partner_ed25519.pub

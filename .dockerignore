@@ -1,0 +1,11 @@
+.git
+docs
+tests
+tools
+health
+ansible/roles
+ansible/playbooks
+ansible/inventory
+.github
+**/__pycache__
+.pytest_cache

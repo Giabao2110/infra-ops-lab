@@ -1,0 +1,20 @@
+---
+- name: Load OS family variables
+  ansible.builtin.include_vars: "{{ ansible_facts.os_family }}.yml"
+
+- name: Skip when the NFS server was not configured
+  ansible.builtin.meta: end_host
+  when: not (hostvars[groups['nfs_servers'][0]].nfs_server_nfsd_dir.stat.exists | default(false))
+
+- name: Install the NFS client
+  ansible.builtin.package:
+    name: "{{ nfs_client_package }}"
+    state: present
+
+- name: Mount the shared directory (NFSv4.2) and persist it in fstab
+  ansible.posix.mount:
+    src: "{{ nfs_client_server_name }}:/{{ nfs_client_share_name }}"
+    path: "{{ nfs_client_mount_point }}"
+    fstype: nfs
+    opts: nfsvers=4.2,_netdev,noatime
+    state: mounted

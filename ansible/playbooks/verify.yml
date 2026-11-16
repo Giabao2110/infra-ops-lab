@@ -1,0 +1,161 @@
+---
+# Read-only compliance and service checks. Every task reports ok or fails.
+- name: SSH and account policy on every machine
+  hosts: all
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Read the effective sshd settings
+      ansible.builtin.command: /usr/sbin/sshd -T
+      register: verify_sshd
+      changed_when: false
+
+    - name: Password and root logins are off, keys only
+      ansible.builtin.assert:
+        that:
+          - "'passwordauthentication no' in verify_sshd.stdout_lines"
+          - "'kbdinteractiveauthentication no' in verify_sshd.stdout_lines"
+          - "'permitrootlogin no' in verify_sshd.stdout_lines"
+          - "'pubkeyauthentication yes' in verify_sshd.stdout_lines"
+          - "'maxauthtries 3' in verify_sshd.stdout_lines"
+        success_msg: sshd policy OK
+        fail_msg: sshd policy drifted
+
+    - name: Leftover account is gone
+      ansible.builtin.command: getent passwd labtest
+      register: verify_labtest
+      changed_when: false
+      failed_when: verify_labtest.rc != 2
+
+    - name: The fail2ban sshd jail is running
+      ansible.builtin.command: fail2ban-client status sshd
+      changed_when: false
+
+- name: Host firewalls on the lab nodes
+  hosts: lab_nodes
+  become: true
+  vars:
+    verify_fw_cmd:
+      Ubuntu: ufw status verbose
+      Rocky: firewall-cmd --zone=public --list-all
+      Debian: nft list table inet lab_filter
+    verify_fw_expect:
+      Ubuntu: ["Status: active", "Default: deny (incoming)", "22/tcp", "ALLOW IN    10.88.10.0/24"]
+      Rocky: ["target: default", 'rule family="ipv4" source address="10.88.10.0/24" port port="22" protocol="tcp" accept']
+      Debian: ["policy drop;", "ip saddr 10.88.10.0/24 tcp dport 22"]
+  tasks:
+    - name: Read the firewall state with the distribution's own tool
+      ansible.builtin.command: "{{ verify_fw_cmd[ansible_facts.distribution] }}"
+      register: verify_fw
+      changed_when: false
+
+    - name: Default deny inbound, SSH only from mgmt
+      ansible.builtin.assert:
+        that: item in verify_fw.stdout
+        quiet: true
+      loop: "{{ verify_fw_expect[ansible_facts.distribution] }}"
+
+    - name: No firewalld service is open to every source (Rocky)
+      ansible.builtin.command: firewall-cmd --zone=public --list-services
+      register: verify_fw_services
+      changed_when: false
+      failed_when: verify_fw_services.stdout | trim | length > 0
+      when: ansible_facts.distribution == 'Rocky'
+
+- name: Router
+  hosts: routers
+  become: true
+  tasks:
+    - name: IPv4 forwarding is on
+      ansible.builtin.command: sysctl -n net.ipv4.ip_forward
+      register: verify_fwd
+      changed_when: false
+      failed_when: verify_fwd.stdout != '1'
+
+    - name: Forward policy is drop and NAT is loaded
+      ansible.builtin.command: nft list ruleset
+      register: verify_nft
+      changed_when: false
+      failed_when: >-
+        'hook forward priority filter; policy drop;' not in verify_nft.stdout
+        or 'masquerade' not in verify_nft.stdout
+
+- name: Web backends answer locally
+  hosts: webservers
+  become: true
+  tasks:
+    - name: GET /healthz on localhost
+      ansible.builtin.uri:
+        url: http://127.0.0.1/healthz
+        return_content: true
+      register: verify_health
+      failed_when: verify_health.status != 200 or 'ok' not in verify_health.content
+
+- name: Load balancer sees both backends
+  hosts: loadbalancers
+  become: true
+  tasks:
+    - name: Ask HAProxy for server states over the runtime API
+      ansible.builtin.shell: set -o pipefail && echo "show stat" | socat stdio /run/haproxy/admin.sock | cut -d, -f1,2,18
+      args:
+        executable: /bin/bash
+      register: verify_stat
+      changed_when: false
+
+    - name: Every web_pool server is UP
+      ansible.builtin.assert:
+        that: "'web_pool,' ~ item ~ ',UP' in verify_stat.stdout"
+        success_msg: "{{ item }} UP"
+      loop: "{{ groups['webservers'] | sort }}"
+
+- name: NFS share works end to end
+  hosts: nfs_clients
+  become: true
+  tasks:
+    - name: Check whether the NFS server could run (needs nfsd from the host kernel)
+      ansible.builtin.stat:
+        path: /proc/fs/nfsd
+      delegate_to: "{{ groups['nfs_servers'][0] }}"
+      register: verify_nfsd
+
+    - name: Skip the NFS checks when the kernel has no nfsd
+      ansible.builtin.meta: end_host
+      when: not verify_nfsd.stat.exists
+
+    - name: Mount is present
+      ansible.builtin.command: findmnt -n -o SOURCE,FSTYPE,OPTIONS /mnt/shared
+      register: verify_mnt
+      changed_when: false
+
+    - name: Show mount
+      ansible.builtin.debug:
+        msg: "{{ verify_mnt.stdout }}"
+
+    - name: Write a marker file through the mount (as root, so root_squash maps it to nobody)
+      ansible.builtin.shell: date -u +%FT%TZ > /mnt/shared/written-by-{{ inventory_hostname }}.txt
+      changed_when: false
+
+- name: NFS server sees the clients' files
+  hosts: nfs_servers
+  become: true
+  tasks:
+    - name: Check whether the NFS server could run (needs nfsd from the host kernel)
+      ansible.builtin.stat:
+        path: /proc/fs/nfsd
+      delegate_to: "{{ groups['nfs_servers'][0] }}"
+      register: verify_nfsd
+
+    - name: Skip the NFS checks when the kernel has no nfsd
+      ansible.builtin.meta: end_host
+      when: not verify_nfsd.stat.exists
+
+    - name: List the export
+      ansible.builtin.command: ls -ln /srv/nfs/shared
+      register: verify_export
+      changed_when: false
+
+    - name: One marker per client, owned by nobody (root_squash works)
+      ansible.builtin.assert:
+        that: verify_export.stdout is search('65534 +65534 .* written-by-' ~ item ~ '.txt')
+        success_msg: "{{ item }} wrote through NFS, mapped to nobody"
+      loop: "{{ groups['nfs_clients'] }}"

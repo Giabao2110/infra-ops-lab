@@ -1,0 +1,348 @@
+# T2: firewalld on rocky01 stops accepting HTTP from the load balancer (2026-11-17 02:24:33 +0700)
+
+$ hp
+(HAProxy runtime API: show stat -> pool/server, status, last check, address)
+app_pool/rocky01 UP L7OK 10.88.20.11:80
+web_pool/rocky01 UP L7OK 10.88.20.11:80
+web_pool/ubuntu01 UP L7OK 10.88.20.12:80
+[exit 0]
+
+## BREAK: remove the runtime rich rule that allows 80/tcp from 10.88.20.10 (permanent config untouched)
+
+$ dc rocky01 firewall-cmd --zone=public --remove-rich-rule=rule family="ipv4" source address="10.88.20.10/32" port port="80" protocol="tcp" accept
+success
+[exit 0]
+
+## SYMPTOM
+
+$ hp
+(HAProxy runtime API: show stat -> pool/server, status, last check, address)
+app_pool/rocky01 DOWN L4CON 10.88.20.11:80
+web_pool/rocky01 DOWN L4CON 10.88.20.11:80
+web_pool/ubuntu01 UP L7OK 10.88.20.12:80
+[exit 0]
+
+$ dc debian01 sh -c journalctl -u haproxy --no-pager -n 20 | grep -E "rocky01 is (DOWN|UP)" | tail -2; grep -E "rocky01 is (DOWN|UP)" /var/log/haproxy.log | tail -2
+Nov 16 19:24:42 debian01 haproxy[5137]: [WARNING]  (5137) : Server app_pool/rocky01 is DOWN, reason: Layer4 connection problem, info: "No route to host", check duration: 1006ms. 0 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+Nov 16 19:24:43 debian01 haproxy[5137]: [WARNING]  (5137) : Server web_pool/rocky01 is DOWN, reason: Layer4 connection problem, info: "No route to host", check duration: 1008ms. 1 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+2026-11-16T19:24:43.382212+00:00 debian01 haproxy[5137]: Server web_pool/rocky01 is DOWN, reason: Layer4 connection problem, info: "No route to host", check duration: 1008ms. 1 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+2026-11-16T19:24:43.382270+00:00 debian01 haproxy[5137]: [WARNING]  (5137) : Server web_pool/rocky01 is DOWN, reason: Layer4 connection problem, info: "No route to host", check duration: 1008ms. 1 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+[exit 0]
+
+$ dc client sh -c for i in 1 2 3 4; do curl -s -m 3 http://10.88.1.254/ | grep -o "served-by: [a-z0-9]*"; done
+served-by: ubuntu01
+served-by: ubuntu01
+served-by: ubuntu01
+served-by: ubuntu01
+[exit 0]
+
+## DIAGNOSE
+
+$ dc debian01 sh -c curl -sS -m 3 -o /dev/null -w "%{http_code}\n" http://10.88.20.11/healthz
+curl: (7) Failed to connect to 10.88.20.11 port 80 after 0 ms: Couldn't connect to server
+000
+[exit 7]
+
+$ dc control sh -c curl -sS -m 3 -o /dev/null -w "from mgmt: %{http_code}\n" http://10.88.20.11/healthz
+from mgmt: 200
+[exit 0]
+
+$ dc rocky01 sh -c ss -ltnp | grep ":80 "
+LISTEN 0      511          0.0.0.0:80         0.0.0.0:*    users:(("httpd",pid=11989,fd=3),("httpd",pid=11716,fd=3),("httpd",pid=11714,fd=3),("httpd",pid=11713,fd=3),("httpd",pid=11711,fd=3))
+[exit 0]
+
+$ dc rocky01 sh -c firewall-cmd --zone=public --list-rich-rules; echo "--- permanent:"; firewall-cmd --permanent --zone=public --list-rich-rules
+rule family="ipv4" source address="10.88.10.0/24" port port="22" protocol="tcp" accept
+rule family="ipv4" source address="10.88.10.0/24" port port="80" protocol="tcp" accept
+--- permanent:
+rule family="ipv4" source address="10.88.10.0/24" port port="22" protocol="tcp" accept
+rule family="ipv4" source address="10.88.20.10/32" port port="80" protocol="tcp" accept
+rule family="ipv4" source address="10.88.10.0/24" port port="80" protocol="tcp" accept
+[exit 0]
+
+## FIX: re-run the playbook for rocky01 (the firewalld module compares runtime and permanent state)
+
+$ dc control ansible-playbook playbooks/site.yml --limit rocky01
+
+PLAY [Wait until every machine has finished booting] ***************************
+
+TASK [Wait for SSH] ************************************************************
+Monday 16 November 2026  19:24:52 +0000 (0:00:00.089)       0:00:00.089 ******* 
+ok: [rocky01]
+
+TASK [Wait for systemd to finish start-up] *************************************
+Monday 16 November 2026  19:24:53 +0000 (0:00:00.713)       0:00:00.802 ******* 
+ok: [rocky01]
+
+PLAY [Router - forwarding, firewall, NAT, DNS] *********************************
+skipping: no hosts matched
+
+PLAY [Baseline for every lab node] *********************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:24:53 +0000 (0:00:00.513)       0:00:01.315 ******* 
+ok: [rocky01]
+
+TASK [common : Load OS family variables] ***************************************
+Monday 16 November 2026  19:24:54 +0000 (0:00:01.009)       0:00:02.325 ******* 
+ok: [rocky01]
+
+TASK [common : Refresh the apt cache (Debian family)] **************************
+Monday 16 November 2026  19:24:54 +0000 (0:00:00.056)       0:00:02.381 ******* 
+skipping: [rocky01]
+
+TASK [common : Tune dnf mirror selection (RHEL family)] ************************
+Monday 16 November 2026  19:24:54 +0000 (0:00:00.031)       0:00:02.412 ******* 
+ok: [rocky01] => (item={'key': 'fastestmirror', 'value': 'True'})
+ok: [rocky01] => (item={'key': 'max_parallel_downloads', 'value': '10'})
+ok: [rocky01] => (item={'key': 'timeout', 'value': '15'})
+ok: [rocky01] => (item={'key': 'minrate', 'value': '20k'})
+
+TASK [common : Install base and troubleshooting packages] **********************
+Monday 16 November 2026  19:24:56 +0000 (0:00:01.435)       0:00:03.848 ******* 
+ok: [rocky01]
+
+TASK [common : Show which resolver and default route this host uses] ***********
+Monday 16 November 2026  19:24:57 +0000 (0:00:01.368)       0:00:05.216 ******* 
+ok: [rocky01] => 
+    msg: rocky01 (Rocky 9.9) default gw 10.88.20.254 dns 10.88.20.254
+
+TASK [users : Ensure the admin group exists] ***********************************
+Monday 16 November 2026  19:24:57 +0000 (0:00:00.064)       0:00:05.280 ******* 
+ok: [rocky01]
+
+TASK [users : Create admin users (key-only, no password)] **********************
+Monday 16 November 2026  19:24:58 +0000 (0:00:00.423)       0:00:05.704 ******* 
+ok: [rocky01] => (item=opsadmin)
+
+TASK [users : Restrict admin home directories] *********************************
+Monday 16 November 2026  19:24:58 +0000 (0:00:00.565)       0:00:06.269 ******* 
+ok: [rocky01] => (item=opsadmin)
+
+TASK [users : Install admin SSH public keys (only these keys are allowed)] *****
+Monday 16 November 2026  19:24:59 +0000 (0:00:00.438)       0:00:06.707 ******* 
+ok: [rocky01] => (item=opsadmin)
+
+TASK [users : Keep only the bootstrap key for the automation account] **********
+Monday 16 November 2026  19:24:59 +0000 (0:00:00.485)       0:00:07.193 ******* 
+ok: [rocky01]
+
+TASK [users : Allow the admin group to use sudo (validated before it is installed)] ***
+Monday 16 November 2026  19:25:00 +0000 (0:00:00.343)       0:00:07.536 ******* 
+ok: [rocky01]
+
+TASK [users : Remove leftover accounts] ****************************************
+Monday 16 November 2026  19:25:00 +0000 (0:00:00.842)       0:00:08.379 ******* 
+ok: [rocky01] => (item=labtest)
+ok: [rocky01] => (item=ubuntu)
+
+TASK [ssh_hardening : Load OS family variables] ********************************
+Monday 16 November 2026  19:25:01 +0000 (0:00:00.672)       0:00:09.052 ******* 
+ok: [rocky01]
+
+TASK [ssh_hardening : Make sure sshd reads the drop-in directory first] ********
+Monday 16 November 2026  19:25:01 +0000 (0:00:00.054)       0:00:09.106 ******* 
+ok: [rocky01]
+
+TASK [ssh_hardening : Deploy the hardened sshd drop-in] ************************
+Monday 16 November 2026  19:25:02 +0000 (0:00:00.411)       0:00:09.517 ******* 
+ok: [rocky01]
+
+TASK [ssh_hardening : Login banner] ********************************************
+Monday 16 November 2026  19:25:02 +0000 (0:00:00.731)       0:00:10.249 ******* 
+ok: [rocky01]
+
+TASK [ssh_hardening : Restrict permissions on the main sshd_config] ************
+Monday 16 November 2026  19:25:03 +0000 (0:00:00.695)       0:00:10.944 ******* 
+ok: [rocky01]
+
+TASK [ssh_hardening : Validate the full sshd configuration before any reload] ***
+Monday 16 November 2026  19:25:03 +0000 (0:00:00.331)       0:00:11.276 ******* 
+ok: [rocky01]
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  19:25:04 +0000 (0:00:00.310)       0:00:11.586 ******* 
+
+TASK [hardening : Load OS family variables] ************************************
+Monday 16 November 2026  19:25:04 +0000 (0:00:00.026)       0:00:11.612 ******* 
+ok: [rocky01]
+
+TASK [hardening : Remove legacy clear-text clients and services] ***************
+Monday 16 November 2026  19:25:04 +0000 (0:00:00.058)       0:00:11.671 ******* 
+ok: [rocky01]
+
+TASK [hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems)] ***
+Monday 16 November 2026  19:25:05 +0000 (0:00:01.126)       0:00:12.797 ******* 
+ok: [rocky01]
+
+TASK [hardening : Install fail2ban] ********************************************
+Monday 16 November 2026  19:25:06 +0000 (0:00:01.329)       0:00:14.126 ******* 
+ok: [rocky01]
+
+TASK [hardening : Configure the fail2ban sshd jail (journald backend, nftables bans)] ***
+Monday 16 November 2026  19:25:07 +0000 (0:00:01.093)       0:00:15.220 ******* 
+ok: [rocky01]
+
+TASK [hardening : Start fail2ban] **********************************************
+Monday 16 November 2026  19:25:08 +0000 (0:00:00.743)       0:00:15.964 ******* 
+ok: [rocky01]
+
+TASK [hardening : Make sure /etc/sysctl.d exists (missing in the Rocky container image)] ***
+Monday 16 November 2026  19:25:09 +0000 (0:00:00.726)       0:00:16.690 ******* 
+ok: [rocky01]
+
+TASK [hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container)] ***
+Monday 16 November 2026  19:25:09 +0000 (0:00:00.294)       0:00:16.985 ******* 
+ok: [rocky01] => (item={'key': 'net.ipv4.ip_forward', 'value': 0})
+ok: [rocky01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+ok: [rocky01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+ok: [rocky01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+ok: [rocky01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+ok: [rocky01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+ok: [rocky01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+
+TASK [hardening : Enforce ownership and mode of sensitive files] ***************
+Monday 16 November 2026  19:25:11 +0000 (0:00:02.106)       0:00:19.091 ******* 
+ok: [rocky01] => (item=/etc/passwd 0644)
+ok: [rocky01] => (item=/etc/group 0644)
+ok: [rocky01] => (item=/etc/shadow 0000)
+ok: [rocky01] => (item=/etc/gshadow 0000)
+ok: [rocky01] => (item=/etc/sudoers 0440)
+
+TASK [hardening : Default umask 027 for new login sessions] ********************
+Monday 16 November 2026  19:25:13 +0000 (0:00:01.379)       0:00:20.470 ******* 
+ok: [rocky01]
+
+TASK [firewall : Show the firewall backend and rules for this host] ************
+Monday 16 November 2026  19:25:13 +0000 (0:00:00.706)       0:00:21.177 ******* 
+ok: [rocky01] => 
+    msg: 'firewalld: [''ssh from mgmt'', ''http from haproxy'', ''http from mgmt (health
+        checks)'']'
+
+TASK [firewall : Configure the host firewall] **********************************
+Monday 16 November 2026  19:25:13 +0000 (0:00:00.054)       0:00:21.231 ******* 
+included: /lab/ansible/roles/firewall/tasks/firewalld.yml for rocky01
+
+TASK [firewall : Install firewalld] ********************************************
+Monday 16 November 2026  19:25:13 +0000 (0:00:00.060)       0:00:21.292 ******* 
+ok: [rocky01]
+
+TASK [firewall : Start firewalld] **********************************************
+Monday 16 November 2026  19:25:14 +0000 (0:00:01.086)       0:00:22.378 ******* 
+ok: [rocky01]
+
+TASK [firewall : Allow each port only from its source subnet (rich rules)] *****
+Monday 16 November 2026  19:25:15 +0000 (0:00:00.455)       0:00:22.834 ******* 
+ok: [rocky01] => (item=ssh from mgmt)
+changed: [rocky01] => (item=http from haproxy)
+ok: [rocky01] => (item=http from mgmt (health checks))
+
+TASK [firewall : Remove default services that are open to any source] **********
+Monday 16 November 2026  19:25:16 +0000 (0:00:01.565)       0:00:24.400 ******* 
+ok: [rocky01] => (item=ssh)
+ok: [rocky01] => (item=cockpit)
+ok: [rocky01] => (item=dhcpv6-client)
+
+PLAY [Web backend - Apache] ****************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:25:18 +0000 (0:00:01.234)       0:00:25.635 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Load OS family variables (httpd on RHEL, apache2 on Debian)] ***
+Monday 16 November 2026  19:25:19 +0000 (0:00:00.781)       0:00:26.416 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Install Apache] *********************************************
+Monday 16 November 2026  19:25:19 +0000 (0:00:00.056)       0:00:26.472 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Remove the distribution welcome page] ***********************
+Monday 16 November 2026  19:25:20 +0000 (0:00:01.103)       0:00:27.575 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Create the document root] ***********************************
+Monday 16 November 2026  19:25:20 +0000 (0:00:00.303)       0:00:27.879 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Deploy the landing page and health file] ********************
+Monday 16 November 2026  19:25:20 +0000 (0:00:00.297)       0:00:28.176 ******* 
+ok: [rocky01] => (item={'src': 'index.html.j2', 'dest': 'index.html'})
+ok: [rocky01] => (item={'src': 'healthz.j2', 'dest': 'healthz'})
+
+TASK [web_apache : Deploy a small CGI endpoint that behaves like a slow application] ***
+Monday 16 November 2026  19:25:22 +0000 (0:00:01.365)       0:00:29.542 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Deploy the virtual host (access log with %D = time taken in microseconds)] ***
+Monday 16 November 2026  19:25:22 +0000 (0:00:00.729)       0:00:30.272 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Check the Apache configuration] *****************************
+Monday 16 November 2026  19:25:23 +0000 (0:00:00.711)       0:00:30.984 ******* 
+ok: [rocky01]
+
+TASK [web_apache : Start Apache] ***********************************************
+Monday 16 November 2026  19:25:23 +0000 (0:00:00.342)       0:00:31.326 ******* 
+ok: [rocky01]
+
+PLAY [Web backend - Nginx] *****************************************************
+skipping: no hosts matched
+
+PLAY [Load balancer] ***********************************************************
+skipping: no hosts matched
+
+PLAY [SFTP with chroot] ********************************************************
+skipping: no hosts matched
+
+PLAY [NFS server] **************************************************************
+skipping: no hosts matched
+
+PLAY [NFS clients] *************************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:25:24 +0000 (0:00:00.461)       0:00:31.788 ******* 
+ok: [rocky01]
+
+TASK [nfs_client : Load OS family variables] ***********************************
+Monday 16 November 2026  19:25:25 +0000 (0:00:00.755)       0:00:32.543 ******* 
+ok: [rocky01]
+
+TASK [nfs_client : Skip when the NFS server was not configured] ****************
+Monday 16 November 2026  19:25:25 +0000 (0:00:00.055)       0:00:32.598 ******* 
+
+PLAY RECAP *********************************************************************
+rocky01                    : ok=48   changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 16 November 2026  19:25:25 +0000 (0:00:00.081)       0:00:32.680 ******* 
+=============================================================================== 
+hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container) --- 2.11s
+firewall : Allow each port only from its source subnet (rich rules) ----- 1.57s
+common : Tune dnf mirror selection (RHEL family) ------------------------ 1.44s
+hardening : Enforce ownership and mode of sensitive files --------------- 1.38s
+common : Install base and troubleshooting packages ---------------------- 1.37s
+web_apache : Deploy the landing page and health file -------------------- 1.37s
+hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems) --- 1.33s
+firewall : Remove default services that are open to any source ---------- 1.23s
+hardening : Remove legacy clear-text clients and services --------------- 1.13s
+web_apache : Install Apache --------------------------------------------- 1.10s
+hardening : Install fail2ban -------------------------------------------- 1.09s
+firewall : Install firewalld -------------------------------------------- 1.09s
+Gathering Facts --------------------------------------------------------- 1.01s
+users : Allow the admin group to use sudo (validated before it is installed) --- 0.84s
+Gathering Facts --------------------------------------------------------- 0.78s
+Gathering Facts --------------------------------------------------------- 0.76s
+hardening : Configure the fail2ban sshd jail (journald backend, nftables bans) --- 0.74s
+ssh_hardening : Deploy the hardened sshd drop-in ------------------------ 0.73s
+web_apache : Deploy a small CGI endpoint that behaves like a slow application --- 0.73s
+hardening : Start fail2ban ---------------------------------------------- 0.73s
+[exit 0]
+
+$ hp
+(HAProxy runtime API: show stat -> pool/server, status, last check, address)
+app_pool/rocky01 UP L7OK 10.88.20.11:80
+web_pool/rocky01 UP L7OK 10.88.20.11:80
+web_pool/ubuntu01 UP L7OK 10.88.20.12:80
+[exit 0]

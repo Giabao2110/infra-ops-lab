@@ -1,0 +1,76 @@
+# raw-14: static checks, unit tests and tool versions (2026-11-17 02:21:13 +0700)
+
+$ bash scripts/lab.sh lint
+
+Passed: 0 failure(s), 0 warning(s) in 76 files processed of 77 encountered. Profile 'production' was required, and it passed.
+........................                                                 [100%]
+24 passed in 0.93s
+[exit 0]
+
+$ dc control sh -c ansible --version | head -1; ansible-lint --version | head -1; yamllint --version; python3 --version; ansible-galaxy collection list 2>/dev/null | grep -E "ansible.posix|community.general"
+ansible [core 2.20.11]
+ansible-lint 26.11.0 using ansible-core:2.20.11 ansible-compat:26.11.0 ruamel-yaml:0.19.1
+yamllint 1.38.0
+Python 3.12.3
+ansible.posix                            2.2.2  
+community.general                        14.0.1 
+[exit 0]
+
+$ docker version --format Docker server {{.Server.Version}}
+Docker server 29.5.3
+[exit 0]
+
+$ docker compose version
+Docker Compose version v5.1.4
+[exit 0]
+
+$ sh -c docker run --rm -i -v "$PWD/.hadolint.yaml:/.config/hadolint.yaml:ro" hadolint/hadolint:v2.12.0 hadolint - < images/client/Dockerfile && echo 'images/client/Dockerfile: hadolint clean'
+images/client/Dockerfile: hadolint clean
+[exit 0]
+
+$ sh -c docker run --rm -i -v "$PWD/.hadolint.yaml:/.config/hadolint.yaml:ro" hadolint/hadolint:v2.12.0 hadolint - < images/control/Dockerfile && echo 'images/control/Dockerfile: hadolint clean'
+images/control/Dockerfile: hadolint clean
+[exit 0]
+
+$ sh -c docker run --rm -i -v "$PWD/.hadolint.yaml:/.config/hadolint.yaml:ro" hadolint/hadolint:v2.12.0 hadolint - < images/node-debian12/Dockerfile && echo 'images/node-debian12/Dockerfile: hadolint clean'
+images/node-debian12/Dockerfile: hadolint clean
+[exit 0]
+
+$ sh -c docker run --rm -i -v "$PWD/.hadolint.yaml:/.config/hadolint.yaml:ro" hadolint/hadolint:v2.12.0 hadolint - < images/node-rocky9/Dockerfile && echo 'images/node-rocky9/Dockerfile: hadolint clean'
+images/node-rocky9/Dockerfile: hadolint clean
+[exit 0]
+
+$ sh -c docker run --rm -i -v "$PWD/.hadolint.yaml:/.config/hadolint.yaml:ro" hadolint/hadolint:v2.12.0 hadolint - < images/node-ubuntu2404/Dockerfile && echo 'images/node-ubuntu2404/Dockerfile: hadolint clean'
+images/node-ubuntu2404/Dockerfile: hadolint clean
+[exit 0]
+
+$ dc router01 sh -c . /etc/os-release; echo "$HOSTNAME: $PRETTY_NAME"; for c in "nginx -v" "httpd -v" "haproxy -v" "nft --version" "fail2ban-client --version" "ssh -V"; do command -v ${c%% *} >/dev/null && $c 2>&1 | head -1; done
+router01: Debian GNU/Linux 12 (bookworm)
+nftables v1.0.6 (Lester Gooch #5)
+Fail2Ban v1.0.2
+OpenSSH_9.2p1 Debian-2+deb12u10, OpenSSL 3.0.22 25 Aug 2026
+[exit 0]
+
+$ dc debian01 sh -c . /etc/os-release; echo "$HOSTNAME: $PRETTY_NAME"; for c in "nginx -v" "httpd -v" "haproxy -v" "nft --version" "fail2ban-client --version" "ssh -V"; do command -v ${c%% *} >/dev/null && $c 2>&1 | head -1; done
+debian01: Debian GNU/Linux 12 (bookworm)
+HAProxy version 2.6.12-1+deb12u4 2026/10/17 - https://haproxy.org/
+nftables v1.0.6 (Lester Gooch #5)
+Fail2Ban v1.0.2
+OpenSSH_9.2p1 Debian-2+deb12u10, OpenSSL 3.0.22 25 Aug 2026
+[exit 0]
+
+$ dc rocky01 sh -c . /etc/os-release; echo "$HOSTNAME: $PRETTY_NAME"; for c in "nginx -v" "httpd -v" "haproxy -v" "nft --version" "fail2ban-client --version" "ssh -V"; do command -v ${c%% *} >/dev/null && $c 2>&1 | head -1; done
+rocky01: Rocky Linux 9.9 (Blue Onyx)
+Server version: Apache/2.4.62 (Rocky Linux)
+nftables v1.0.9 (Old Doc Yak #3)
+Fail2Ban v1.1.0
+OpenSSH_9.9p1, OpenSSL 3.5.9 29 Sep 2026
+[exit 0]
+
+$ dc ubuntu01 sh -c . /etc/os-release; echo "$HOSTNAME: $PRETTY_NAME"; for c in "nginx -v" "httpd -v" "haproxy -v" "nft --version" "fail2ban-client --version" "ssh -V"; do command -v ${c%% *} >/dev/null && $c 2>&1 | head -1; done
+ubuntu01: Ubuntu 24.04.5 LTS
+nginx version: nginx/1.24.0 (Ubuntu)
+nftables v1.0.9 (Old Doc Yak #3)
+Fail2Ban v1.0.2
+OpenSSH_9.6p1 Ubuntu-3ubuntu13.20, OpenSSL 3.0.13 30 Jan 2024
+[exit 0]

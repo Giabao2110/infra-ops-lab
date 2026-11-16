@@ -1,0 +1,9 @@
+---
+common_packages:
+  - curl
+  - dnsutils
+  - traceroute
+  - tcpdump
+  - less
+  - nftables
+  - netcat-openbsd

@@ -1,0 +1,56 @@
+{
+  "_comment": "Run from the client on the edge network (10.88.1.0/24): only what router01 publishes should work.",
+  "checks": [
+    {
+      "name": "published http (dnat :80)",
+      "type": "http",
+      "url": "http://10.88.1.254/",
+      "contains": "served-by",
+      "show_line": true
+    },
+    {
+      "name": "published https (dnat :443)",
+      "type": "tcp",
+      "host": "10.88.1.254",
+      "port": 443
+    },
+    {
+      "name": "published sftp (dnat :2222)",
+      "type": "tcp",
+      "host": "10.88.1.254",
+      "port": 2222
+    },
+    {
+      "name": "router ssh not exposed",
+      "type": "tcp",
+      "host": "10.88.1.254",
+      "port": 22,
+      "expect": "closed",
+      "timeout": 2
+    },
+    {
+      "name": "haproxy stats not exposed",
+      "type": "tcp",
+      "host": "10.88.1.254",
+      "port": 8404,
+      "expect": "closed",
+      "timeout": 2
+    },
+    {
+      "name": "no direct path to app ssh",
+      "type": "tcp",
+      "host": "10.88.20.11",
+      "port": 22,
+      "expect": "closed",
+      "timeout": 2
+    },
+    {
+      "name": "no direct path to mgmt",
+      "type": "tcp",
+      "host": "10.88.10.10",
+      "port": 22,
+      "expect": "closed",
+      "timeout": 2
+    }
+  ]
+}

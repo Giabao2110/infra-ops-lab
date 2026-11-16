@@ -1,0 +1,7 @@
+---
+- name: Show the firewall backend and rules for this host
+  ansible.builtin.debug:
+    msg: "{{ firewall_backend }}: {{ firewall_rules | map(attribute='comment') | list }}"
+
+- name: Configure the host firewall
+  ansible.builtin.include_tasks: "{{ firewall_backend }}.yml"

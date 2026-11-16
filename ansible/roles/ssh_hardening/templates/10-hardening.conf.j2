@@ -1,0 +1,19 @@
+# {{ ansible_managed }}
+# sshd uses the first value it reads for each keyword, and this file is
+# included before the distribution defaults, so these settings win.
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+MaxAuthTries 3
+LoginGraceTime 30
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding no
+ClientAliveInterval 300
+ClientAliveCountMax 2
+LogLevel VERBOSE
+Banner /etc/issue.net
+AllowGroups {{ ssh_allow_groups | join(' ') }}

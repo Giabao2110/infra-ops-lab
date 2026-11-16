@@ -1,0 +1,5 @@
+2026-11-17T01:00:01.123456+07:00 debian01 haproxy[812]: 10.88.0.10:51234 [17/Nov/2026:01:00:01.100] web web_pool/rocky01 0/0/1/45/46 200 312 - - ---- 2/2/0/0/0 0/0 "GET /cgi-bin/report HTTP/1.1"
+2026-11-17T01:00:02.123456+07:00 debian01 haproxy[812]: 10.88.0.10:51236 [17/Nov/2026:01:00:02.100] web web_pool/ubuntu01 0/0/0/1/1 200 380 - - ---- 2/2/0/0/0 0/0 "GET / HTTP/1.1"
+Nov 17 01:00:03 debian01 haproxy[812]: 10.88.0.10:51238 [17/Nov/2026:01:00:03.100] web web_pool/<NOSRV> 0/-1/-1/-1/0 503 217 - - SC-- 1/1/0/0/0 0/0 "GET / HTTP/1.1"
+2026-11-17T01:00:04.123456+07:00 debian01 haproxy[812]: 10.88.0.10:51240 [17/Nov/2026:01:00:04.100] web web_pool/rocky01 0/0/1/402/403 500 190 - - ---- 1/1/0/0/0 0/0 "GET /cgi-bin/report HTTP/1.1"
+2026-11-17T01:00:05.123456+07:00 debian01 haproxy[812]: Server web_pool/ubuntu01 is DOWN, reason: Layer4 timeout, check duration: 2001ms.

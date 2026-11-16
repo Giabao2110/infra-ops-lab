@@ -1,0 +1,40 @@
+---
+- name: Install ufw
+  ansible.builtin.package:
+    name: ufw
+    state: present
+
+# Found while building the lab: ufw applies /etc/ufw/sysctl.conf every time it
+# starts, which set log_martians back to 0 after the hardening role set it to 1,
+# so the second playbook run was not idempotent. Make both agree.
+- name: Keep ufw's own sysctl file in line with the hardening role
+  ansible.builtin.lineinfile:
+    path: /etc/ufw/sysctl.conf
+    regexp: '^#?\s*net/ipv4/conf/{{ item }}/log_martians='
+    line: "net/ipv4/conf/{{ item }}/log_martians=1"
+  loop: [all, default]
+
+- name: Allow each port only from its source subnet
+  community.general.ufw:
+    rule: allow
+    from_ip: "{{ item.source }}"
+    to_port: "{{ item.port | string }}"
+    proto: "{{ item.proto }}"
+    comment: "{{ item.comment }}"
+  loop: "{{ firewall_rules }}"
+  loop_control:
+    label: "{{ item.comment }}"
+
+- name: Default deny inbound
+  community.general.ufw:
+    default: deny
+    direction: incoming
+
+- name: Default allow outbound
+  community.general.ufw:
+    default: allow
+    direction: outgoing
+
+- name: Enable ufw
+  community.general.ufw:
+    state: enabled

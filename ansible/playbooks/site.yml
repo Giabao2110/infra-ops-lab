@@ -1,0 +1,71 @@
+---
+# Full build of the lab. Safe to run again: a second run must report changed=0.
+- name: Wait until every machine has finished booting
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Wait for SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 120
+    - name: Wait for systemd to finish start-up
+      ansible.builtin.command: systemctl is-system-running --wait  # noqa: command-instead-of-module
+      become: true
+      register: lab_boot
+      changed_when: false
+      failed_when: lab_boot.stdout not in ['running', 'degraded']
+
+- name: Router - forwarding, firewall, NAT, DNS
+  hosts: routers
+  become: true
+  roles:
+    - router
+    - common
+    - users
+    - ssh_hardening
+    - hardening
+
+- name: Baseline for every lab node
+  hosts: lab_nodes
+  become: true
+  roles:
+    - common
+    - users
+    - ssh_hardening
+    - hardening
+    - firewall
+
+- name: Web backend - Apache
+  hosts: web_apache
+  become: true
+  roles:
+    - web_apache
+
+- name: Web backend - Nginx
+  hosts: web_nginx
+  become: true
+  roles:
+    - web_nginx
+
+- name: Load balancer
+  hosts: loadbalancers
+  become: true
+  roles:
+    - haproxy
+
+- name: SFTP with chroot
+  hosts: sftp_servers
+  become: true
+  roles:
+    - sftp
+
+- name: NFS server
+  hosts: nfs_servers
+  become: true
+  roles:
+    - nfs_server
+
+- name: NFS clients
+  hosts: nfs_clients
+  become: true
+  roles:
+    - nfs_client

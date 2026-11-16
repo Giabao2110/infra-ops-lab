@@ -1,0 +1,115 @@
+# raw-06: audit.yml after provisioning (2026-11-17 02:37:08 +0700); report written to docs/evidence/audit-after.md
+
+PLAY [Collect baseline facts] **************************************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:37:09 +0000 (0:00:00.057)       0:00:00.057 ******* 
+ok: [debian01]
+ok: [router01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+TASK [Effective sshd settings] *************************************************
+Monday 16 November 2026  19:37:11 +0000 (0:00:01.354)       0:00:01.412 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Host firewall state (distribution tool)] *********************************
+Monday 16 November 2026  19:37:11 +0000 (0:00:00.493)       0:00:01.905 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [ubuntu01]
+ok: [rocky01]
+
+TASK [Is fail2ban running] *****************************************************
+Monday 16 November 2026  19:37:12 +0000 (0:00:00.589)       0:00:02.494 ******* 
+ok: [debian01]
+ok: [router01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Accounts with a login shell] *********************************************
+Monday 16 November 2026  19:37:12 +0000 (0:00:00.396)       0:00:02.891 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [Pending package updates (count)] *****************************************
+Monday 16 November 2026  19:37:13 +0000 (0:00:00.404)       0:00:03.295 ******* 
+ok: [rocky01]
+ok: [router01]
+ok: [debian01]
+ok: [ubuntu01]
+
+TASK [Installed packages] ******************************************************
+Monday 16 November 2026  19:37:16 +0000 (0:00:03.032)       0:00:06.327 ******* 
+ok: [rocky01]
+ok: [debian01]
+ok: [router01]
+ok: [ubuntu01]
+
+TASK [Mode of /etc/shadow] *****************************************************
+Monday 16 November 2026  19:37:18 +0000 (0:00:02.859)       0:00:09.187 ******* 
+ok: [debian01]
+ok: [router01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+TASK [IPv4 forwarding] *********************************************************
+Monday 16 November 2026  19:37:19 +0000 (0:00:00.508)       0:00:09.696 ******* 
+ok: [router01]
+ok: [rocky01]
+ok: [ubuntu01]
+ok: [debian01]
+
+TASK [Evaluate the controls] ***************************************************
+Monday 16 November 2026  19:37:20 +0000 (0:00:01.356)       0:00:11.052 ******* 
+ok: [router01]
+ok: [debian01]
+ok: [rocky01]
+ok: [ubuntu01]
+
+PLAY [Write the report on the control node] ************************************
+
+TASK [Render the PASS/FAIL table] **********************************************
+Monday 16 November 2026  19:37:20 +0000 (0:00:00.203)       0:00:11.256 ******* 
+changed: [localhost]
+
+TASK [Summary per host] ********************************************************
+Monday 16 November 2026  19:37:21 +0000 (0:00:01.009)       0:00:12.265 ******* 
+ok: [localhost] => (item=debian01) => 
+    msg: 'debian01: 10 PASS, 0 FAIL, 0 WARN'
+ok: [localhost] => (item=rocky01) => 
+    msg: 'rocky01: 9 PASS, 0 FAIL, 1 WARN'
+ok: [localhost] => (item=router01) => 
+    msg: 'router01: 10 PASS, 0 FAIL, 0 WARN'
+ok: [localhost] => (item=ubuntu01) => 
+    msg: 'ubuntu01: 9 PASS, 0 FAIL, 1 WARN'
+
+PLAY RECAP *********************************************************************
+debian01                   : ok=10   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+localhost                  : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+rocky01                    : ok=10   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+router01                   : ok=10   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+ubuntu01                   : ok=10   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 16 November 2026  19:37:22 +0000 (0:00:00.196)       0:00:12.462 ******* 
+=============================================================================== 
+Pending package updates (count) ----------------------------------------- 3.03s
+Installed packages ------------------------------------------------------ 2.86s
+IPv4 forwarding --------------------------------------------------------- 1.36s
+Gathering Facts --------------------------------------------------------- 1.35s
+Render the PASS/FAIL table ---------------------------------------------- 1.01s
+Host firewall state (distribution tool) --------------------------------- 0.59s
+Mode of /etc/shadow ----------------------------------------------------- 0.51s
+Effective sshd settings ------------------------------------------------- 0.49s
+Accounts with a login shell --------------------------------------------- 0.40s
+Is fail2ban running ----------------------------------------------------- 0.40s
+Evaluate the controls --------------------------------------------------- 0.20s
+Summary per host -------------------------------------------------------- 0.20s
+[exit 0]

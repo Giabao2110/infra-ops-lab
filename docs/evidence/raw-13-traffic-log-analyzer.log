@@ -1,0 +1,140 @@
+# raw-13: generated traffic, then log_analyzer.py on all three log formats (2026-11-17 02:20:46 +0700)
+
+## start from empty access logs so the numbers below come from this run only
+
+$ dc debian01 truncate -s 0 /var/log/haproxy.log
+[exit 0]
+
+$ dc rocky01 truncate -s 0 /var/log/httpd/lab_access.log
+[exit 0]
+
+$ dc ubuntu01 truncate -s 0 /var/log/nginx/access.log
+[exit 0]
+
+$ bash scripts/lab.sh traffic 400
+sent 400 requests
+[exit 0]
+
+## simulated scan from the edge client: 60 requests for paths that do not exist
+
+$ dc client sh -c for i in $(seq 1 60); do curl -s -o /dev/null http://10.88.1.254/probe-$i.php; done; echo sent 60
+sent 60
+[exit 0]
+
+$ bash scripts/lab.sh logs
+== HAProxy (debian01)
+requests: 460  (unparsed lines: 0)
+formats:  {'haproxy': 460}
+status:   2xx=313  4xx=140  5xx=7
+codes:    200=313  404=140  500=7
+5xx rate: 1.52%
+latency:  p50=0.0 ms  p95=221.0 ms  p99=421.0 ms  max=425.0 ms  (samples=460)
+top errors:
+     40  404  /missing-page
+     40  404  /admin
+      7  500  /cgi-bin/report
+      1  404  /probe-1.php
+      1  404  /probe-2.php
+clients with many 4xx (possible scan):
+    140  10.88.1.10  (62 distinct paths)
+per server:
+    170  web_pool/rocky01
+    170  web_pool/ubuntu01
+    120  app_pool/rocky01
+== Apache (rocky01)
+requests: 290  (unparsed lines: 0)
+formats:  {'apache': 290}
+status:   2xx=213  4xx=70  5xx=7
+codes:    200=213  404=70  500=7
+5xx rate: 2.41%
+latency:  p50=0.4 ms  p95=419.2 ms  p99=421.9 ms  max=424.9 ms  (samples=290)
+top errors:
+     20  404  /missing-page
+     20  404  /admin
+      7  500  /cgi-bin/report
+      1  404  /probe-1.php
+      1  404  /probe-3.php
+clients with many 4xx (possible scan):
+     70  10.88.1.10  (32 distinct paths)
+== Nginx (ubuntu01)
+requests: 170  (unparsed lines: 0)
+formats:  {'nginx': 170}
+status:   2xx=100  4xx=70
+codes:    200=100  404=70
+5xx rate: 0.00%
+latency:  p50=0.0 ms  p95=0.0 ms  p99=0.0 ms  max=0.0 ms  (samples=170)
+top errors:
+     20  404  /admin
+     20  404  /missing-page
+      1  404  /probe-2.php
+      1  404  /probe-4.php
+      1  404  /probe-6.php
+clients with many 4xx (possible scan):
+     70  10.88.1.10  (32 distinct paths)
+[exit 0]
+
+## JSON output and an alert threshold (exit 2 when p95 > 150 ms)
+
+$ sh -c docker compose exec -T rocky01 cat /var/log/httpd/lab_access.log | docker compose exec -T control python3 /lab/tools/log_analyzer.py --json --max-p95-ms 150 -
+THRESHOLD: p95 419.2 ms > 150.0 ms
+{
+  "requests": 290,
+  "unparsed_lines": 0,
+  "formats": {
+    "apache": 290
+  },
+  "status_classes": {
+    "2xx": 213,
+    "4xx": 70,
+    "5xx": 7
+  },
+  "status_codes": {
+    "200": 213,
+    "404": 70,
+    "500": 7
+  },
+  "error_rate_5xx": 0.0241,
+  "top_errors": [
+    {
+      "status": 404,
+      "path": "/missing-page",
+      "count": 20
+    },
+    {
+      "status": 404,
+      "path": "/admin",
+      "count": 20
+    },
+    {
+      "status": 500,
+      "path": "/cgi-bin/report",
+      "count": 7
+    },
+    {
+      "status": 404,
+      "path": "/probe-1.php",
+      "count": 1
+    },
+    {
+      "status": 404,
+      "path": "/probe-3.php",
+      "count": 1
+    }
+  ],
+  "latency_ms": {
+    "samples": 290,
+    "p50": 0.4,
+    "p95": 419.2,
+    "p99": 421.9,
+    "max": 424.9
+  },
+  "per_server": {},
+  "scan_suspects": [
+    {
+      "client": "10.88.1.10",
+      "count_4xx": 70,
+      "distinct_paths": 32
+    }
+  ]
+}
+[exit 2]

@@ -1,0 +1,90 @@
+# raw-08: SSH hardening, checked from outside (2026-11-17 01:53:41 +0700)
+
+## password authentication is no longer offered (server only lists publickey)
+
+$ dc control sh -c sshpass -p labtest ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -o PreferredAuthentications=password -o PubkeyAuthentication=no labtest@10.88.20.11 true
+labtest@10.88.20.11: Permission denied (publickey).
+[exit 255]
+
+## root login refused even with the automation key
+
+$ dc control sh -c ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -o BatchMode=yes -i /keys/ansible_ed25519 root@10.88.20.12 true
+root@10.88.20.12: Permission denied (publickey).
+[exit 255]
+
+## the operator account works with its own key and has sudo
+
+$ dc control sh -c ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -o BatchMode=yes -i /keys/ops_ed25519 opsadmin@10.88.20.10 'hostname; id; sudo -n true && echo sudo ok'
+debian01
+uid=1002(opsadmin) gid=1003(opsadmin) groups=1003(opsadmin),1002(ops)
+sudo ok
+[exit 0]
+
+$ dc control sh -c ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -o BatchMode=yes -i /keys/ops_ed25519 opsadmin@10.88.20.11 'hostname; id; sudo -n true && echo sudo ok'
+rocky01
+uid=1002(opsadmin) gid=1003(opsadmin) groups=1003(opsadmin),1002(ops)
+sudo ok
+[exit 0]
+
+$ dc control sh -c ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -o BatchMode=yes -i /keys/ops_ed25519 opsadmin@10.88.20.12 'hostname; id; sudo -n true && echo sudo ok'
+ubuntu01
+uid=1003(opsadmin) gid=1004(opsadmin) groups=1004(opsadmin),1003(ops)
+sudo ok
+[exit 0]
+
+## the leftover accounts are gone
+
+$ dc rocky01 sh -c getent passwd labtest || echo "labtest: absent"
+labtest: absent
+[exit 0]
+
+$ dc ubuntu01 sh -c getent passwd ubuntu || echo "ubuntu: absent"
+ubuntu: absent
+[exit 0]
+
+## effective sshd settings after the role
+
+$ dc rocky01 sh -c hostname; sshd -T | grep -E "^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin|maxauthtries|allowgroups|authenticationmethods) "
+rocky01
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+allowgroups ansible
+allowgroups ops
+authenticationmethods publickey
+[exit 0]
+
+$ dc debian01 sh -c hostname; sshd -T | grep -E "^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin|maxauthtries|allowgroups|authenticationmethods) "
+debian01
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+allowgroups ansible
+allowgroups ops
+allowgroups sftponly
+authenticationmethods publickey
+[exit 0]
+
+$ dc ubuntu01 sh -c hostname; sshd -T | grep -E "^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin|maxauthtries|allowgroups|authenticationmethods) "
+ubuntu01
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+allowgroups ansible
+allowgroups ops
+authenticationmethods publickey
+[exit 0]
+
+$ dc router01 sh -c hostname; sshd -T | grep -E "^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin|maxauthtries|allowgroups|authenticationmethods) "
+router01
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+allowgroups ansible
+allowgroups ops
+authenticationmethods publickey
+[exit 0]

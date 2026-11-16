@@ -1,0 +1,13 @@
+---
+# Load balancer + SFTP + NFS server
+firewall_rules_extra:
+  - {port: 80, proto: tcp, source: "0.0.0.0/0", comment: http (published by the router)}
+  - {port: 443, proto: tcp, source: "0.0.0.0/0", comment: https (published by the router)}
+  - {port: 8404, proto: tcp, source: "{{ lab_net_mgmt }}", comment: haproxy stats from mgmt}
+  - {port: 22, proto: tcp, source: "{{ lab_net_edge }}", comment: sftp for partners (router dnat 2222)}
+  - {port: 2049, proto: tcp, source: "{{ lab_net_app }}", comment: nfs v4 from app subnet}
+
+ssh_allow_groups:
+  - ansible
+  - "{{ lab_admin_group }}"
+  - sftponly

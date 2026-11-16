@@ -1,0 +1,146 @@
+# raw-12: firewall and routing state (2026-11-17 01:54:38 +0700)
+
+$ dc router01 sh -c sysctl net.ipv4.ip_forward; ip -br -4 addr; ip route; nft list ruleset | sed -n "/table inet router_filter/,\$p"
+net.ipv4.ip_forward = 1
+lo               UNKNOWN        127.0.0.1/8 
+eth0@if201       UP             10.88.1.254/24 
+eth1@if204       UP             10.88.10.254/24 
+eth2@if205       UP             10.88.0.2/24 
+eth3@if206       UP             10.88.20.254/24 
+default via 10.88.0.1 dev eth2 
+10.88.0.0/24 dev eth2 proto kernel scope link src 10.88.0.2 
+10.88.1.0/24 dev eth0 proto kernel scope link src 10.88.1.254 
+10.88.10.0/24 dev eth1 proto kernel scope link src 10.88.10.254 
+10.88.20.0/24 dev eth3 proto kernel scope link src 10.88.20.254 
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+XT target DNAT not found
+XT target DNAT not found
+XT target SNAT not found
+XT target SNAT not found
+table inet router_filter {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif "lo" accept
+		ip protocol icmp accept
+		ip saddr 10.88.10.0/24 tcp dport 22 counter packets 4 bytes 240 accept comment "ssh to the router from mgmt only"
+		ip saddr { 10.88.10.0/24, 10.88.20.0/24 } meta l4proto { tcp, udp } th dport 53 counter packets 341 bytes 27317 accept comment "dns (dnsmasq)"
+		counter packets 4 bytes 240 comment "input dropped by policy"
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		ip saddr 10.88.10.0/24 ip daddr 10.88.20.0/24 tcp dport { 22, 80, 443, 8404 } counter packets 21 bytes 1260 accept comment "mgmt -> app: ssh, http(s), haproxy stats"
+		ip saddr { 10.88.10.0/24, 10.88.20.0/24 } ip protocol icmp counter packets 0 bytes 0 accept comment "ping/traceroute from inside"
+		iifname "eth0" ct status dnat ip daddr 10.88.20.10 tcp dport { 22, 80, 443 } counter packets 19 bytes 1140 accept comment "edge -> published http(s)/sftp"
+		ip saddr { 10.88.10.0/24, 10.88.20.0/24 } oifname "eth2" tcp dport { 80, 443 } counter packets 164 bytes 9840 accept comment "egress http/https"
+		ip saddr { 10.88.10.0/24, 10.88.20.0/24 } oifname "eth2" udp dport 123 counter packets 0 bytes 0 accept comment "egress ntp"
+		counter packets 7 bytes 420 comment "forward dropped by policy"
+	}
+
+	chain output {
+		type filter hook output priority filter; policy accept;
+	}
+}
+table ip router_nat {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "eth0" tcp dport 80 counter packets 7 bytes 420 dnat to 10.88.20.10:80 comment "publish haproxy"
+		iifname "eth0" tcp dport 443 counter packets 1 bytes 60 dnat to 10.88.20.10:443 comment "publish haproxy tls"
+		iifname "eth0" tcp dport 2222 counter packets 11 bytes 660 dnat to 10.88.20.10:22 comment "publish sftp"
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		ip saddr { 10.88.10.0/24, 10.88.20.0/24 } oifname "eth2" counter packets 164 bytes 9840 masquerade comment "inside -> uplink"
+	}
+}
+[exit 0]
+
+$ dc control sh -c traceroute -n -I -w 1 -q 1 10.88.20.11
+traceroute to 10.88.20.11 (10.88.20.11), 30 hops max, 60 byte packets
+ 1  10.88.10.254  1.799 ms
+ 2  10.88.20.11  1.166 ms
+[exit 0]
+
+$ dc ubuntu01 sh -c traceroute -n -T -p 443 -w 1 -q 1 -m 4 1.1.1.1
+traceroute to 1.1.1.1 (1.1.1.1), 4 hops max, 60 byte packets
+ 1  10.88.20.254  2.951 ms
+ 2  10.88.0.1  2.092 ms
+ 3  1.1.1.1  50.668 ms
+[exit 0]
+
+$ dc debian01 nft list table inet lab_filter
+table inet lab_filter {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif "lo" accept
+		ip protocol icmp accept
+		ip saddr 10.88.10.0/24 tcp dport 22 counter packets 4 bytes 240 accept comment "ssh from mgmt"
+		ip saddr 0.0.0.0/0 tcp dport 80 counter packets 8 bytes 480 accept comment "http (published by the router)"
+		ip saddr 0.0.0.0/0 tcp dport 443 counter packets 4 bytes 240 accept comment "https (published by the router)"
+		ip saddr 10.88.10.0/24 tcp dport 8404 counter packets 1 bytes 60 accept comment "haproxy stats from mgmt"
+		ip saddr 10.88.1.0/24 tcp dport 22 counter packets 6 bytes 360 accept comment "sftp for partners (router dnat 2222)"
+		ip saddr 10.88.20.0/24 tcp dport 2049 counter packets 2 bytes 120 accept comment "nfs v4 from app subnet"
+		counter packets 0 bytes 0 comment "dropped by default policy"
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+	}
+
+	chain output {
+		type filter hook output priority filter; policy accept;
+	}
+}
+[exit 0]
+
+$ dc rocky01 sh -c firewall-cmd --state; firewall-cmd --zone=public --list-all
+running
+public
+  target: default
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: 
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+	rule family="ipv4" source address="10.88.20.10/32" port port="80" protocol="tcp" accept
+	rule family="ipv4" source address="10.88.10.0/24" port port="22" protocol="tcp" accept
+	rule family="ipv4" source address="10.88.10.0/24" port port="80" protocol="tcp" accept
+[exit 0]
+
+$ dc ubuntu01 ufw status verbose
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    10.88.10.0/24              # ssh from mgmt
+80/tcp                     ALLOW IN    10.88.20.10                # http from haproxy
+80/tcp                     ALLOW IN    10.88.10.0/24              # http from mgmt (health checks)
+
+[exit 0]
+
+## app hosts cannot open connections into mgmt
+
+$ dc rocky01 sh -c timeout 3 bash -c "</dev/tcp/10.88.10.10/22" && echo open || echo "10.88.10.10:22 blocked"
+10.88.10.10:22 blocked
+[exit 0]
+
+$ dc router01 sh -c nft list chain inet router_filter forward | grep "dropped by policy"
+		counter packets 10 bytes 600 comment "forward dropped by policy"
+[exit 0]

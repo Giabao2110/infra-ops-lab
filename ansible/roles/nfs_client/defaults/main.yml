@@ -1,0 +1,4 @@
+---
+nfs_client_server_name: "nfs.{{ lab_domain }}"
+nfs_client_share_name: shared
+nfs_client_mount_point: /mnt/shared

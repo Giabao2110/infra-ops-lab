@@ -1,0 +1,72 @@
+---
+- name: Ensure the admin group exists
+  ansible.builtin.group:
+    name: "{{ lab_admin_group }}"
+    state: present
+
+- name: Create admin users (key-only, no password)
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    comment: "{{ item.comment | default(omit) }}"
+    groups: ["{{ lab_admin_group }}"]
+    append: true
+    shell: /bin/bash
+    password: "*"
+    update_password: on_create
+  loop: "{{ lab_admin_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Restrict admin home directories
+  ansible.builtin.file:
+    path: "/home/{{ item.name }}"
+    mode: "0750"
+  loop: "{{ lab_admin_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Install admin SSH public keys (only these keys are allowed)
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ lookup('ansible.builtin.file', item.pubkey_file) }}"
+    exclusive: true
+  loop: "{{ lab_admin_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+# Found in troubleshooting drill 04: authorized_key does not reset the mode of
+# an existing file whose content is already right, so a stray "chmod 666" (which
+# makes sshd refuse the key) survived a playbook run. Enforce it explicitly.
+- name: Enforce safe modes on admin users' SSH directories and key files
+  ansible.builtin.file:
+    path: "/home/{{ item.0.name }}/{{ item.1.path }}"
+    owner: "{{ item.0.name }}"
+    group: "{{ item.0.name }}"
+    mode: "{{ item.1.mode }}"
+  loop: "{{ lab_admin_users | product([{'path': '.ssh', 'mode': '0700'}, {'path': '.ssh/authorized_keys', 'mode': '0600'}]) | list }}"
+  loop_control:
+    label: "{{ item.0.name }} {{ item.1.path }} {{ item.1.mode }}"
+
+- name: Keep only the bootstrap key for the automation account
+  ansible.posix.authorized_key:
+    user: ansible
+    key: "{{ lookup('ansible.builtin.file', '/keys/ansible_ed25519.pub') }}"
+    exclusive: true
+
+- name: Allow the admin group to use sudo (validated before it is installed)
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ lab_admin_group }}"
+    content: |
+      # Managed by Ansible. Key-only accounts have no password, so NOPASSWD (lab).
+      %{{ lab_admin_group }} ALL=(ALL) NOPASSWD: ALL
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+
+- name: Remove leftover accounts
+  ansible.builtin.user:
+    name: "{{ item }}"
+    state: absent
+    remove: true
+  loop: "{{ lab_users_absent }}"

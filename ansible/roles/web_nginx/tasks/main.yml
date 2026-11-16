@@ -1,0 +1,46 @@
+---
+- name: Install nginx
+  ansible.builtin.package:
+    name: nginx
+    state: present
+
+- name: Remove the distribution default site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Create the document root
+  ansible.builtin.file:
+    path: /var/www/lab
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy the landing page (shows which backend answered)
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/lab/index.html
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Deploy the site (access log with request time for log_analyzer.py)
+  ansible.builtin.template:
+    src: lab-site.conf.j2
+    dest: /etc/nginx/conf.d/lab-site.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Check the nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Start nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

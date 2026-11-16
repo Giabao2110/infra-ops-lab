@@ -1,0 +1,355 @@
+# T3: a wrong DNS record on the router makes HAProxy mark ubuntu01 DOWN (2026-11-17 02:31:12 +0700)
+
+$ hp
+(HAProxy runtime API: show stat -> pool/server, status, last check, address)
+app_pool/rocky01 UP L7OK 10.88.20.11:80
+web_pool/rocky01 UP L7OK 10.88.20.11:80
+web_pool/ubuntu01 UP L7OK 10.88.20.12:80
+[exit 0]
+
+## BREAK: someone edits the record on router01 by hand
+
+$ dc router01 sh -c sed -i 's/^host-record=ubuntu01.lab.internal,ubuntu01,10.88.20.12$/host-record=ubuntu01.lab.internal,ubuntu01,10.88.20.21/' /etc/dnsmasq.d/lab.conf && systemctl restart dnsmasq && grep ubuntu01 /etc/dnsmasq.d/lab.conf
+host-record=ubuntu01.lab.internal,ubuntu01,10.88.20.21
+[exit 0]
+
+## SYMPTOM
+
+$ hp
+(HAProxy runtime API: show stat -> pool/server, status, last check, address)
+app_pool/rocky01 UP L7OK 10.88.20.11:80
+web_pool/rocky01 UP L7OK 10.88.20.11:80
+web_pool/ubuntu01 DOWN L4TOUT 10.88.20.21:80
+[exit 0]
+
+$ dc debian01 sh -c grep -E "ubuntu01" /var/log/haproxy.log | grep -vE "GET|POST" | tail -3
+2026-11-16T19:31:23.195004+00:00 debian01 haproxy[5137]: [WARNING]  (5137) : web_pool/ubuntu01 changed its IP from 10.88.20.12 to 10.88.20.21 by labdns/router.
+2026-11-16T19:31:33.277507+00:00 debian01 haproxy[5137]: Server web_pool/ubuntu01 is DOWN, reason: Layer4 timeout, check duration: 2000ms. 1 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+2026-11-16T19:31:33.277858+00:00 debian01 haproxy[5137]: [WARNING]  (5137) : Server web_pool/ubuntu01 is DOWN, reason: Layer4 timeout, check duration: 2000ms. 1 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+[exit 0]
+
+$ dc control python3 /lab/tools/health_check.py --timeout 2 /lab/health/targets-mgmt.json
+PASS  haproxy frontend         http     13.2 ms  HTTP 200 (want 200), 'served-by' found: <p>served-by: rocky01 (Apache httpd on Rocky 9.9)</p>
+PASS  haproxy stats            http     15.4 ms  HTTP 200 (want 200), 'web_pool' found
+PASS  haproxy https            http     20.1 ms  HTTP 200 (want 200), 'served-by' found
+PASS  tls certificate          tls      18.7 ms  TLSv1.3, name ok for www.lab.internal, expires Dec 18 18:48:36 2027 GMT (397 days left, min 30)
+PASS  apache rocky01 /healthz  http     11.4 ms  HTTP 200 (want 200), 'ok' found
+PASS  nginx ubuntu01 /healthz  http      9.8 ms  HTTP 200 (want 200), 'ok' found
+PASS  ssh router01             tcp       9.0 ms  open; expected open
+PASS  ssh debian01             tcp       5.4 ms  open; expected open
+PASS  ssh rocky01              tcp       3.7 ms  open; expected open
+PASS  ssh ubuntu01             tcp       3.9 ms  open; expected open
+PASS  dns rocky01              dns       4.8 ms  A 10.88.20.11 (want 10.88.20.11)
+FAIL  dns ubuntu01             dns       1.7 ms  A 10.88.20.21 (want 10.88.20.12)
+PASS  dns lb (CNAME)           dns       3.5 ms  A 10.88.20.10 (want 10.88.20.10)
+PASS  dns forwarding           dns      27.3 ms  A 151.101.66.132,151.101.194.132,151.101.130.132,151.101.2.132
+PASS  egress https allowed     tcp      59.7 ms  open; expected open
+PASS  egress ssh blocked       tcp    2003.6 ms  closed (timeout, likely dropped by a firewall); expected closed
+PASS  nfs not open to mgmt     tcp    2002.8 ms  closed (timeout, likely dropped by a firewall); expected closed
+
+16/17 checks passed
+[exit 1]
+
+## DIAGNOSE
+
+$ dc debian01 sh -c dig +short @10.88.20.254 ubuntu01.lab.internal; ping -c1 -W1 10.88.20.21 | tail -2; ping -c1 -W1 10.88.20.12 | tail -2
+10.88.20.21
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.099/0.099/0.099/0.000 ms
+[exit 0]
+
+$ dc control sh -c grep -n "ubuntu01" /lab/ansible/inventory/group_vars/all.yml /lab/compose.yaml
+/lab/ansible/inventory/group_vars/all.yml:20:  ubuntu01: 10.88.20.12
+/lab/compose.yaml:7:#   app    10.88.20.0/24  (no Docker NAT)               debian01, rocky01, ubuntu01, router01
+/lab/compose.yaml:109:  ubuntu01:
+/lab/compose.yaml:115:    hostname: ubuntu01
+[exit 0]
+
+$ dc router01 sh -c journalctl -u dnsmasq --no-pager -n 40 | grep "ubuntu01" | tail -3
+Nov 16 19:32:00 router01 dnsmasq[5058]: config ubuntu01.lab.internal is NODATA-IPv6
+Nov 16 19:32:00 router01 dnsmasq[5058]: query[A] ubuntu01.lab.internal from 10.88.20.10
+Nov 16 19:32:00 router01 dnsmasq[5058]: config ubuntu01.lab.internal is 10.88.20.21
+[exit 0]
+
+## FIX: re-run the playbook for the router; the template restores the record and the handler restarts dnsmasq
+
+$ dc control ansible-playbook playbooks/site.yml --limit router01
+
+PLAY [Wait until every machine has finished booting] ***************************
+
+TASK [Wait for SSH] ************************************************************
+Monday 16 November 2026  19:32:03 +0000 (0:00:00.059)       0:00:00.059 ******* 
+ok: [router01]
+
+TASK [Wait for systemd to finish start-up] *************************************
+Monday 16 November 2026  19:32:04 +0000 (0:00:00.619)       0:00:00.679 ******* 
+ok: [router01]
+
+PLAY [Router - forwarding, firewall, NAT, DNS] *********************************
+
+TASK [Gathering Facts] *********************************************************
+Monday 16 November 2026  19:32:04 +0000 (0:00:00.423)       0:00:01.103 ******* 
+ok: [router01]
+
+TASK [router : Install router packages] ****************************************
+Monday 16 November 2026  19:32:05 +0000 (0:00:00.960)       0:00:02.063 ******* 
+ok: [router01]
+
+TASK [router : Turn on IPv4 forwarding (persistent)] ***************************
+Monday 16 November 2026  19:32:07 +0000 (0:00:02.221)       0:00:04.285 ******* 
+ok: [router01]
+
+TASK [router : Find the uplink and edge interface names] ***********************
+Monday 16 November 2026  19:32:08 +0000 (0:00:00.387)       0:00:04.673 ******* 
+ok: [router01] => (item=eth3)
+ok: [router01] => (item=eth0)
+ok: [router01] => (item=eth2)
+ok: [router01] => (item=eth1)
+
+TASK [router : Remember them] **************************************************
+Monday 16 November 2026  19:32:08 +0000 (0:00:00.096)       0:00:04.769 ******* 
+ok: [router01]
+
+TASK [router : The default route must leave through the uplink, not a LAN bridge] ***
+Monday 16 November 2026  19:32:08 +0000 (0:00:00.044)       0:00:04.814 ******* 
+ok: [router01]
+
+TASK [router : Deploy the router ruleset (filter + NAT), syntax-checked first] ***
+Monday 16 November 2026  19:32:08 +0000 (0:00:00.050)       0:00:04.865 ******* 
+ok: [router01]
+
+TASK [router : Enable nftables at boot and load the rules] *********************
+Monday 16 November 2026  19:32:09 +0000 (0:00:00.833)       0:00:05.698 ******* 
+ok: [router01]
+
+TASK [router : Configure dnsmasq as the lab resolver (lab.internal + upstream forwarding)] ***
+Monday 16 November 2026  19:32:10 +0000 (0:00:00.635)       0:00:06.334 ******* 
+changed: [router01]
+
+TASK [router : Start dnsmasq] **************************************************
+Monday 16 November 2026  19:32:10 +0000 (0:00:00.744)       0:00:07.078 ******* 
+ok: [router01]
+
+TASK [router : Apply router changes before the nodes need them] ****************
+Monday 16 November 2026  19:32:11 +0000 (0:00:00.398)       0:00:07.477 ******* 
+
+RUNNING HANDLER [router : Restart dnsmasq] *************************************
+Monday 16 November 2026  19:32:11 +0000 (0:00:00.009)       0:00:07.486 ******* 
+changed: [router01]
+
+TASK [common : Load OS family variables] ***************************************
+Monday 16 November 2026  19:32:11 +0000 (0:00:00.469)       0:00:07.956 ******* 
+ok: [router01]
+
+TASK [common : Refresh the apt cache (Debian family)] **************************
+Monday 16 November 2026  19:32:11 +0000 (0:00:00.055)       0:00:08.011 ******* 
+ok: [router01]
+
+TASK [common : Tune dnf mirror selection (RHEL family)] ************************
+Monday 16 November 2026  19:32:12 +0000 (0:00:01.112)       0:00:09.123 ******* 
+skipping: [router01] => (item={'key': 'fastestmirror', 'value': 'True'}) 
+skipping: [router01] => (item={'key': 'max_parallel_downloads', 'value': '10'}) 
+skipping: [router01] => (item={'key': 'timeout', 'value': '15'}) 
+skipping: [router01] => (item={'key': 'minrate', 'value': '20k'}) 
+skipping: [router01]
+
+TASK [common : Install base and troubleshooting packages] **********************
+Monday 16 November 2026  19:32:12 +0000 (0:00:00.067)       0:00:09.191 ******* 
+ok: [router01]
+
+TASK [common : Show which resolver and default route this host uses] ***********
+Monday 16 November 2026  19:32:14 +0000 (0:00:01.814)       0:00:11.005 ******* 
+ok: [router01] => 
+    msg: router01 (Debian 12.15) default gw 10.88.0.1 dns 1.1.1.1
+
+TASK [users : Ensure the admin group exists] ***********************************
+Monday 16 November 2026  19:32:14 +0000 (0:00:00.064)       0:00:11.069 ******* 
+ok: [router01]
+
+TASK [users : Create admin users (key-only, no password)] **********************
+Monday 16 November 2026  19:32:15 +0000 (0:00:00.383)       0:00:11.453 ******* 
+ok: [router01] => (item=opsadmin)
+
+TASK [users : Restrict admin home directories] *********************************
+Monday 16 November 2026  19:32:15 +0000 (0:00:00.465)       0:00:11.919 ******* 
+ok: [router01] => (item=opsadmin)
+
+TASK [users : Install admin SSH public keys (only these keys are allowed)] *****
+Monday 16 November 2026  19:32:15 +0000 (0:00:00.264)       0:00:12.183 ******* 
+ok: [router01] => (item=opsadmin)
+
+TASK [users : Enforce safe modes on admin users' SSH directories and key files] ***
+Monday 16 November 2026  19:32:16 +0000 (0:00:00.427)       0:00:12.611 ******* 
+ok: [router01] => (item=opsadmin .ssh 0700)
+ok: [router01] => (item=opsadmin .ssh/authorized_keys 0600)
+
+TASK [users : Keep only the bootstrap key for the automation account] **********
+Monday 16 November 2026  19:32:17 +0000 (0:00:00.713)       0:00:13.325 ******* 
+ok: [router01]
+
+TASK [users : Allow the admin group to use sudo (validated before it is installed)] ***
+Monday 16 November 2026  19:32:17 +0000 (0:00:00.301)       0:00:13.626 ******* 
+ok: [router01]
+
+TASK [users : Remove leftover accounts] ****************************************
+Monday 16 November 2026  19:32:17 +0000 (0:00:00.556)       0:00:14.182 ******* 
+ok: [router01] => (item=labtest)
+ok: [router01] => (item=ubuntu)
+
+TASK [ssh_hardening : Load OS family variables] ********************************
+Monday 16 November 2026  19:32:18 +0000 (0:00:00.585)       0:00:14.768 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Make sure sshd reads the drop-in directory first] ********
+Monday 16 November 2026  19:32:18 +0000 (0:00:00.054)       0:00:14.822 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Deploy the hardened sshd drop-in] ************************
+Monday 16 November 2026  19:32:18 +0000 (0:00:00.399)       0:00:15.222 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Login banner] ********************************************
+Monday 16 November 2026  19:32:19 +0000 (0:00:00.595)       0:00:15.817 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Restrict permissions on the main sshd_config] ************
+Monday 16 November 2026  19:32:20 +0000 (0:00:00.567)       0:00:16.385 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Validate the full sshd configuration before any reload] ***
+Monday 16 November 2026  19:32:20 +0000 (0:00:00.274)       0:00:16.660 ******* 
+ok: [router01]
+
+TASK [ssh_hardening : Apply sshd changes now] **********************************
+Monday 16 November 2026  19:32:20 +0000 (0:00:00.283)       0:00:16.943 ******* 
+
+TASK [hardening : Load OS family variables] ************************************
+Monday 16 November 2026  19:32:20 +0000 (0:00:00.028)       0:00:16.972 ******* 
+ok: [router01]
+
+TASK [hardening : Remove legacy clear-text clients and services] ***************
+Monday 16 November 2026  19:32:20 +0000 (0:00:00.061)       0:00:17.033 ******* 
+ok: [router01]
+
+TASK [hardening : Enable EPEL (fail2ban is packaged there on RHEL-family systems)] ***
+Monday 16 November 2026  19:32:21 +0000 (0:00:01.139)       0:00:18.172 ******* 
+skipping: [router01]
+
+TASK [hardening : Install fail2ban] ********************************************
+Monday 16 November 2026  19:32:21 +0000 (0:00:00.030)       0:00:18.202 ******* 
+ok: [router01]
+
+TASK [hardening : Configure the fail2ban sshd jail (journald backend, nftables bans)] ***
+Monday 16 November 2026  19:32:23 +0000 (0:00:01.939)       0:00:20.141 ******* 
+ok: [router01]
+
+TASK [hardening : Start fail2ban] **********************************************
+Monday 16 November 2026  19:32:24 +0000 (0:00:00.571)       0:00:20.713 ******* 
+ok: [router01]
+
+TASK [hardening : Make sure /etc/sysctl.d exists (missing in the Rocky container image)] ***
+Monday 16 November 2026  19:32:24 +0000 (0:00:00.407)       0:00:21.120 ******* 
+ok: [router01]
+
+TASK [hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container)] ***
+Monday 16 November 2026  19:32:25 +0000 (0:00:00.282)       0:00:21.402 ******* 
+ok: [router01] => (item={'key': 'net.ipv4.ip_forward', 'value': 1})
+ok: [router01] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': 0})
+ok: [router01] => (item={'key': 'net.ipv4.conf.default.accept_redirects', 'value': 0})
+ok: [router01] => (item={'key': 'net.ipv4.conf.all.accept_source_route', 'value': 0})
+ok: [router01] => (item={'key': 'net.ipv4.conf.all.log_martians', 'value': 1})
+ok: [router01] => (item={'key': 'net.ipv4.icmp_echo_ignore_broadcasts', 'value': 1})
+ok: [router01] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': 1})
+
+TASK [hardening : Enforce ownership and mode of sensitive files] ***************
+Monday 16 November 2026  19:32:27 +0000 (0:00:01.956)       0:00:23.359 ******* 
+ok: [router01] => (item=/etc/passwd 0644)
+ok: [router01] => (item=/etc/group 0644)
+ok: [router01] => (item=/etc/shadow 0640)
+ok: [router01] => (item=/etc/gshadow 0640)
+ok: [router01] => (item=/etc/sudoers 0440)
+
+TASK [hardening : Default umask 027 for new login sessions] ********************
+Monday 16 November 2026  19:32:28 +0000 (0:00:01.254)       0:00:24.613 ******* 
+ok: [router01]
+
+PLAY [Baseline for every lab node] *********************************************
+skipping: no hosts matched
+
+PLAY [Web backend - Apache] ****************************************************
+skipping: no hosts matched
+
+PLAY [Web backend - Nginx] *****************************************************
+skipping: no hosts matched
+
+PLAY [Load balancer] ***********************************************************
+skipping: no hosts matched
+
+PLAY [SFTP with chroot] ********************************************************
+skipping: no hosts matched
+
+PLAY [NFS server] **************************************************************
+skipping: no hosts matched
+
+PLAY [NFS clients] *************************************************************
+skipping: no hosts matched
+
+PLAY RECAP *********************************************************************
+router01                   : ok=40   changed=2    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 16 November 2026  19:32:28 +0000 (0:00:00.578)       0:00:25.191 ******* 
+=============================================================================== 
+router : Install router packages ---------------------------------------- 2.22s
+hardening : Kernel network hardening (only per-namespace net.* keys, safe in a container) --- 1.96s
+hardening : Install fail2ban -------------------------------------------- 1.94s
+common : Install base and troubleshooting packages ---------------------- 1.81s
+hardening : Enforce ownership and mode of sensitive files --------------- 1.25s
+hardening : Remove legacy clear-text clients and services --------------- 1.14s
+common : Refresh the apt cache (Debian family) -------------------------- 1.11s
+Gathering Facts --------------------------------------------------------- 0.96s
+router : Deploy the router ruleset (filter + NAT), syntax-checked first --- 0.83s
+router : Configure dnsmasq as the lab resolver (lab.internal + upstream forwarding) --- 0.74s
+users : Enforce safe modes on admin users' SSH directories and key files --- 0.71s
+router : Enable nftables at boot and load the rules --------------------- 0.64s
+Wait for SSH ------------------------------------------------------------ 0.62s
+ssh_hardening : Deploy the hardened sshd drop-in ------------------------ 0.60s
+users : Remove leftover accounts ---------------------------------------- 0.59s
+hardening : Default umask 027 for new login sessions -------------------- 0.58s
+hardening : Configure the fail2ban sshd jail (journald backend, nftables bans) --- 0.57s
+ssh_hardening : Login banner -------------------------------------------- 0.57s
+users : Allow the admin group to use sudo (validated before it is installed) --- 0.56s
+router : Restart dnsmasq ------------------------------------------------ 0.47s
+[exit 0]
+
+$ hp
+(HAProxy runtime API: show stat -> pool/server, status, last check, address)
+app_pool/rocky01 UP L7OK 10.88.20.11:80
+web_pool/rocky01 UP L7OK 10.88.20.11:80
+web_pool/ubuntu01 UP L7OK 10.88.20.12:80
+[exit 0]
+
+$ dc control python3 /lab/tools/health_check.py --timeout 2 /lab/health/targets-mgmt.json
+PASS  haproxy frontend         http     15.3 ms  HTTP 200 (want 200), 'served-by' found: <p>served-by: rocky01 (Apache httpd on Rocky 9.9)</p>
+PASS  haproxy stats            http     14.7 ms  HTTP 200 (want 200), 'web_pool' found
+PASS  haproxy https            http     27.3 ms  HTTP 200 (want 200), 'served-by' found
+PASS  tls certificate          tls      31.2 ms  TLSv1.3, name ok for www.lab.internal, expires Dec 18 18:48:36 2027 GMT (397 days left, min 30)
+PASS  apache rocky01 /healthz  http      9.5 ms  HTTP 200 (want 200), 'ok' found
+PASS  nginx ubuntu01 /healthz  http     11.4 ms  HTTP 200 (want 200), 'ok' found
+PASS  ssh router01             tcp      22.0 ms  open; expected open
+PASS  ssh debian01             tcp      10.0 ms  open; expected open
+PASS  ssh rocky01              tcp      15.0 ms  open; expected open
+PASS  ssh ubuntu01             tcp      12.8 ms  open; expected open
+PASS  dns rocky01              dns      10.1 ms  A 10.88.20.11 (want 10.88.20.11)
+PASS  dns ubuntu01             dns       9.8 ms  A 10.88.20.12 (want 10.88.20.12)
+PASS  dns lb (CNAME)           dns       9.6 ms  A 10.88.20.10 (want 10.88.20.10)
+PASS  dns forwarding           dns      34.0 ms  A 151.101.66.132,151.101.130.132,151.101.2.132,151.101.194.132
+PASS  egress https allowed     tcp      46.4 ms  open; expected open
+PASS  egress ssh blocked       tcp    2002.7 ms  closed (timeout, likely dropped by a firewall); expected closed
+PASS  nfs not open to mgmt     tcp    2002.1 ms  closed (timeout, likely dropped by a firewall); expected closed
+
+17/17 checks passed
+[exit 0]

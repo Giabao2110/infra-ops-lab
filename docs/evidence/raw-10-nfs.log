@@ -1,0 +1,41 @@
+# raw-10: NFSv4 share from debian01 mounted on rocky01 and ubuntu01 (2026-11-17 01:53:52 +0700)
+
+$ dc debian01 sh -c cat /etc/exports; exportfs -v; df -hT /srv/nfs | tail -1
+# Managed by Ansible (nfs_server role)
+# fsid=0 makes /srv/nfs the NFSv4 root, so clients mount "server:/shared"
+/srv/nfs 10.88.20.0/24(rw,sync,no_subtree_check,root_squash,fsid=0,crossmnt)
+/srv/nfs/shared 10.88.20.0/24(rw,sync,no_subtree_check,root_squash)
+/srv/nfs      	10.88.20.0/24(sync,wdelay,hide,crossmnt,no_subtree_check,fsid=0,sec=sys,rw,secure,root_squash,no_all_squash)
+/srv/nfs/shared
+		10.88.20.0/24(sync,wdelay,hide,no_subtree_check,sec=sys,rw,secure,root_squash,no_all_squash)
+/dev/sdd       ext4 1007G  8.9G  947G   1% /srv/nfs
+[exit 0]
+
+$ dc rocky01 sh -c hostname; findmnt -n /mnt/shared; grep /mnt/shared /etc/fstab
+rocky01
+/mnt/shared nfs.lab.internal:/shared nfs4   rw,noatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=ENETDOWN:ENETUNREACH,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.88.20.11,local_lock=none,addr=10.88.20.10
+nfs.lab.internal:/shared /mnt/shared nfs nfsvers=4.2,_netdev,noatime 0 0
+[exit 0]
+
+$ dc ubuntu01 sh -c hostname; findmnt -n /mnt/shared; grep /mnt/shared /etc/fstab
+ubuntu01
+/mnt/shared nfs.lab.internal:/shared nfs4   rw,noatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=ENETDOWN:ENETUNREACH,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.88.20.12,local_lock=none,addr=10.88.20.10
+nfs.lab.internal:/shared /mnt/shared nfs nfsvers=4.2,_netdev,noatime 0 0
+[exit 0]
+
+$ dc rocky01 sh -c echo "hello from rocky01" > /mnt/shared/rocky01-note.txt
+[exit 0]
+
+$ dc ubuntu01 sh -c cat /mnt/shared/rocky01-note.txt; ls -ln /mnt/shared
+hello from rocky01
+total 12
+-rw-r--r-- 1 65534 65534 19 Nov 16 18:53 rocky01-note.txt
+-rw-r----- 1 65534 65534 21 Nov 16 18:53 written-by-rocky01.txt
+-rw-r--r-- 1 65534 65534 21 Nov 16 18:53 written-by-ubuntu01.txt
+[exit 0]
+
+## not reachable from mgmt (router forward rule + host firewall only allow the app subnet)
+
+$ dc control sh -c timeout 3 bash -c "</dev/tcp/10.88.20.10/2049" && echo open || echo "2049 closed from mgmt"
+2049 closed from mgmt
+[exit 0]
