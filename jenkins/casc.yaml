@@ -1,0 +1,35 @@
+---
+# Jenkins Configuration as Code. The admin password comes from the environment
+# at start-up (scripts/jenkins-local.sh generates a random one); nothing secret
+# is stored in the repository.
+jenkins:
+  systemMessage: "infra-ops-lab local Jenkins (personal lab, not production)"
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+unclassified:
+  location:
+    url: http://127.0.0.1:8080/
+jobs:
+  - script: >
+      pipelineJob('infra-ops-lab') {
+        description('Lint, test and package the lab tools from the local repository')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('file:///repo') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }
