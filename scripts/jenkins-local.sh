@@ -17,6 +17,8 @@ URL=http://127.0.0.1:8080
 SRC=$(pwd -W 2>/dev/null || pwd)          # Git Bash needs a Windows path for -v
 PASS=$(openssl rand -hex 16)
 JAR=$(mktemp)
+# Git Bash ships a native Windows curl.exe, which cannot open /tmp/... paths
+command -v cygpath >/dev/null 2>&1 && JAR=$(cygpath -m "$JAR")
 
 cleanup() {
     rm -f "$JAR"
