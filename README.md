@@ -1,5 +1,7 @@
 # infra-ops-lab
 
+[![ci](https://github.com/Giabao2110/infra-ops-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Giabao2110/infra-ops-lab/actions/workflows/ci.yml)
+
 A personal infrastructure operations lab: four subnets joined by a Linux router,
 three Linux distributions managed from one Ansible control node, a load balancer
 in front of Apache and Nginx, partner SFTP with chroot, NFSv4, host firewalls,
@@ -27,7 +29,7 @@ broke things on purpose and fixed them.
 | Python | `log_analyzer.py` (Nginx/Apache/HAProxy logs: status mix, top errors, p50/p95/p99, scan suspects, thresholds for alerting) and `health_check.py` (tcp/http/https/dns/tls checks, including "must be closed" firewall checks); 24 pytest tests |
 | Troubleshooting | four drills with raw logs and write-ups, plus four real problems found while building ([docs/troubleshooting](docs/troubleshooting)) |
 | Incident response | a simulated SSH brute force and web scan written up as timeline, analysis, follow-ups and runbook ([report](docs/incident-report-ssh-bruteforce.md)) |
-| CI | GitHub Actions: yamllint, ansible-lint (production profile), pytest, bandit, hadolint, and an integration job that builds the lab and runs the playbook twice ([ci.yml](.github/workflows/ci.yml)); a Jenkinsfile run on a throwaway local Jenkins configured as code ([jenkins/](jenkins)) |
+| CI | GitHub Actions on every push/PR: yamllint, ansible-lint (production profile), pytest, bandit, hadolint, `docker compose config`, shell syntax/shellcheck, and a report-only Trivy + gitleaks scan ([ci.yml](.github/workflows/ci.yml), [triage notes](docs/security-scan.md)). The integration job (build the lab, run the playbook twice, verify) is manual on GitHub until it passes on the runner ([08](docs/troubleshooting/08-ci-integration-on-github-runner.md)). A Jenkinsfile run on a throwaway local Jenkins configured as code ([jenkins/](jenkins)) |
 
 ## Architecture
 
@@ -110,6 +112,24 @@ roles and checks skip themselves.
 
 ## Verification
 
+There are two kinds of evidence: the full lab run on my laptop (below), and
+GitHub Actions, which runs only the checks that work on a hosted runner.
+
+### GitHub Actions
+
+| Job | Runs | Status (date, log) |
+|---|---|---|
+| yamllint + ansible-lint | every push to `main` and every PR | passed on 17 Nov 2026 (runs 44000375684, 44000648746) |
+| pytest + bandit | every push/PR | passed on 17 Nov 2026 (same runs) |
+| hadolint | every push/PR | passed on 17 Nov 2026 (same runs) |
+| compose config + shell syntax | every push/PR | added on 9 Dec 2026, not run on GitHub yet |
+| trivy + gitleaks (report only) | every push/PR | added on 9 Dec 2026, not run on GitHub yet; results go to the job summary and the `security-scan` artifact ([how to read them](docs/security-scan.md)) |
+| integration (build lab, `site.yml` twice, verify) | manual (`workflow_dispatch`) | **failed** on 17 Nov 2026 in "Start the lab": first run, scripts not executable (fixed); second run, nodes did not accept SSH within 120 s. Cause not confirmed yet; made manual with more diagnostics ([08](docs/troubleshooting/08-ci-integration-on-github-runner.md)) |
+
+The badge above shows the latest run on `main`.
+
+### Laptop run (manual)
+
 Run on a Windows 11 laptop with Docker Desktop (Engine 29.5.3, WSL2 kernel 6.18),
 ansible-core 2.20.11, on 17 Nov 2026. Hosts: Debian 12.15, Rocky Linux 9.9,
 Ubuntu 24.04.5; HAProxy 2.6.12, Apache 2.4.62, Nginx 1.24.0, fail2ban 1.0.2/1.1.0.
@@ -133,10 +153,12 @@ Commands and full output are in [`docs/evidence/`](docs/evidence/README.md).
 | Jenkins | Jenkins 2.580.2 (local, JCasC): pipeline SUCCESS, JUnit 24 passed |
 | Troubleshooting drills | 4 drills reproduced, diagnosed and fixed (T1–T4) |
 | Final run from scratch | after all fixes: rebuild, first run failed=0, second run changed=0, verify and health checks pass, teardown in 8 s ([raw-16](docs/evidence/raw-16-final-rerun-from-scratch.log)) |
-| GitHub Actions | **not run yet** (repository not pushed) |
+| GitHub Actions | see the table above: static checks pass on GitHub; the integration job has not passed on a GitHub runner |
 
 ## Limitations
 
+- **The full lab is verified only on the laptop run above.** On GitHub the
+  integration job has not passed yet (see Verification).
 - **Personal lab, containers, not production.** The "VMs" are containers on one
   host, sharing its kernel. The nodes run **privileged** with the host cgroup
   tree mounted so that systemd, firewalld, ufw and fail2ban behave like on a VM.
@@ -190,7 +212,9 @@ roles, scripts and documents and ran the commands on my laptop; the evidence
 logs are the unedited output of those runs. Several fixes above came from
 failures in those runs, not from the first draft. The Vietnamese learning notes
 in [`docs/LEARNING_NOTES_vi.md`](docs/LEARNING_NOTES_vi.md) are my study guide
-for explaining each part.
+for explaining each part. The CI changes of 9 Dec 2026 (security scan,
+manual integration job, diagnostics) were also drafted with the assistant;
+their status in Verification is what GitHub has actually run.
 
 ## License
 

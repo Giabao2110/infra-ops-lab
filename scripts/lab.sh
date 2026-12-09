@@ -20,8 +20,18 @@ ctl() { dc exec -T control "$@"; }
 
 up() {
     dc up -d --build
-    # wait until every systemd node accepts SSH from the control node
-    ctl ansible all -m ansible.builtin.wait_for_connection -a timeout=120 >/dev/null
+    # wait until every systemd node accepts SSH from the control node;
+    # keep the output quiet on success but print it on failure (the first CI run
+    # threw it away and the log could not say which hosts were unreachable)
+    local out
+    out=$(mktemp)
+    if ! ctl ansible all -m ansible.builtin.wait_for_connection -a "timeout=${LAB_WAIT_TIMEOUT:-120}" >"$out" 2>&1; then
+        cat "$out" >&2
+        rm -f "$out"
+        echo "UP FAILED: not every node accepted SSH from the control node (see above)" >&2
+        return 1
+    fi
+    rm -f "$out"
     dc ps
 }
 

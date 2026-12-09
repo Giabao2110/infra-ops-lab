@@ -61,9 +61,11 @@ with `curl`; nfsd refused to export overlayfs (export moved to a Docker volume);
 
 ## Not verified
 
-- **GitHub Actions**: the workflow is written and its steps were run locally
-  (lint, pytest, bandit, hadolint, `lab.sh all`), but it has not run on GitHub
-  yet. The repository is not pushed.
+- **GitHub Actions**: the repository was pushed on 17 Nov 2026. On GitHub the
+  lint, pytest/bandit and hadolint jobs passed; the integration job failed in
+  "Start the lab" and is now manual until the cause is found
+  ([08](../troubleshooting/08-ci-integration-on-github-runner.md)). The full
+  lab run is verified only on the laptop (this page).
 - **Pending updates** were reported (WARN) but not applied.
 - **FTPS, Windows/IIS, MySQL, DHCP, a second site over WireGuard, DAST/ZAP**:
   not part of this lab.

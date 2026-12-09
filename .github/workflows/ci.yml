@@ -1,6 +1,12 @@
 ---
 name: ci
 
+# Automatic on every push to main and every pull request:
+#   lint, python, dockerfiles, compose-and-shell, security-scan
+# Manual only (Actions tab > ci > Run workflow):
+#   integration. It needs privileged systemd containers routed through router01;
+#   the 17 Nov 2026 runs on ubuntu-24.04 failed while waiting for SSH, see
+#   docs/troubleshooting/08-ci-integration-on-github-runner.md.
 on:
   push:
     branches: [main]
@@ -19,8 +25,8 @@ jobs:
     name: yamllint + ansible-lint
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install linters (same pins as the control node)
@@ -37,8 +43,8 @@ jobs:
     name: pytest + bandit
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install pytest bandit
@@ -51,7 +57,7 @@ jobs:
     name: hadolint
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Lint every Dockerfile
         run: |
           for f in images/*/Dockerfile; do
@@ -60,15 +66,118 @@ jobs:
               hadolint/hadolint:v2.12.0 hadolint - < "$f"
           done
 
+  compose-and-shell:
+    name: compose config + shell syntax
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: docker compose config (schema, anchors, networks, volumes)
+        run: docker compose config --quiet
+      - name: Shell syntax (bash -n / sh -n)
+        run: |
+          for f in scripts/*.sh; do echo "bash -n $f"; bash -n "$f"; done
+          for f in images/common/lab-init.sh images/control/entrypoint.sh; do echo "sh -n $f"; sh -n "$f"; done
+      - name: shellcheck (errors only)
+        run: |
+          command -v shellcheck >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q shellcheck; }
+          shellcheck --version | head -2
+          shellcheck -S error scripts/*.sh images/common/lab-init.sh images/control/entrypoint.sh
+
+  security-scan:
+    # Report-only: findings are written to the job summary and kept as artifacts
+    # (SARIF + JSON + text). The job fails only if a scanner cannot run.
+    # Triage notes: docs/security-scan.md
+    name: trivy + gitleaks (report only)
+    runs-on: ubuntu-24.04
+    env:
+      TRIVY_IMAGE: aquasec/trivy:0.58.1
+      GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.21.2
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # gitleaks scans the whole history, not only the last commit
+      - name: Trivy filesystem scan (vulnerabilities, secrets, misconfigurations)
+        run: |
+          mkdir -p .work/security
+          docker run --rm -v "$PWD:/src" -v trivy-cache:/root/.cache -w /src "$TRIVY_IMAGE" \
+            fs --scanners vuln,secret,misconfig --skip-dirs .work --skip-dirs .git \
+            --exit-code 0 --format json --output .work/security/trivy-fs.json .
+          docker run --rm -v "$PWD:/src" -v trivy-cache:/root/.cache -w /src "$TRIVY_IMAGE" \
+            convert --format sarif --output .work/security/trivy-fs.sarif .work/security/trivy-fs.json
+          docker run --rm -v "$PWD:/src" -v trivy-cache:/root/.cache -w /src "$TRIVY_IMAGE" \
+            convert --format table --output .work/security/trivy-fs.txt .work/security/trivy-fs.json
+      - name: gitleaks (full git history, secrets redacted in the report)
+        run: |
+          docker run --rm -v "$PWD:/repo" --user "$(id -u):$(id -g)" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            "$GITLEAKS_IMAGE" git /repo --redact --exit-code 0 \
+            --report-format sarif --report-path /repo/.work/security/gitleaks.sarif
+      - name: Summary
+        if: always()
+        run: |
+          s=.work/security
+          {
+            echo "## Security scan (report only)"
+            echo
+            if [ -f "$s/trivy-fs.json" ]; then
+              echo "### Trivy filesystem"
+              echo
+              echo "| Type | CRITICAL | HIGH | MEDIUM | LOW | UNKNOWN |"
+              echo "|---|---|---|---|---|---|"
+              for kind in Vulnerabilities Misconfigurations Secrets; do
+                jq -r --arg k "$kind" '
+                  [.Results[]? | .[$k][]? | select($k != "Misconfigurations" or .Status == "FAIL") | .Severity] as $s
+                  | "| \($k) | \([$s[] | select(. == "CRITICAL")] | length) | \([$s[] | select(. == "HIGH")] | length)"
+                    + " | \([$s[] | select(. == "MEDIUM")] | length) | \([$s[] | select(. == "LOW")] | length)"
+                    + " | \([$s[] | select(. == "UNKNOWN")] | length) |"' "$s/trivy-fs.json"
+              done
+              echo
+              echo "<details><summary>Trivy table</summary>"
+              echo
+              echo '```'
+              head -c 60000 "$s/trivy-fs.txt"
+              echo '```'
+              echo "</details>"
+            else
+              echo "Trivy did not produce a report."
+            fi
+            echo
+            echo "### gitleaks"
+            echo
+            if [ -f "$s/gitleaks.sarif" ]; then
+              echo "Findings: $(jq '[.runs[].results[]?] | length' "$s/gitleaks.sarif")"
+              jq -r '.runs[].results[]? | .locations[0].physicalLocation as $l
+                | "- \(.ruleId): \($l.artifactLocation.uri):\($l.region.startLine)"' "$s/gitleaks.sarif" | head -50
+            else
+              echo "gitleaks did not produce a report."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scan
+          path: .work/security/
+          if-no-files-found: warn
+          retention-days: 30
+
   integration:
-    name: build lab, run site.yml twice, verify
+    name: build lab, run site.yml twice, verify (manual)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     needs: [lint, python]
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Load nfsd on the runner kernel (the NFS roles skip themselves if this fails)
         run: sudo modprobe nfsd || echo "nfsd not available"
+      - name: Runner networking facts (for comparison with Docker Desktop)
+        run: |
+          uname -r
+          docker version --format 'Docker Engine {{.Server.Version}}'
+          lsmod | grep -E '^br_netfilter' || echo "br_netfilter not loaded"
+          sysctl net.ipv4.ip_forward net.core.devconf_inherit_init_net 2>/dev/null || true
+          sysctl net.bridge.bridge-nf-call-iptables 2>/dev/null || true
       - name: Start the lab
         run: scripts/lab.sh up
       - name: First run
@@ -90,9 +199,21 @@ jobs:
         run: |
           docker compose ps
           for h in router01 debian01 rocky01 ubuntu01; do
-            echo "== $h"; docker compose exec -T $h systemctl --failed --no-pager || true
+            echo "== $h"
+            docker compose exec -T "$h" sh -c 'ip -br addr; ip route; echo "ip_forward=$(cat /proc/sys/net/ipv4/ip_forward)"' || true
+            docker compose exec -T "$h" systemctl is-active ssh sshd || true
+            docker compose exec -T "$h" systemctl --failed --no-pager || true
           done
-          docker compose exec -T router01 nft list ruleset || true
+          echo "== control: routes, ICMP and SSH to every node"
+          docker compose exec -T control ip route || true
+          for ip in 10.88.10.254 10.88.20.10 10.88.20.11 10.88.20.12; do
+            docker compose exec -T control ping -c 1 -W 2 "$ip" >/dev/null && echo "$ip icmp ok" || echo "$ip icmp FAILED"
+          done
+          docker compose exec -T control ansible all -m ansible.builtin.ping -o -T 10 || true
+          echo "== host iptables (Docker chains)"
+          sudo iptables-save | grep -E 'DOCKER|br-' | head -120 || true
+          docker compose exec -T router01 nft list ruleset 2>/dev/null \
+            || echo "nftables not installed on router01 yet (Ansible did not run)"
       - name: Tear down
         if: always()
         run: docker compose down -v --remove-orphans
